@@ -1,0 +1,116 @@
+# 13 — Identidade visual e wireframe
+
+Versão 0.2 — 04/11/2026. O estilo foi aprovado pelo responsável pelo produto em 02/11/2026. Em 04/11/2026 a vista do tabuleiro passou de perspectiva para **vista de cima, neutra**.
+
+![Wireframe do tabuleiro](visual/wireframe-tabuleiro.jpg)
+
+A imagem [`visual/wireframe-tabuleiro.jpg`](visual/wireframe-tabuleiro.jpg) é a **referência oficial** do visual do jogo: estilo, paleta, enquadramento e tom das peças. Telas, assets e skins devem ser conferidos contra ela.
+
+## Arquivos em `docs/visual/`
+
+| Arquivo | O que é |
+|---|---|
+| `wireframe-tabuleiro.jpg` | Wireframe aprovado (1080×1350, retrato). |
+| `wireframe-tabuleiro.html` | Fonte vetorial (SVG gerado por JS) do wireframe. Tem a vista do tabuleiro, as expressões e os balões. |
+| `pecas.js` | Desenho das peças (formas, rostos, braços), gradientes e filtros, compartilhado pelos wireframes. |
+| `wireframe-partida.html` / `.jpg` | Wireframe da **tela de partida** (celular 1080×2400). Ver seção abaixo. |
+| `renderizar.ps1` | Gera o JPG a partir do HTML com o Chrome headless e `System.Drawing` (sem dependências). Aceita `-Html`, `-Jpg`, `-Largura` e `-Altura`. |
+| `rascunho-v1-glifos.jpg` | Primeiro rascunho (glifos Unicode, visual genérico). Rejeitado; mantido só como histórico. |
+| `rascunho-v2-retangular.jpg` | Segunda versão: mesmo estilo, mas com o tabuleiro alongado (parecia retangular). Substituída em 02/11/2026; mantida como histórico. |
+| `rascunho-v3-perspectiva.jpg`, `rascunho-partida-v1-perspectiva.jpg` | Versões com perspectiva suave (câmera atrás das brancas). Substituídas em 04/11/2026: a vista favorecia um jogador e ainda parecia retangular. |
+
+Regerar os JPGs (PowerShell, na raiz do projeto):
+```powershell
+.\docs\visual\renderizar.ps1
+.\docs\visual\renderizar.ps1 -Html docs\visual\wireframe-partida.html -Jpg docs\visual\wireframe-partida.jpg -Largura 1080 -Altura 2400
+```
+
+## Tela de partida (wireframe)
+
+![Wireframe da tela de partida](visual/wireframe-partida.jpg)
+
+Versão 0.1, 03/11/2026, aguardando aprovação. Mostra a Italiana após 1.e4 e5 2.Cf3 Cc6 3.Bc4 Bc5, com as brancas na vez e um momento de recusa.
+
+| Bloco (de cima para baixo) | Conteúdo | Requisitos |
+|---|---|---|
+| Barra do adversário | menu, avatar (rosto da peça), nome do nível de IA, cor e ELO, relógio | RF-06, RF-10, RF-11 |
+| Histórico | lances em notação portuguesa (R, D, T, B, C); o último lance fica destacado em azul | RF-08 |
+| Tabuleiro | tabuleiro quadrado do wireframe aprovado. Último lance em azul translúcido, peça selecionada em amarelo, lances legais como bolinhas no centro da casa, captura como contorno vermelho tracejado da casa | RF-01, RF-03 |
+| Balão | fala da peça (aqui, a recusa do cavalo-g1) | RF-23, RF-24, RF-32 |
+| Aviso | faixa escura curta: "O cavalo recusou. Escolha outra peça." | RF-24 |
+| Barra do jogador | nome, cor, de quem é a vez, barra de moral do exército, relógio | RF-22 |
+| Painel da peça | retrato, nome do personagem, identidade (casa de origem), sotaque, confiança (barra vermelha quando baixa e rótulo de humor), sabedoria em 5 estrelas, XP do nível | RF-20, RF-21, RF-26, RF-27, RF-40 |
+| Ações | Dica (destacada), Desfazer, Empate, Desistir, Voz | RF-04, RF-05, RF-30, RF-34 |
+
+Cores de apoio, usadas só na interface e com moderação: amarelo `#D4A63A` (seleção, XP, estrelas, Dica), vermelho `#B9533F` (confiança baixa, captura) e verde `#6E9A5B` (confiança alta, reservado).
+
+Os nomes ("Galopante", "Arquimago") e os números são só exemplos. Os textos reais vão para `strings.xml` e para o banco de falas.
+
+## Inspiração
+
+Vídeo curto "A peça mais importante é a mais inútil" (YouTube Shorts, canal @RafaellaTuma, 62 s), analisado em 02/11/2026 por quadros capturados. **Usamos o estilo como inspiração; não copiar personagens, cenas, piadas nem a assinatura da autora.**
+
+### O que o vídeo faz (visual)
+- Cartum desenhado à mão: contorno de nanquim escuro, levemente tremido.
+- Fundo de papel creme texturizado; paleta quase monocromática.
+- Tabuleiro cinza e off-white em perspectiva, sem moldura. No XadrezBruxo trocamos essa perspectiva pela vista de cima, por causa do modo de 2 jogadores.
+- Peças bege (as escuras, cinza-chumbo) com sombra chapada de um lado.
+- Rostos muito expressivos: olhos grandes e saltados, sobrancelhas fortes, bocas exageradas; mãos brancas tipo luva; rei com bigode e barba brancos.
+- Textos na tela curtos, em letras de forma azuis, acompanhando a fala.
+- Exagero cômico (grito, saco de dinheiro) e cenas fora do tabuleiro (piquenique diante de um castelo).
+
+### Tom (pelos textos na tela)
+Sátira: peças conversam como pessoas, com deboche e drama exagerado; frases curtas e de efeito. **O áudio não foi analisado** (não foi possível ouvir nem obter legendas); falta descrever narração, ritmo e vozes — ver [doc 06](06-dialogos-voz.md).
+
+## Guia de estilo (extraído do wireframe)
+
+### Paleta
+| Uso | Cor |
+|---|---|
+| Papel (fundo) | `#EEEAE0` + textura de ruído |
+| Tinta (contornos, texto principal) | `#2A2420` |
+| Texto de destaque / fala | `#2C4A7A` (azul caneta) |
+| Casa clara / escura | `#F5F2EB` / `#A8A49E` |
+| Peça branca: luz / sombra | `#E3D3B8` / `#C8B391` |
+| Peça preta: luz / sombra | `#7A7068` / `#5C544D` |
+| Olhos, mãos, bigode, balões | `#FBF8F1` |
+
+### Traço e sombreamento
+- Contorno de 3 px (na escala de uma casa = 100 unidades), juntas e pontas arredondadas.
+- Efeito "feito à mão": deslocamento por ruído (`feTurbulence` + `feDisplacementMap`, escala ~3,5).
+- Sombra chapada (cel shading): 60 % luz à esquerda, 40 % sombra à direita, corte seco.
+- Sombra de contato elíptica e translúcida sob cada peça.
+
+### Enquadramento
+- **Vista de cima, neutra:** o tabuleiro é um quadrado de verdade, com casas iguais e sem afunilar. Assim nenhum lado fica favorecido, o que importa no modo de 2 jogadores no mesmo aparelho (RF-12).
+- **Peças em pé**, como figuras de papel sobre a mesa. Ficam apoiadas perto da borda de baixo da casa (`APOIO = 0.1`) e a cabeça avança sobre a casa de trás. O volume vem da espessura da borda frontal e das sombras de contato.
+- Peças a 75 % da escala da casa (`ESC`), para que as coroas da primeira fileira não cubram os rostos dos peões logo atrás. Desenho de trás para a frente (fileira 8 → 1).
+- Parâmetros no HTML: `CASA` (lado da casa em px), `X0`/`Y0` (canto superior esquerdo do tabuleiro). Wireframe do tabuleiro: casa de 118 px em 1080×1350. Tela de partida: casa de 124 px em 1080×2400.
+- No modo de 2 jogadores, quando a opção de girar o tabuleiro estiver ligada (RF-12), o tabuleiro inverte e as peças continuam em pé, viradas para quem está jogando.
+- Retrato 4:5 (1080×1350). Título manuscrito no canto superior esquerdo; coordenadas a–h na borda frontal e 1–8 na lateral esquerda.
+- Título manuscrito no canto superior esquerdo; coordenadas a–h na borda frontal e 1–8 na lateral esquerda.
+
+### Personagens (posição inicial)
+| Peça | Forma | Personalidade no rosto |
+|---|---|---|
+| Peão | pequeno, cabeça redonda, braços curtos | varia por peão; o de e2 é o "medroso" que sempre vai na frente (suor, mãos para cima) |
+| Torre | ameias, tijolos riscados | brancas tranquilas (mãos na cintura), pretas emburradas |
+| Cavalo | cabeça de perfil com crina escura, olha para o centro | presunçoso / desconfiado |
+| Bispo | mitra com fenda | pálpebras caídas: o sábio sonolento |
+| Dama | coroa de pontas com bolinhas, cílios | confiante |
+| Rei | coroa com cruz, bigode e barba brancos | branco nervoso (sorriso de dentes); preto arrogante |
+
+Regra geral: **pretas emburradas, brancas simpáticas**; a direção do olhar varia (semente fixa) para dar vida ao conjunto.
+
+### Falas
+Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas curtas. Exemplos usados no wireframe (ainda não estão no banco de falas):
+- Rei preto: "Ninguém encosta em mim. Literalmente."
+- Peão de e2: "Por que eu sempre vou na frente?!"
+
+## Pendências
+- Analisar o áudio do vídeo de referência (tom de voz) e refletir no [doc 06](06-dialogos-voz.md).
+- Peças da última fileira ficam pequenas: definir zoom/câmera da tela de jogo no app.
+- Mãos ainda são círculos; desenhar luvas.
+- Título e balões usam a fonte Segoe Print do Windows; o app precisa de fonte manuscrita com licença livre (OFL) embutida.
+- Licença da arte (CC BY-SA 4.0?) — ver [riscos Q2](riscos-questoes-abertas.md) e [doc 10](10-publicacao-licenca.md).
+- Decidir como levar o estilo ao app: vetores (`VectorDrawable`/Compose `Canvas`) a partir deste SVG, ou ilustrações finais feitas por artista.

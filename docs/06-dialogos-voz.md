@@ -1,0 +1,77 @@
+# 06 — Diálogos e voz
+
+> **v1 sem voz (04/11/2026):** as falas aparecem só em balões. Cada fala tem um **id** que aponta para um áudio opcional. O TTS (seção 3) fica para depois da v1. Ver o [ADR-007](adr/ADR-007-falas-indexadas-audio-opcional.md).
+
+## 1. Banco de frases
+Arquivos JSON em `core/dialogo/src/main/assets/falas/<idioma>/<sotaque>.json`, um por sotaque. Personagens herdam as falas do seu sotaque e podem ter falas exclusivas.
+
+```json
+{
+  "sotaque": "nordestino",
+  "idioma": "pt-BR",
+  "versao": 1,
+  "falas": [
+    { "id": "nordestino.dica.001", "situacao": "dica",
+      "texto": "Ô, meu rei, me bota em {destino} que é arretado!",
+      "textoAudio": "Ô, meu rei, me bota lá que é arretado!" },
+    { "id": "nordestino.recusa.001", "situacao": "recusa",
+      "texto": "Eita, de jeito nenhum! Da última vez tu me largou sozinho." },
+    { "id": "nordestino.xeque.001", "situacao": "xeque", "texto": "Xeque, cabra!" }
+  ]
+}
+```
+
+### Ids e áudio
+- **`id`** é estável e único: `<sotaque>.<situacao>.<nnn>`. Nunca é reaproveitado; frase com sentido novo ganha id novo. Corrigir a grafia mantém o id.
+- **Áudio por convenção:** `core/dialogo/src/main/assets/audio/<idioma>/<id>.ogg`. Se o arquivo existir e o "Áudio das falas" estiver ligado, a peça toca o áudio e mostra o balão. Senão, só o balão. Arquivo ausente nunca é erro.
+- **`textoAudio`** (obrigatório quando o `texto` tem variável): a versão sem variável que é gravada. Com o áudio ligado, o balão mostra o `textoAudio`, para que o texto e a voz coincidam.
+- **Roteiro:** `falas-roteiro.csv` (id, sotaque, situação, texto, textoAudio) e o relatório de cobertura de áudio são gerados por tarefa do build (plano v1, passo 51).
+- **Tom e velocidade** por sotaque (bloco `voz`) voltam quando o TTS entrar.
+
+### Sotaque e temperamento
+O arquivo de falas é por **sotaque** (id do catálogo `sotaques.json`, [ADR-008](adr/ADR-008-catalogos-sotaque-temperamento.md)). Uma fala pode ter `"temperamentos": ["medroso", "dramatico"]`. A seleção prefere as falas do sotaque que combinam com o temperamento do personagem e usa as falas gerais do sotaque como reserva. Um sotaque novo exige uma entrada no catálogo e um arquivo de falas próprio.
+
+Situações: `dica`, `recusa`, `reclamacao`, `captura_feita`, `capturado`, `alerta_ameaca`, `tatica`, `xeque`, `promocao`, `subiu_nivel`, `vitoria`, `derrota`, `empate`.
+
+### Variáveis
+`{peca}`, `{origem}`, `{destino}`, `{alvo}`, `{atacante}`, `{tatica}`, `{nova_peca}`, `{nivel}`, `{jogador}`. Casas são faladas por extenso (“é quatro”) via função de leitura, não como “e4”.
+
+### Situações e prioridade (fila de fala)
+`recusa` (5) > `alerta_ameaca`/`tatica` (4) > `dica` (3) > `reclamacao` (2) > comentários: captura, xeque, promoção etc. (1). Fala de prioridade maior interrompe a atual.
+
+### Seleção
+- Sorteio determinístico (semente da partida) entre as frases da situação, evitando repetir as últimas 3 do personagem.
+- Frequência configurável (RF-34): pouca = só prioridade ≥ 4; normal = ≥ 2; muita = todas.
+- Validação no CI: todo JSON segue o esquema, ids únicos e coerentes com o sotaque e a situação, toda situação tem ≥ 3 frases, só variáveis conhecidas, e `textoAudio` existe quando há variável.
+
+## 2. Sotaques do MVP
+Esta tabela é o conteúdo inicial do catálogo `sotaques.json`; o catálogo é a fonte da verdade.
+| Id | Descrição | Base de voz |
+|---|---|---|
+| `carioca` | gírias do Rio | pt-BR |
+| `nordestino` | expressões nordestinas | pt-BR, tom ↑, velocidade ↑ |
+| `gaucho` | “bah, tchê” | pt-BR, velocidade ↓ |
+| `mineiro` | “uai, sô” | pt-BR, velocidade ↓ |
+| `caipira` | interior paulista | pt-BR, tom ↓ |
+| `italiano` | estrangeiro falando português | pt-BR (sotaque no texto); `it-IT` opcional se instalado |
+| `ingles` | estrangeiro falando português | idem com `en-GB` |
+
+O sotaque é transmitido principalmente pelo **texto** (vocabulário e grafia), reforçado por tom e velocidade. Usar voz de outro idioma lendo português soa caricato e às vezes ininteligível — fica opcional e desligado por padrão.
+
+## 3. Reprodução
+Na v1, a interface `ReprodutorDeFala` tem duas implementações:
+- `ReprodutorSomenteTexto`: só o balão;
+- `ReprodutorAudioIndexado`: balão mais o áudio do id, com `SoundPool`/`MediaPlayer`, foco de áudio (`USAGE_GAME`) e respeito ao modo silencioso.
+
+A escolha segue a configuração "Áudio das falas" (DataStore, desligada por padrão).
+
+### TTS (Android `TextToSpeech`) — depois da v1
+Entra como uma terceira implementação (`ReprodutorTts`), sem mudar quem chama.
+- Inicializar uma vez no `Application` (lazy), com `OnInitListener`; checar `isLanguageAvailable(Locale)`.
+- Por fala: `setPitch(tom)`, `setSpeechRate(velocidade)`, `speak(texto, QUEUE_FLUSH | QUEUE_ADD, params, idUtterance)` conforme prioridade.
+- Escolher voz offline: entre `voices`, preferir `!isNetworkConnectionRequired` e maior `quality`.
+- Sem voz do idioma: aviso único + botão para `TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA`; segue só com texto (RF-35).
+- Respeitar o modo silencioso e o foco de áudio (`AudioFocusRequest`, uso `USAGE_GAME`).
+
+## 4. i18n
+- Textos de UI em `strings.xml`. Falas em `falas/<idioma>/`. No MVP só `pt-BR`; para en/es cada sotaque é recriado no idioma (sotaques são culturais, não traduzidos literalmente).

@@ -1,0 +1,28 @@
+# 08 — Dados e persistência
+
+Tudo fica no aparelho (RNF-08/09). Room para dados estruturados, DataStore (Preferences) para configurações.
+
+## Entidades (Room)
+
+```
+Perfil(id PK, nome, criadoEm, skinPadrao)
+Personagem(id PK, perfilId FK, idPeca, nome, sotaque, skin, confianca, xp, criadoEm)
+    UNIQUE(perfilId, idPeca)
+Partida(id PK, modo, perfilBrancasId?, perfilPretasId?, nivelIa?, semente, fenInicial,
+        lancesUci, resultado?, motivoFim?, iniciadaEm, encerradaEm?, emAndamento)
+EventoPersonagem(id PK, partidaId FK, personagemId FK, ply, tipo, deltaConfianca, deltaXp)
+```
+
+- `EventoPersonagem` é o registro de auditoria de cada mudança de confiança/XP; permite o resumo da partida (RF-28), o histórico do personagem (RF-40) e depuração do balanceamento.
+- `Personagem.confianca/xp` são o valor consolidado; ao fim de cada lance a transação grava a partida, os eventos e os novos valores juntos (RNF-10).
+- Partida em andamento: no máximo uma por perfil/modo (`emAndamento = 1`).
+
+## Configurações (DataStore)
+`vozAtiva`, `volumeVoz`, `frequenciaFalas`, `recusasAtivas`, `desfazerPermitido`, `temaTabuleiro`, `girarTabuleiro`, `idioma`, `perfilAtivo`, `vozEstrangeiraOpcional`.
+
+## Migrações
+- `exportSchema = true`, esquemas versionados em `core/dados/schemas/`, `AutoMigration` quando possível e teste de migração (`MigrationTestHelper`) para cada versão.
+
+## Backup
+- `android:allowBackup="true"` com `dataExtractionRules` incluindo o banco e o DataStore (backup na conta Google do próprio usuário, sem servidor nosso).
+- Futuro: exportar/importar exército em arquivo JSON.

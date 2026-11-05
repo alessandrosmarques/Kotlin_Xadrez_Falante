@@ -1,0 +1,77 @@
+# 04 — Arquitetura
+
+## Visão geral
+- **Linguagem/UI**: Kotlin, Jetpack Compose (Material 3), tabuleiro desenhado em `Canvas` do Compose.
+- **Padrão**: Clean Architecture em camadas + MVVM com fluxo unidirecional (UDF): `ViewModel` expõe `StateFlow<UiState>` e recebe `Intent`s.
+- **DI**: Hilt. **Assíncrono**: Coroutines + Flow. **Persistência**: Room + DataStore. **Serialização**: kotlinx.serialization (banco de frases JSON, estado salvo).
+- **Motor**: Stockfish compilado com o NDK como **executável** nativo, empacotado como `libstockfish.so` em `jniLibs` (para o Android extraí-lo em `nativeLibraryDir`, onde pode ser executado) e controlado por UCI via `ProcessBuilder`. Evita JNI e isola falhas do motor do processo do app.
+- **Build**: Gradle Kotlin DSL, *version catalog* (`gradle/libs.versions.toml`), *convention plugins* em `build-logic/`.
+
+## Módulos Gradle
+
+```
+:app                     ← Activity única, navegação (Navigation Compose), tema, Hilt
+├── :feature:menu        ← menu inicial, nova partida, configurações, créditos
+├── :feature:partida     ← tela do tabuleiro, balões de fala, resumo da partida
+├── :feature:exercito    ← personagens, skins, renomear, reiniciar
+├── :core:ui             ← componentes Compose, tema, desenho de peças/tabuleiro
+├── :core:dominio        ← casos de uso (JogarLance, PedirDica, EncerrarPartida…), interfaces de repositório
+├── :core:regras         ← Kotlin/JVM puro: Tabuleiro, Lance, gerador de lances FIDE, FEN, PGN, detector de táticas
+├── :core:personalidade  ← Kotlin/JVM puro: confiança, moral, recusa, sabedoria, XP (doc 05)
+├── :core:motor          ← Android: processo Stockfish, cliente UCI, níveis de ELO, análise MultiPV
+├── :core:dialogo        ← Android: banco de frases, seleção de fala, TextToSpeech
+└── :core:dados          ← Android: Room (perfis, personagens, partidas), DataStore (configurações)
+```
+
+Regras de dependência (verificadas no CI):
+- `:feature:*` → `:core:dominio`, `:core:ui`. Nunca uma `feature` depende de outra.
+- `:core:dominio` → `:core:regras`, `:core:personalidade` (só interfaces para motor, diálogo e dados).
+- `:core:regras` e `:core:personalidade` **não dependem de nada do Android** (testes rápidos na JVM, reaproveitáveis).
+- `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`.
+
+## Por que um gerador de lances próprio se o Stockfish já sabe as regras?
+O Stockfish só responde a comandos UCI; o app precisa, a cada toque, de lances legais, detecção de xeque, PGN, SAN, e da análise “o que esta peça enxerga”. Ter `:core:regras` em Kotlin puro dá resposta instantânea na UI, testes perft e independência do motor. O Stockfish fica para avaliação e jogadas da IA.
+
+## Fluxo de um lance do jogador
+
+```mermaid
+sequenceDiagram
+    participant UI as PartidaScreen
+    participant VM as PartidaViewModel
+    participant UC as JogarLance (domínio)
+    participant P as :core:personalidade
+    participant R as :core:regras
+    participant M as :core:motor
+    participant D as :core:dialogo
+    UI->>VM: tocou peça (casa)
+    VM->>R: lances legais da peça
+    VM->>P: decidirObediencia(peça, posição, semente, ply)
+    alt recusa
+        P-->>VM: Recusa(motivo)
+        VM->>D: fala(recusa)
+        VM-->>UI: peça bloqueada neste lance
+    else obedece (ou reclama)
+        VM->>M: dica filtrada pela sabedoria (assíncrono)
+        M-->>VM: dica
+        VM->>D: fala(dica / reclamação)
+        UI->>VM: escolheu destino
+        VM->>UC: executar(lance)
+        UC->>R: aplicar lance
+        UC->>M: avaliar (CPL do lance)
+        UC->>P: aplicar eventos (qualidade, conselho, sacrifício, XP)
+        UC->>D: fala(captura/xeque/…)
+        UC-->>VM: novo estado (posição + personalidade)
+    end
+```
+
+## Estado e persistência
+- `EstadoPartida` (imutável): posição (FEN), histórico de lances, semente, relógio, estado de personalidade da partida, eventos pendentes.
+- A cada lance o domínio grava a partida e os deltas de personagens numa **transação Room** (RNF-10).
+- Desfazer = recalcular a partir do histórico (determinismo, RNF-12), não “subtrair deltas”.
+
+## Concorrência
+- Motor: um único processo, acessado por um `Mutex`/fila de comandos; análises de dica são canceláveis (`stop` UCI) quando o jogador toca outra peça.
+- TTS: fila própria; nova fala interrompe a anterior se tiver prioridade maior (recusa > alerta > dica > comentário).
+
+## Tecnologias e versões
+Versões exatas ficam no `libs.versions.toml` criado no M0. Diretriz: AGP e Kotlin estáveis mais recentes, Compose BOM estável, JDK 17 (JBR do Android Studio) para o build.

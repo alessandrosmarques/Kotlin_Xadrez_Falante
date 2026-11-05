@@ -1,0 +1,104 @@
+# Regras do detekt para o XadrezBruxo, aplicadas por cima da configuração padrão
+# (buildUponDefaultConfig = true no Gradle). Ver docs/15-padroes-codigo.md §12.
+
+config:
+  validation: true
+
+complexity:
+  LongMethod:
+    active: true
+    threshold: 40
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 12
+  NestedBlockDepth:
+    active: true
+    threshold: 4
+  LongParameterList:
+    active: true
+    functionThreshold: 6
+    constructorThreshold: 8
+    ignoreDefaultParameters: true
+    # Composables recebem estado e callbacks como parâmetros por convenção
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 15
+    thresholdInClasses: 15
+    thresholdInInterfaces: 12
+    ignorePrivate: true
+
+style:
+  MaxLineLength:
+    active: true
+    maxLineLength: 120
+  MagicNumber:
+    active: true
+    # Números de balanceamento vão para balanceamento.json (doc 15 §1.5)
+    ignoreNumbers: ['-1', '0', '1', '2']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreNamedArgument: true
+    ignoreAnnotation: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/testFixtures/**']
+  WildcardImport:
+    active: true
+  ForbiddenComment:
+    active: true
+    comments:
+      - value: 'FIXME'
+        reason: 'FIXME não entra na main. Corrija ou abra TODO(passo-NN).'
+      - value: 'STOPSHIP'
+        reason: 'Marcador proibido no repositório.'
+    # Pendências só no formato TODO(passo-NN): ... (doc 15 §4)
+    allowedPatterns: 'TODO\(passo-\d{2}\)'
+  UnusedPrivateMember:
+    active: true
+    ignoreAnnotated: ['Preview']
+  ReturnCount:
+    active: true
+    max: 3
+    excludeGuardClauses: true
+
+naming:
+  FunctionNaming:
+    active: true
+    # Composables usam PascalCase; testes JVM usam nomes com espaços entre crases
+    ignoreAnnotated: ['Composable']
+    excludes: ['**/test/**', '**/androidTest/**']
+  PackageNaming:
+    active: true
+    packagePattern: '[a-z]+(\.[a-z][a-z0-9]*)*'
+  InvalidPackageDeclaration:
+    active: true
+    # As pastas omitem o pacote raiz (convenção do Kotlin, doc 15 §3):
+    # io.github.alessandrosmarques.xadrezbruxo.regras.geracao → src/main/kotlin/regras/geracao/
+    rootPackage: 'io.github.alessandrosmarques.xadrezbruxo'
+    requireRootInDeclaration: true
+
+comments:
+  # KDoc obrigatório no que é público (doc 15 §4)
+  UndocumentedPublicClass:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/build/**']
+  UndocumentedPublicFunction:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/build/**']
+  UndocumentedPublicProperty:
+    active: false
+  CommentOverPrivateFunction:
+    active: false
+  CommentOverPrivateProperty:
+    active: false
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    # Proibido `!!` (doc 15 §5)
+    active: true
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**']
+  SwallowedException:
+    active: true

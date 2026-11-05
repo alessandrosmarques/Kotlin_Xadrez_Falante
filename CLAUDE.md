@@ -1,0 +1,46 @@
+# CLAUDE.md — XadrezBruxo
+
+Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: documentação técnica concluída; código começa no marco M0** ([docs/11-roadmap.md](docs/11-roadmap.md)).
+
+## Leia antes de trabalhar
+- Índice e glossário: [docs/00-indice.md](docs/00-indice.md)
+- Arquitetura e módulos: [docs/04-arquitetura.md](docs/04-arquitetura.md)
+- Modelo de personalidade (fonte da verdade de confiança, recusa, sabedoria, XP): [docs/05-modelo-personalidade.md](docs/05-modelo-personalidade.md)
+- Identidade visual: [docs/13-identidade-visual.md](docs/13-identidade-visual.md) — o wireframe `docs/visual/wireframe-tabuleiro.jpg` é a referência aprovada do visual (estilo cartum à mão, paleta, rostos das peças); UI e assets devem segui-lo.
+- Padrões de código: [docs/15-padroes-codigo.md](docs/15-padroes-codigo.md) — nomes, KDoc, comentários do porquê, erros, coroutines, Compose, determinismo, testes e checklist de jogabilidade. Configurações em `.editorconfig` (ktlint) e `config/detekt/detekt.yml`.
+- Plano da v1: [docs/14-plano-v1.md](docs/14-plano-v1.md) — 60 passos com critério de pronto; siga a ordem. Ao concluir um passo, atualize a seção **Andamento** do doc (é a fonte oficial do progresso). Quando o responsável pedir, liste as etapas e os passos, com o último concluído e o próximo.
+- Personagens: nome fixo por casa de origem. Sotaque e temperamento vêm de **catálogos independentes** (`sotaques.json`, `temperamentos.json`), referenciados por id no `elenco.json` (ADR-008, doc 05 §1.1–1.2). Item novo = entrada no catálogo, sem código.
+- Falas: **sem voz na v1**. Toda fala tem `id` estável e áudio opcional em `audio/<idioma>/<id>.ogg` (ADR-007).
+- Decisões: [docs/adr/](docs/adr/)
+- Papéis da equipe de agentes: [docs/12-equipe.md](docs/12-equipe.md)
+
+## Regras invioláveis
+1. **Regras FIDE nunca são alteradas.** A personalidade só decide falas, dicas e recusa; a recusa obriga a escolher outra peça e nunca acontece quando a peça é obrigada (ADR-003, ADR-004).
+2. `:core:regras` e `:core:personalidade` são **Kotlin/JVM puro**, sem Android, determinísticos com semente e cobertos por testes.
+3. Números de balanceamento ficam em `balanceamento.json`, não espalhados no código.
+4. Nenhum texto fixo no código: UI em `strings.xml`, falas no banco JSON (doc 06).
+5. O app não pede permissão `INTERNET` e não coleta dados.
+6. Tudo é GPLv3; dependências novas precisam ser compatíveis e justificadas.
+
+## Convenções
+- Português do Brasil em código de domínio, comentários, commits, UI e docs (`Tabuleiro`, `Lance`, `Peca`, `confianca`). Termos técnicos de framework seguem o original (`ViewModel`, `Repository`).
+- Commits: Conventional Commits em pt-BR. Nada de commit/push sem pedido do responsável.
+- Mudou comportamento, configuração ou comando? Atualize o doc correspondente, o README e este arquivo.
+
+## Comandos
+Ainda não há projeto Gradle. A partir do M0, ver a skill [`android-build-teste`](.claude/skills/android-build-teste/SKILL.md).
+
+## Skills do projeto
+- `regras-xadrez-bruxo` — referência rápida do domínio.
+- `android-build-teste` — build, testes, lint, emulador (PowerShell).
+- `revisao-arquitetura` — checklist de revisão de PR.
+- `identidade-visual` — guia do wireframe aprovado (paleta, traço, peças).
+
+## Subagentes
+O agente principal faz a maior parte do trabalho e só delega quando vale a pena (revisão no fim de cada marco, frentes independentes em paralelo, pesquisas amplas). Os 12 papéis estão em `.claude/agents/`, cada um com as suas skills; ver [docs/12-equipe.md](docs/12-equipe.md). O kit em `agentes-xadrez/` é de outro escopo e não é usado.
+
+## Ambiente
+Configurado em 03/11/2026: JDK 21 (JBR) em `JAVA_HOME`, `ANDROID_HOME`, NDK 30.0.16248370, CMake 4.1.2, cmdline-tools, AVD `Pixel_7`. Detalhes no README.
+
+## Copilot Studio
+`copilot-studio/narrador-xadrez-bruxo/` — habilidade que narra uma partida PGN aplicando o modelo de personalidade. O script `scripts/xadrez.py` é um gerador de lances FIDE em Python (stdlib) validado por perft; `scripts/narrar.py` aplica o doc 05 com qualidade de lance estimada por material. Se o doc 05 mudar, atualize `scripts/personalidade.py` e o `assets/balanceamento.json` da habilidade e recrie o `.zip` (instruções no README).

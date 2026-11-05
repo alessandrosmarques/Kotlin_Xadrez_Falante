@@ -1,0 +1,35 @@
+# Gradle / Android
+.gradle/
+build/
+*/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Assinatura e segredos (nunca versionar)
+*.jks
+*.keystore
+keystore.properties
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Saídas locais da habilidade Copilot Studio
+copilot-studio/**/saida/
+
+# Kit de agentes de outro escopo, fora de uso (decisão de 04/11/2026)
+agentes-xadrez/

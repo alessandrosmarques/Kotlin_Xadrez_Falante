@@ -1,0 +1,173 @@
+# 05 — Modelo de personalidade
+
+Especificação de referência do `:core:personalidade`. Todos os números são **valores iniciais de balanceamento**: ficam num arquivo de configuração (`balanceamento.json`) e podem ser ajustados sem mudar código.
+
+Regra inviolável: **nada aqui altera a legalidade dos lances**. O modelo só decide falas, dicas e se uma peça aceita ser movida.
+
+## 1. Identidade
+- Cada perfil tem um exército de 16 personagens, identificados pela casa de origem: `rei-e1`, `dama-d1`, `torre-a1`, `torre-h1`, `bispo-c1`, `bispo-f1`, `cavalo-b1`, `cavalo-g1`, `peao-a2` … `peao-h2`. Ao jogar de pretas, o mesmo exército ocupa as casas espelhadas.
+- Atributos persistentes: `nome`, `sotaque`, `skin`, `confianca` (0–100), `xp`.
+- Peão promovido mantém identidade, confiança e XP; passa a se mover (e a “conhecer”) como a nova peça até o fim da partida.
+- **Nome, sotaque e temperamento são fixos por casa de origem** (Q1, decidido em 04/11/2026). Todo exército novo começa com o mesmo elenco abaixo, e o jogador pode renomear depois (RF-42). Sotaque e temperamento não mudam.
+- Atributo extra: `temperamento` (id do catálogo).
+- O exército da IA mostra rostos e expressões, mas não tem personalidade persistente na v1 (RF-F3 fica para depois).
+
+### 1.1 Catálogos de sotaque e temperamento
+Sotaque e temperamento são **bases independentes** ([ADR-008](adr/ADR-008-catalogos-sotaque-temperamento.md)), em `core/personalidade/src/main/resources/catalogo/`. O personagem só referencia um id de cada. Para incluir um item novo, basta uma entrada no catálogo, sem mudar o código. O temperamento orienta as falas e a expressão base do rosto, mas **não altera números**: todo personagem segue o mesmo modelo de confiança.
+
+**Sotaques (`sotaques.json`)**
+| Id | Nome | Marca na fala |
+|---|---|---|
+| `carioca` | Carioca | gírias do Rio ("caraca", "mermão") |
+| `nordestino` | Nordestino | "oxente", "arretado", "visse" |
+| `gaucho` | Gaúcho | "bah", "tchê", "tri" |
+| `mineiro` | Mineiro | "uai", "sô", "trem" |
+| `caipira` | Caipira | interior paulista, "r" puxado na grafia |
+| `italiano` | Italiano | estrangeiro falando português ("mamma mia") |
+| `ingles` | Inglês | estrangeiro formal ("my dear", "indeed") |
+
+**Temperamentos (`temperamentos.json`)**
+| Id | Nome | Comportamento na fala | Expressão base |
+|---|---|---|---|
+| `nervoso-cauteloso` | Nervoso e cauteloso | se preocupa com tudo e evita riscos | sobrancelha preocupada, sorriso de dentes |
+| `confiante-mandao` | Confiante e mandão | dá ordens e se exibe | sorriso, cílios, mãos na cintura |
+| `tranquilo-leal` | Tranquilo e leal | fala pouco, apoia o jogador | sobrancelha neutra, sorriso leve |
+| `protetor-brincalhao` | Protetor e brincalhão | defende os colegas, faz piada | sorriso largo |
+| `sabio-sonolento` | Sábio e sonolento | fala devagar e vê longe | pálpebras caídas |
+| `educado-ironico` | Educado e irônico | gentil com uma ponta de deboche | sorriso torto |
+| `aventureiro` | Aventureiro | quer atacar e pular para a frente | olhar para a frente, sorriso |
+| `orgulhoso-desconfiado` | Orgulhoso e desconfiado | recusa lances "bobos" com desdém | sobrancelha brava, pálpebra |
+| `otimista` | Otimista | vê o lado bom de tudo | sorriso |
+| `agitado` | Agitado | fala sem parar | boca aberta, olhar inquieto |
+| `dramatico` | Dramático | tudo é uma tragédia ou uma glória | sobrancelha preocupada, boca em "o" |
+| `valente` | Valente | quer ir para o centro e lutar | sobrancelha neutra, boca reta |
+| `medroso` | Medroso | reclama de ir na frente e sua frio | sobrancelha preocupada, suor |
+| `esperto-piadista` | Esperto e piadista | piadas rápidas | sorriso torto |
+| `formal` | Formal | pede licença até para capturar | sobrancelha neutra, boca reta |
+| `preguicoso` | Preguiçoso | prefere ficar quieto no canto | pálpebras caídas, boca reta |
+
+A expressão do rosto em jogo é a expressão base do temperamento, modulada pelo humor (confiança efetiva).
+
+### 1.2 Elenco inicial (`elenco.json`)
+Aprovado pelo responsável em 04/11/2026.
+
+| Id | Nome | `sotaqueId` | `temperamentoId` |
+|---|---|---|---|
+| `rei-e1` | Dom Tibúrcio | `mineiro` | `nervoso-cauteloso` |
+| `dama-d1` | Dona Ventania | `carioca` | `confiante-mandao` |
+| `torre-a1` | Bastião | `caipira` | `tranquilo-leal` |
+| `torre-h1` | Muralha | `nordestino` | `protetor-brincalhao` |
+| `bispo-c1` | Maestro Cochilo | `italiano` | `sabio-sonolento` |
+| `bispo-f1` | Sir Diagonal | `ingles` | `educado-ironico` |
+| `cavalo-b1` | Pé-de-Vento | `nordestino` | `aventureiro` |
+| `cavalo-g1` | Galopante | `gaucho` | `orgulhoso-desconfiado` |
+| `peao-a2` | Juca | `caipira` | `otimista` |
+| `peao-b2` | Biruta | `carioca` | `agitado` |
+| `peao-c2` | Peppino | `italiano` | `dramatico` |
+| `peao-d2` | Tonhão | `gaucho` | `valente` |
+| `peao-e2` | Zezinho | `mineiro` | `medroso` |
+| `peao-f2` | Cabrito | `nordestino` | `esperto-piadista` |
+| `peao-g2` | Willy | `ingles` | `formal` |
+| `peao-h2` | Tatu | `caipira` | `preguicoso` |
+
+Distribuição: caipira 3, nordestino 3, carioca 2, gaúcho 2, mineiro 2, italiano 2, inglês 2.
+
+## 2. Confiança
+
+### 2.1 Valores
+- Personagem novo: **60**. Limites: 0–100.
+- Entre partidas, a confiança regride 20% em direção a 60 (`c = c + 0,2 × (60 − c)`), para que o jogador sempre possa se recuperar.
+
+### 2.2 Moral e contágio
+- **Moral** `M` = média das confianças das peças **vivas**, ponderada por peso de liderança: peão 1, cavalo 3, bispo 3, torre 4, dama 6, rei 6.
+- **Confiança efetiva** de cada peça: `ce = 0,7 × c + 0,3 × M`. É o valor usado em reclamação e recusa.
+- Assim, um exército desconfiado arrasta até as peças leais (afeta outras peças), e uma peça magoada se recupera num exército confiante.
+
+### 2.3 Gatilhos
+A qualidade do lance usa o **CPL** (perda em centipeões em relação ao melhor lance do motor, com análise do lance jogado).
+
+| Evento | Quem é afetado | Δ confiança |
+|---|---|---|
+| Lance excelente (CPL ≤ 10) | peça movida | +3 |
+| Lance bom (CPL ≤ 50) | peça movida | +1 |
+| Imprecisão (CPL ≤ 100) | peça movida | −2 |
+| Erro (CPL ≤ 300) | peça movida | −5 |
+| Capivarada (CPL > 300) | peça movida −10; todas as outras −2 | |
+| Seguiu a dica da peça | peça que deu a dica | +4 |
+| Ignorou a dica e o lance jogado foi ≥ 100 cp pior que a dica | peça que deu a dica | −6 |
+| Ignorou a dica, mas jogou tão bem quanto (diferença < 30 cp) | peça que deu a dica | +1 (respeito) |
+| Sacrifício à toa: peça capturada e, 2 lances depois, a avaliação caiu ≥ 150 cp sem recuperar material | peças a até 2 casas da capturada −6; demais −2 | |
+| Sacrifício com propósito: peça capturada sem queda de avaliação (ou com melhora) | todas | +1 |
+| Vitória | todas | +10 |
+| Empate | todas | +2 |
+| Derrota | todas | −5 |
+| Abandono | todas | −8 |
+
+### 2.4 Faixas de comportamento (pela confiança efetiva)
+| Faixa | Nome | Comportamento |
+|---|---|---|
+| ≥ 70 | Leal | Fala com entusiasmo; dicas espontâneas mais frequentes. |
+| 40–69 | Neutra | Comportamento padrão. |
+| 20–39 | Desconfiada | Ao ser movida, **reclama mas obedece** (chance de reclamar 60%). |
+| < 20 | Rebelde | Pode **recusar**. Quando obedece, sempre reclama. |
+
+### 2.5 Recusa
+- Só para `ce < 20`. Probabilidade: `p = 0,5 × ((20 − ce) / 20)^2 + 0,1` (ce 19 → ~10%; ce 0 → 60%).
+- **Obediência forçada** (nunca recusa): a peça tem o único lance legal da posição; ou é a única peça com lances legais; ou o jogador está em xeque e todos os lances que saem do xeque são dessa peça.
+- **Limite de frustração**: no máximo 1 recusa a cada 3 lances do jogador; nunca 2 recusas no mesmo lance.
+- **Determinismo**: o sorteio usa `Random(semente_partida xor hash(idPeça) xor ply)`. Tocar de novo a mesma peça no mesmo lance dá o mesmo resultado; desfazer e refazer também.
+- Efeito: a peça fica bloqueada **neste lance**; o jogador continua na vez e escolhe outra. A recusa não é um lance e não conta para relógio além do tempo gasto.
+- Configuração de acessibilidade: “Recusas desligadas” (as peças só reclamam). Ver [riscos](riscos-questoes-abertas.md).
+
+## 3. Sabedoria
+
+### 3.1 Níveis
+| Nível | Nome | XP mínimo | O que a peça entende |
+|---|---|---|---|
+| 1 | Aprendiz | 0 | Só o próprio movimento. Sugere entre os próprios lances com análise rasa (pode errar). |
+| 2 | Iniciado | 100 | Percebe ameaças **a si mesma** (está atacada, está indefesa). |
+| 3 | Adepto | 300 | Entende os movimentos das outras peças: alerta ameaças a qualquer peça e pode sugerir lance de outra peça (“acho que o Bispo devia ir a c4”). |
+| 4 | Mago | 700 | Entende técnicas do adversário: nomeia táticas (garfo, cravada, espeto, ataque descoberto, mate em 1–2) contra nós e a favor. |
+| 5 | Arquimago | 1500 | Explica planos (abrir coluna, atacar o roque, trocar para final ganho) e enxerga a melhor continuação. |
+
+### 3.2 Como a sabedoria filtra a dica
+A dica sempre vem do Stockfish (doc [07](07-motor-ia.md)), restrita e limitada pelo nível:
+
+| Nível | Lances considerados (`searchmoves`) | Profundidade | Extras |
+|---|---|---|---|
+| 1 | só os da própria peça | 1 | — |
+| 2 | só os da própria peça | 4 | alerta se a peça está atacada e indefesa |
+| 3 | todos os lances do jogador | 8 | alertas para qualquer peça |
+| 4 | todos | 12 | nomeia táticas pelo detector do `:core:regras` |
+| 5 | todos, `MultiPV 3` | 16 | explica o plano com base na linha principal |
+
+Consequência desejada: peças pouco sábias às vezes dão dicas ruins — é o comportamento “só conheço meu movimento”. O jogador aprende em quem confiar.
+
+### 3.3 XP
+| Evento | XP |
+|---|---|
+| Participar da partida (começou no tabuleiro) | +5 |
+| Cada lance feito pela peça | +2 |
+| Capturar | +3 × valor da peça capturada (P1, C/B3, T5, D9) |
+| Dar xeque | +5 |
+| Dar xeque-mate | +30 |
+| Ter a dica seguida | +6 |
+| **Ser capturada** (aprende com o erro) | +8 |
+| Sobreviver até o fim | +15 |
+| Bônus de vitória / empate | +20 / +8 |
+| Ser promovido | +25 |
+
+XP nunca diminui. Subida de nível gera fala própria e aparece no resumo da partida.
+
+## 4. Modo local (2 jogadores)
+Cada lado usa o exército do seu perfil; o modelo é aplicado aos dois lados de forma independente. Contra a IA, só o exército do jogador tem personalidade (MVP).
+
+## 5. Interface do módulo (rascunho)
+```kotlin
+interface Personalidade {
+    fun decidirObediencia(peca: IdPeca, ctx: ContextoLance): Obediencia // Obedece | Reclama | Recusa
+    fun parametrosDica(peca: IdPeca): ParametrosDica                    // searchmoves, profundidade, extras
+    fun aplicar(eventos: List<EventoPartida>): EstadoExercito          // puro, sem efeitos colaterais
+    fun encerrar(resultado: Resultado): ResumoPartida
+}
+```

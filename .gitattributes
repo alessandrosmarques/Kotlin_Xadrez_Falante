@@ -1,0 +1,15 @@
+# Quebras de linha normalizadas no repositório (docs/15-padroes-codigo.md §12)
+* text=auto eol=lf
+
+# Scripts do Windows precisam de CRLF para rodar no PowerShell/cmd
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binários
+*.jpg binary
+*.png binary
+*.ogg binary
+*.zip binary
+*.jar binary
+*.so binary

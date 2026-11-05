@@ -1,0 +1,419 @@
+# 14 — Plano da v1 em 60 passos
+
+Versão 0.1 — 04/11/2026. Detalha o [roadmap](11-roadmap.md) em passos pequenos e verificáveis.
+
+**Princípios de todos os passos**
+- **Código limpo:** funções curtas, nomes de domínio em pt-BR, imutabilidade no domínio, sem lógica de regra na UI.
+- **Comentários:** KDoc em toda API pública. Comentário explica o *porquê* (regra FIDE, regra de personalidade, contorno), nunca repete o código.
+- **Jogabilidade primeiro:** cada etapa termina com algo jogável no emulador e uma checagem de "isto é divertido e claro?".
+- **Testes:** cada passo de domínio traz os seus testes; o CI fica verde ao fim de cada passo.
+- **Documentação:** mudou comportamento, atualize o doc correspondente (regra do `CLAUDE.md`).
+- **Sem voz na v1:** falas indexadas com áudio opcional, conforme o [ADR-007](adr/ADR-007-falas-indexadas-audio-opcional.md).
+
+## Andamento
+Atualize esta seção ao concluir cada passo (data, passo, evidência).
+
+| Situação | Passo |
+|---|---|
+| Último concluído | **2. Guia de código e padrões** (04/11/2026) |
+| Em andamento | — |
+| Próximo | **3. Repositório Git e GitHub**: precisa de `gh auth login` e da aprovação do responsável para o primeiro commit e para criar o repositório público |
+
+| Data | Passo | Evidência |
+|---|---|---|
+| 04/11/2026 | 1. Decisões bloqueantes | Q1, Q3, Q5 e Q9 em `riscos-questoes-abertas.md`; elenco e catálogos no doc 05 §1.1–1.2; ADR-008; *application ID* `io.github.alessandrosmarques.xadrezbruxo` |
+| 04/11/2026 | 2. Guia de código | `docs/15-padroes-codigo.md`, `.editorconfig`, `.gitattributes`, `config/detekt/detekt.yml`, `docs/exemplos/ExemploPadrao.kt`; ktlint 1.8.0 e detekt 1.23.8 sem erros no exemplo; teste negativo pegou KDoc, wildcard, FIXME, número mágico e nome de pacote (a regra de `!!` precisa de análise com tipos e será conferida no passo 4) |
+
+---
+
+Cada passo indica **Pronto quando** (critério de aceite). Quem executa é o agente principal; a coluna "Apoio" indica quando vale delegar a um subagente ([doc 12](12-equipe.md)).
+
+---
+
+## Etapa 0 — Decisões e fundação (marco M0)
+
+**1. Fechar as decisões que bloqueiam a v1.**
+Responder às questões abertas que afetam o código desde o início:
+- Q1: os 16 personagens, com nome e sotaque fixos por peça;
+- Q3: opção de desligar as recusas;
+- Q5: números ou só indicadores visuais;
+- Q9: relógio na v1;
+- *application ID* provisório.
+
+Registrar as respostas em [riscos-questoes-abertas.md](riscos-questoes-abertas.md) e, quando forem decisões de arquitetura, em ADRs.
+*Pronto quando:* as cinco respostas estão escritas e aprovadas pelo responsável.
+
+**2. Guia de código e padrões.**
+Criar `docs/15-padroes-codigo.md` com:
+- nomes;
+- organização de pacotes;
+- estilo de KDoc e comentários;
+- tratamento de erros (`Result`/sealed classes);
+- coroutines;
+- testes (nome `deve_<comportamento>_quando_<condição>`).
+
+Junto, configurar `.editorconfig`, ktlint e detekt.
+*Pronto quando:* o guia foi revisado e ktlint e detekt rodam sem erros num arquivo de exemplo. Apoio: `arquiteto`.
+
+**3. Repositório Git e GitHub.**
+- Branch `main`, `.gitignore` Android, template de PR com o checklist da skill `revisao-arquitetura` e proteção da `main`.
+- Criar o repositório público (GPLv3) com `gh`, com a aprovação do responsável.
+
+*Pronto quando:* o primeiro commit (documentação atual) está no GitHub.
+
+**4. Projeto Gradle multi-módulo.**
+- `settings.gradle.kts` com todos os módulos do [doc 04](04-arquitetura.md), vazios.
+- `gradle/libs.versions.toml` com versões estáveis fixadas.
+- Plugins de convenção em `build-logic/` (android-app, android-lib, jvm-lib, compose, hilt).
+
+*Pronto quando:* `.\gradlew.bat assembleDebug test` passa.
+
+**5. App mínimo com tema e navegação.**
+- Activity única e Hilt.
+- Tema Compose com a paleta do [doc 13](13-identidade-visual.md) e fonte manuscrita OFL embutida.
+- Navigation Compose com as telas vazias Menu → Partida.
+
+*Pronto quando:* o app abre no emulador `Pixel_7` e navega entre as duas telas.
+
+**6. Integração contínua.**
+- `.github/workflows/ci.yml` com JDK 17, cache do Gradle, `ktlintCheck detekt lint test koverVerify` e `assembleDebug`.
+- Gerar o APK de debug como artefato.
+
+*Pronto quando:* o CI fica verde num PR de teste.
+
+**7. Teste de arquitetura.**
+Verificação automática das regras de dependência entre módulos, no CI:
+- `:feature:*` não depende de outra `feature`;
+- `:core:regras` e `:core:personalidade` não dependem de Android.
+
+*Pronto quando:* uma dependência proibida, adicionada de propósito, quebra o build.
+
+**8. Base de testes e utilitários.**
+- JUnit 5, kotest-assertions (ou assertk) e Turbine para Flow.
+- Gerador de semente fixa para testes.
+- Builder de posições por FEN para os testes.
+
+*Pronto quando:* existe um teste de exemplo em cada camada (JVM puro, ViewModel, Compose UI).
+
+## Etapa 1 — Regras FIDE (marco M1)
+
+**9. Modelo do domínio de regras.**
+`Cor`, `TipoPeca`, `Peca`, `Casa` (a1..h8), `Lance` (origem, destino, promoção, flags) e `Posicao` imutável (tabuleiro, vez, direitos de roque, casa de en passant, contadores).
+Representação interna: *mailbox* 0x88. Fica clara para ler e é rápida o bastante para o app; a decisão vai em comentário e em ADR curto.
+*Pronto quando:* os tipos estão documentados com KDoc e testados.
+
+**10. FEN.**
+Leitura e escrita de FEN, com validação e mensagens de erro claras.
+*Pronto quando:* ida e volta (FEN → Posicao → FEN) funciona em 20 posições de referência, e FEN inválido gera um erro tipado.
+
+**11. Gerador de lances pseudo-legais.**
+Peão (avanço simples e duplo, captura), cavalo, bispo, torre, dama e rei.
+*Pronto quando:* passam os testes unitários de cada peça em posições isoladas.
+
+**12. Legalidade.**
+Filtrar os lances que deixam o próprio rei em xeque: cravadas, xeque duplo e rei atacado.
+*Pronto quando:* passam os testes de cravada, de xeque descoberto e de "rei não anda para casa atacada".
+
+**13. Lances especiais.**
+- Roque, com todas as condições FIDE: o rei não pode estar em xeque, passar por casa atacada nem ter perdido o direito.
+- En passant, incluindo o caso de cravada horizontal.
+- Promoção a D, T, B ou C.
+
+*Pronto quando:* existe um teste para cada condição de borda.
+
+**14. Perft.**
+Suíte perft: posição inicial até profundidade 5 (4.865.609 nós), *Kiwipete* e as demais posições da Chess Programming Wiki até profundidade 4. Divergências são comparadas com o oráculo `copilot-studio/narrador-xadrez-bruxo/scripts/xadrez.py`.
+*Pronto quando:* toda a suíte passa no CI. Apoio: `qa`.
+
+**15. Fim de partida e empates.**
+Xeque-mate, afogamento, material insuficiente, regras dos 50 e dos 75 lances, e repetição tripla e quíntupla, com hash Zobrist.
+*Pronto quando:* há testes para cada condição, inclusive a repetição com direitos de roque diferentes, que não conta como a mesma posição.
+
+**16. Notação e PGN.**
+- SAN em português (R, D, T, B, C), com desambiguação, xeque (+) e mate (#).
+- PGN: exportar e importar.
+
+*Pronto quando:* exportar e importar 10 partidas famosas reproduz as mesmas posições.
+
+**17. Detector de táticas.**
+Garfo, cravada, peça pendurada (atacada e sem defesa), ameaça de mate em 1 e ataque descoberto. Ele alimenta dicas e falas.
+*Pronto quando:* passam os testes com uma posição de exemplo por tática e com posições "falso positivo".
+
+**18. Desempenho das regras.**
+Microbenchmark das operações mais usadas: lances legais de uma peça e aplicar e desfazer um lance.
+*Pronto quando:* calcular os lances legais leva menos de 1 ms em posição de meio-jogo na JVM, com o resultado documentado.
+
+## Etapa 2 — Tabuleiro jogável e modo 2 jogadores (marco M1)
+
+**19. Peças em Compose.**
+Portar o desenho de `docs/visual/pecas.js` para `:core:ui`: `Path` e `DrawScope`, rostos parametrizados por expressão (sobrancelha, boca, olhar), cel shading e traço.
+Testes de *screenshot* com Roborazzi ou Paparazzi; a dependência é justificada porque protege a arte de regressões.
+*Pronto quando:* as 12 peças renderizam iguais ao wireframe, com captura aprovada. Apoio: `ilustrador`, `dev-android`.
+
+**20. Componente Tabuleiro.**
+Vista de cima e neutra: casas, borda frontal, coordenadas, peças em pé desenhadas de trás para a frente, opção de girar e tamanho adaptável à largura.
+*Pronto quando:* a captura bate com `wireframe-tabuleiro.jpg` em 1080×1350 e funciona em telas de 5" a 7".
+
+**21. Interação no tabuleiro.**
+- Mover tocando na origem e depois no destino, ou arrastando.
+- Destaques: seleção (amarelo), lances legais (bolinhas), captura (contorno vermelho), último lance (azul).
+- Vibração leve ao mover.
+- Toque inválido não faz nada nem mostra erro.
+
+*Pronto quando:* passa o teste de UI "selecionar, ver destinos, mover", com e sem arrastar.
+
+**22. Animações e efeitos.**
+- Peça desliza ao mover.
+- Peça capturada "cai" com expressão de susto.
+- Roque move as duas peças.
+- Pequeno salto da peça selecionada.
+
+Duração curta (≤ 250 ms) para não atrasar o jogo, e opção de reduzir animações.
+*Pronto quando:* não há queda de quadros no Macrobenchmark simples.
+
+**23. Promoção.**
+Seletor com as 4 peças desenhadas, em balão sobre a casa de promoção.
+*Pronto quando:* passam o teste de UI e o teste de domínio da promoção para cada peça.
+
+**24. Estado e ViewModel da partida.**
+- `EstadoPartida` imutável.
+- `PartidaViewModel` em UDF, recebendo `Intent` e expondo `StateFlow<UiState>`.
+- Casos de uso `JogarLance`, `DesfazerLance` (recalcula a partir do histórico) e `EncerrarPartida`.
+
+*Pronto quando:* o ViewModel está testado com Turbine e não contém regra de xadrez.
+
+**25. Modo 2 jogadores local.**
+- Partida no mesmo aparelho e indicação de quem joga.
+- Girar o tabuleiro a cada vez (opcional).
+- Relógio, se a Q9 decidir incluir: 5, 10 ou 15 min, com incremento.
+
+*Pronto quando:* uma partida completa até o mate é jogável no emulador.
+
+**26. Fim de partida.**
+Abandonar, oferecer empate (modo local), detectar mate e empates automáticos, e mostrar a tela de resultado no estilo do wireframe.
+*Pronto quando:* cada tipo de resultado mostra a tela certa.
+
+**27. Salvar e retomar.**
+- Room (`:core:dados`): a partida é gravada a cada lance numa transação.
+- Ao reabrir o app, a partida volta exatamente onde parou (RF-07).
+
+*Pronto quando:* passa o teste instrumentado "matar o processo no meio da partida e retomar". Apoio: `dev-dados`.
+
+**28. Histórico e PGN.**
+Lista de partidas jogadas e exportação PGN pelo Sharesheet do Android.
+*Pronto quando:* o PGN exportado abre em outro programa de xadrez.
+
+## Etapa 3 — Motor e IA (marco M2)
+
+**29. Compilar o Stockfish.**
+`third_party/stockfish` com a versão fixada e o script `build.ps1` (NDK 30, CMake 4.1.2) para arm64-v8a, armeabi-v7a e x86_64. O aviso de licença vai junto.
+*Pronto quando:* existe um binário por ABI e o script roda do zero numa máquina limpa. Apoio: `dev-motor`.
+
+**30. Empacotar e executar no aparelho.**
+`libstockfish.so` em `jniLibs`, com `useLegacyPackaging = true`, executado a partir do `nativeLibraryDir`.
+*Pronto quando:* o binário responde `uciok` no emulador `x86_64`.
+
+**31. Cliente UCI.**
+- Processo único com fila de comandos e `Mutex`.
+- Timeouts, `stop` para cancelar e reinício automático se o motor cair.
+- API em coroutines.
+
+*Pronto quando:* passam os testes de falha (matar o processo durante a análise) e de cancelamento.
+
+**32. Níveis da IA.**
+7 níveis, de *Aprendiz* a *Arquimago*, com ELO, tempo e profundidade definidos no [doc 07](07-motor-ia.md) e configurados em `balanceamento.json`.
+*Pronto quando:* cada nível joga dentro do tempo-alvo e a força relativa se confirma num mini-torneio entre os níveis.
+
+**33. Modo contra a IA.**
+Escolher a cor e o nível. A IA pensa em segundo plano com um indicador "pensando…", e a UI nunca trava.
+*Pronto quando:* uma partida completa contra cada nível roda sem ANR.
+
+**34. CPL em segundo plano.**
+Avaliação de cada lance do jogador (perda em relação ao melhor lance), cancelável e com profundidade adaptativa ao aparelho. Ela alimenta a personalidade.
+*Pronto quando:* o CPL é calculado em menos de 1 s, em média, no emulador, sem atrasar a resposta da IA.
+
+**35. Desempenho e estabilidade do motor.**
+Medir CPU, bateria e memória numa partida de 40 lances e ajustar `Threads` e `Hash`.
+*Pronto quando:* os números estão registrados no doc 07 e dentro do RNF-04.
+
+## Etapa 4 — Personalidade e jogabilidade (marco M3)
+
+**36. `balanceamento.json`.**
+Arquivo único com todos os números do [doc 05](05-modelo-personalidade.md), carregador tipado (kotlinx.serialization) e validação de faixas.
+*Pronto quando:* um valor fora da faixa gera um erro claro no teste.
+
+**37. Catálogos e personagens.**
+- Catálogos independentes `sotaques.json` e `temperamentos.json`, e `elenco.json` com os 16 personagens, que referenciam os catálogos por id ([ADR-008](adr/ADR-008-catalogos-sotaque-temperamento.md)). Carregador tipado e validação de referências.
+- 16 por exército, identificados pela casa de origem, com nome, sotaque e temperamento (doc 05 §1.1 e §1.2).
+- O peão promovido mantém a identidade (RF-29).
+
+*Pronto quando:* passam os testes de identidade, inclusive o de promoção, e um id de sotaque ou temperamento inexistente quebra o teste.
+
+**38. Confiança e moral.**
+Eventos que mudam a confiança (CPL, conselho seguido ou ignorado, sacrifício, resultado), a moral do exército e a confiança efetiva.
+*Pronto quando:* os testes determinísticos com semente reproduzem as tabelas do doc 05.
+
+**39. Obediência e recusa.**
+- Reclamar ou recusar conforme a confiança efetiva, de forma determinística por peça e por lance (RF-25).
+- Obediência forçada: único lance, única peça com lances ou única peça que tira o rei do xeque.
+- No máximo 1 recusa a cada 3 lances, e opção de desligar as recusas (passo 1).
+
+*Pronto quando:* há um teste para cada caso forçado e a recusa nunca acontece quando a peça é obrigada. Apoio: `qa`.
+
+**40. XP e sabedoria.**
+Ganho de XP por evento (RF-27), níveis 1–5 e subida de nível entre partidas.
+*Pronto quando:* passam os testes das curvas de XP.
+
+**41. Dicas filtradas pela sabedoria.**
+O motor e o detector de táticas geram a dica, e o nível da peça define o alcance (RF-26, RF-31). Há o botão "Dica" e a dica espontânea ao tocar na peça.
+*Pronto quando:* em posições de teste, nível 1 só sugere o próprio movimento e nível 5 alerta táticas do adversário.
+
+**42. Integração no fluxo do lance.**
+`JogarLance` aplica os eventos de personalidade. O desfazer recalcula pelo histórico, e o estado da personalidade é salvo na mesma transação do lance.
+*Pronto quando:* desfazer e refazer resulta exatamente no mesmo estado.
+
+**43. Personalidade visível na tela.**
+- Painel da peça (confiança, sabedoria, XP) e barra de moral.
+- **Expressão do rosto** = expressão base do temperamento modulada pelo humor (confiante, neutra, desconfiada, brava, com medo).
+- Aviso de recusa.
+
+*Pronto quando:* a tela bate com `wireframe-partida.jpg` e o jogador entende sem ler números por que a peça recusou (teste com 3 pessoas).
+
+**44. Resumo da partida.**
+Variação de confiança, moral e XP por peça, e níveis conquistados (RF-28), com uma fala de encerramento.
+*Pronto quando:* o resumo bate com os eventos da partida no teste.
+
+**45. Simulação de balanceamento.**
+Ferramenta JVM que joga centenas de partidas IA × IA com a personalidade ligada e mede a frequência de recusas, o XP por partida e o tempo até cada nível.
+Ajustar o `balanceamento.json` e sincronizar a habilidade do Copilot Studio (`scripts/personalidade.py` e `assets/balanceamento.json`).
+*Pronto quando:* as recusas ficam numa faixa acordada (ex.: 1 a 3 por partida para um jogador médio), com o relatório no doc 05. Apoio: `designer-jogo`.
+
+## Etapa 5 — Falas indexadas, sem voz (marco M4)
+
+**46. Esquema das falas.**
+JSON por sotaque com `id` estável (`<sotaque>.<situacao>.<nnn>`), `situacao`, `texto`, `textoAudio` opcional, `temperamentos` opcional e variáveis permitidas ([ADR-007](adr/ADR-007-falas-indexadas-audio-opcional.md), [doc 06](06-dialogos-voz.md)).
+O validador roda no CI e verifica:
+- ids únicos e coerentes com o arquivo;
+- ≥ 3 frases por situação;
+- só variáveis conhecidas;
+- `textoAudio` obrigatório quando a fala tem variável.
+
+*Pronto quando:* um JSON com erro quebra o CI com uma mensagem clara.
+
+**47. Banco de falas pt-BR.**
+7 sotaques × 13 situações, com tom satírico e frases curtas que caibam num balão de duas linhas.
+Revisão de estereótipos: tom carinhoso, nunca ofensivo (risco R6).
+*Pronto quando:* o validador passa e o responsável revisou uma amostra de cada sotaque. Apoio: `roteirista`.
+
+**48. Seleção da fala.**
+Situação, prioridade, preferência pelas falas do temperamento do personagem (reserva: falas gerais do sotaque), frequência (pouca, normal ou muita), sorteio determinístico sem repetir as últimas 3 e preenchimento de variáveis (casas por extenso: "é quatro").
+*Pronto quando:* os testes cobrem a prioridade, a anti-repetição e o preenchimento.
+
+**49. Balões na tela.**
+Balão ligado à peça, com fila de prioridade (a fala mais importante interrompe a anterior), tempo de leitura proporcional ao texto e toque para fechar.
+*Pronto quando:* em nenhum momento dois balões se sobrepõem, e a recusa sempre aparece.
+
+**50. Reprodutor de fala com áudio opcional.**
+- Interface `ReprodutorDeFala`, com `ReprodutorSomenteTexto` e `ReprodutorAudioIndexado`.
+- O áudio indexado usa `SoundPool`/`MediaPlayer`, foco de áudio e modo silencioso, e procura o arquivo `audio/<idioma>/<id>.ogg`.
+- Configuração "Áudio das falas", desligada por padrão.
+- Regra: com o áudio ligado e o arquivo existente, toca e mostra o balão; senão, só o balão.
+
+*Pronto quando:* passam os testes com 2 áudios de exemplo (presente/ausente × ligado/desligado) e não há crash sem os arquivos.
+
+**51. Ferramentas de roteiro de áudio.**
+Tarefa Gradle (ou script) que gera:
+- `falas-roteiro.csv`, com id, sotaque, situação, texto e textoAudio, para gravação ou TTS futura;
+- relatório de cobertura, com as falas que têm e não têm áudio.
+
+*Pronto quando:* o CSV abre no Excel com acentuação correta e o relatório lista 100 % das falas.
+
+## Etapa 6 — Menu, perfis e exército (marco M5)
+
+**52. Menu, nova partida e primeira partida guiada.**
+- Menu inicial e configuração da partida (modo, cor, nível).
+- **Primeira partida guiada**: as próprias peças explicam, em balões, que têm opinião, que podem recusar e como pedir dica. Pode ser pulada.
+
+*Pronto quando:* um jogador novo entende a recusa sem ajuda (teste com 3 pessoas).
+
+**53. Perfis.**
+Até 4 perfis locais, cada um com o próprio exército (RF-13).
+*Pronto quando:* passam os testes de isolamento: o XP de um perfil não afeta o outro.
+
+**54. Tela do exército.**
+- Ficha de cada personagem: rosto, nome, sotaque, nível, XP, confiança e histórico resumido.
+- Renomear.
+- Reiniciar o exército, com confirmação (RF-40, RF-42, RF-45).
+
+*Pronto quando:* a tela segue o estilo do doc 13 e passam os testes de UI.
+
+**55. Configurações e créditos.**
+- Configurações: frequência de falas, áudio das falas, recusas, girar o tabuleiro, reduzir animações e tema.
+- Créditos e licenças: Stockfish, GPLv3, fonte e link do código (RF-46).
+
+*Pronto quando:* toda configuração persiste após reiniciar o app.
+
+**56. Skins e temas de tabuleiro.**
+2 skins de peças e 2 temas de tabuleiro, todos no estilo cartum, com a licença da arte definida (Q2).
+*Pronto quando:* dá para trocar a skin por peça ou pelo exército inteiro, com captura aprovada. Apoio: `ilustrador`.
+
+## Etapa 7 — Qualidade e lançamento (marco M6)
+
+**57. Acessibilidade e playtest.**
+- `contentDescription` nas casas e peças, alvos de toque ≥ 48 dp, contraste e fonte escalável.
+- Playtest com 5 pessoas: medir frustração com as recusas, clareza das dicas e ritmo, e ajustar.
+
+*Pronto quando:* não há problema bloqueante no Accessibility Scanner e há um relatório de playtest com os ajustes feitos.
+
+**58. Desempenho e estabilidade.**
+Macrobenchmark (abertura do app e partida), Baseline Profile, R8, e checagem de ANR, vazamentos (LeakCanary em debug) e tamanho do AAB.
+*Pronto quando:* as metas do [doc 03](03-requisitos-nao-funcionais.md) são atingidas e os números estão registrados.
+
+**59. Revisão final de código e documentação.**
+- Revisão completa com o checklist de arquitetura, conferindo KDoc, comentários do porquê, código morto e TODOs.
+- Regressão completa de QA.
+- Manual do jogador e README atualizados.
+
+*Pronto quando:* não há achados bloqueantes, a cobertura está na meta do kover e os docs batem com o app. Apoio: `arquiteto`, `qa`.
+
+**60. Release v1.0.0.**
+Tornar público o repositório (hoje privado), assinatura (keystore fora do repositório), AAB por ABI, política de privacidade (sem coleta de dados), ficha da Play, teste fechado e release no GitHub com o código-fonte (GPL).
+*Pronto quando:* a v1.0.0 está publicada no teste fechado, com a aprovação do responsável.
+
+---
+
+## Mapa passos × marcos
+| Marco | Passos | Estimativa (1 dev) |
+|---|---|---|
+| M0 Fundação | 1–8 | 1–1,5 sem. |
+| M1 Regras e 2 jogadores | 9–28 | 4 sem. |
+| M2 Motor e IA | 29–35 | 2 sem. |
+| M3 Personalidade | 36–45 | 3 sem. |
+| M4 Falas indexadas | 46–51 | 1,5 sem. |
+| M5 Menu, perfis e exército | 52–56 | 2 sem. |
+| M6 Qualidade e lançamento | 57–60 | 2 sem. |
+| **Total** | **60** | **~16 semanas** |
+
+## Análise de suficiência
+
+**Cobertura:** os 60 passos cobrem todos os requisitos M (obrigatórios) do [doc 02](02-requisitos-funcionais.md), menos o RF-32 (voz TTS) e o RF-35 (aviso de voz ausente), que saem da v1 por decisão do responsável e são substituídos pelo ADR-007. Os desejáveis RF-04, RF-08, RF-42 e RF-43 também estão no plano; o RF-06 (relógio) depende da Q9.
+
+**Lacunas tratadas ao revisar o plano** (sem elas o projeto não fecharia bem):
+- Explicar a mecânica ao jogador: incluída a primeira partida guiada (passo 52).
+- Expressões ligadas ao humor: sem elas a personalidade fica só em números (passo 43).
+- Testes de *screenshot* para proteger a arte (passo 19).
+- Ferramentas para gravar áudio no futuro (passo 51).
+- Sincronizar a habilidade do Copilot Studio quando o balanceamento mudar (passo 45).
+
+**Dependências externas que o plano não resolve sozinho:**
+- decisões do responsável (passo 1, Q2, Q6, Q7, Q8);
+- conta de desenvolvedor da Play Store;
+- pessoas para os playtests (passos 43, 52 e 57);
+- revisão dos sotaques por pessoas das regiões (passo 47).
+
+**Maiores riscos de prazo:**
+- execução do Stockfish em aparelhos reais (passo 30, R3);
+- balanceamento das recusas (passo 45, R1/R7);
+- portar a arte para o Compose mantendo o traço (passo 19).
+
+**Conclusão:** os passos são suficientes para uma v1 completa e publicável, desde que as dependências externas sejam resolvidas a tempo. Novidades de escopo (online, puzzles, voz) ficam para depois da v1 e não entram nestes 60 passos.

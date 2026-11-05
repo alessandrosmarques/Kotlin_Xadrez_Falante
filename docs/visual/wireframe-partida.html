@@ -1,0 +1,161 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#EEEAE0}svg{display:block}</style>
+</head><body>
+<svg id="c" width="1080" height="2400" viewBox="0 0 1080 2400" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="pecas.js"></script>
+<script>
+// Wireframe da tela de partida (celular 1080×2400), no estilo do wireframe aprovado.
+// Mesma vista de cima e neutra do wireframe do tabuleiro, com as casas maiores para ocupar a largura do celular.
+const CASA = 124, X0 = 44, Y0 = 440;
+const ESC = 0.75, APOIO = 0.1;
+const AZUL = '#2C4A7A', VERMELHO = '#B9533F', VERDE = '#6E9A5B', OURO = '#D4A63A', CLARO = '#FBF8F1';
+function proj(x, z) { return [X0 + x * CASA, Y0 + (8 - z) * CASA, CASA]; }
+const txt = (x, y, t, tam, cor = TINTA, ancora = 'start', extra = '') => `<text x="${x}" y="${y}" text-anchor="${ancora}" font-family="${FONTE}" font-size="${tam}" fill="${cor}" ${extra}>${t}</text>`;
+const caixa = (x, y, w, h, r = 22, fill = CLARO, sw = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${TINTA}" stroke-width="${sw}"/>`;
+function barra(x, y, w, h, frac, cor) {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="#E4DFD3" stroke="${TINTA}" stroke-width="2.5"/>`
+    + `<rect x="${x + 3}" y="${y + 3}" width="${Math.max(0, (w - 6) * frac)}" height="${h - 6}" rx="${(h - 6) / 2}" fill="${cor}"/>`;
+}
+function estrela(cx, cy, r, cheia) {
+  let p = '';
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; p += `${i ? 'L' : 'M'}${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`; }
+  return `<path d="${p}Z" fill="${cheia ? OURO : 'none'}" stroke="${TINTA}" stroke-width="2.4" stroke-linejoin="round"/>`;
+}
+
+// Posição de exemplo: Italiana após 1.e4 e5 2.Cf3 Cc6 3.Bc4 Bc5 — vez das brancas.
+const POS = {
+  a1: 'bT', b1: 'bC', c1: 'bB', d1: 'bD', e1: 'bR', h1: 'bT', c4: 'bB', f3: 'bC',
+  a2: 'bP', b2: 'bP', c2: 'bP', d2: 'bP', e4: 'bP', f2: 'bP', g2: 'bP', h2: 'bP',
+  a8: 'pT', c8: 'pB', d8: 'pD', e8: 'pR', g8: 'pC', h8: 'pT', c6: 'pC', c5: 'pB',
+  a7: 'pP', b7: 'pP', c7: 'pP', d7: 'pP', e5: 'pP', f7: 'pP', g7: 'pP', h7: 'pP',
+};
+const casa = c => ['abcdefgh'.indexOf(c[0]), +c[1] - 1];
+const SELECIONADA = 'f3', LANCES = ['g1', 'd4', 'g5', 'h4'], CAPTURAS = ['e5'], ULTIMO = ['f8', 'c5'];
+
+const perfil = {
+  p: { T: { sobr: 'bravo', boca: 'reto' }, C: { sobr: 'bravo', boca: 'torto' }, B: { palpebra: true, boca: 'torto' }, D: { sobr: 'bravo', boca: 'torto' }, R: { sobr: 'bravo', boca: 'careta' }, P: { sobr: 'bravo', boca: 'reto' } },
+  b: { T: { sobr: 'neutro', boca: 'sorriso', pose: 'cintura' }, C: { boca: 'sorriso' }, B: { palpebra: true, boca: 'sorriso' }, D: { boca: 'sorriso', pose: 'cintura' }, R: { sobr: 'preocupado', boca: 'dentes' }, P: { boca: 'sorriso' } },
+};
+const humorPeao = [{ boca: 'o', sobr: 'preocupado' }, { boca: 'sorriso' }, { boca: 'reto', sobr: 'neutro' }, { boca: 'triste', sobr: 'preocupado' }, { boca: 'dentes' }];
+const humorPeaoPreto = [{ boca: 'reto', sobr: 'bravo' }, { boca: 'careta', sobr: 'bravo' }, { boca: 'torto', sobr: 'bravo' }, { boca: 'o' }];
+
+const svg = [DEFS];
+svg.push(`<rect width="1080" height="2400" fill="#EEEAE0"/><rect width="1080" height="2400" filter="url(#manchas)"/>`);
+
+// ── Barra de status do Android (só referência de espaço)
+svg.push(txt(48, 52, '9:41', 28) + `<g stroke="${TINTA}" stroke-width="3" fill="none"><rect x="960" y="30" width="56" height="26" rx="6"/><rect x="1016" y="38" width="6" height="10" rx="2" fill="${TINTA}"/><rect x="964" y="34" width="36" height="18" rx="3" fill="${TINTA}" stroke="none"/></g>`);
+
+// ── Cartão do adversário
+const topo = [];
+topo.push(`<path d="M44,120 L92,120 M44,138 L92,138 M44,156 L92,156" stroke="${TINTA}" stroke-width="4.5" stroke-linecap="round"/>`);
+topo.push(caixa(120, 88, 916, 120));
+topo.push(`<clipPath id="avatarP"><circle cx="190" cy="148" r="44"/></clipPath><circle cx="190" cy="148" r="44" fill="#E4DFD3"/>`);
+topo.push(`<g clip-path="url(#avatarP)"><g transform="translate(190,${148 + 128 * 1.05}) scale(1.05)">${peca('R', 'p', { sobr: 'bravo', boca: 'torto', olhar: [0.5, 0.2] })}</g></g><circle cx="190" cy="148" r="44" fill="none" stroke="${TINTA}" stroke-width="3"/>`);
+topo.push(txt(252, 140, 'Arquimago', 38) + txt(254, 182, 'IA · pretas · ELO 1800', 24, AZUL));
+topo.push(caixa(852, 112, 160, 72, 16, '#E4DFD3') + txt(932, 162, '08:42', 38, TINTA, 'middle'));
+// Histórico de lances (notação em português)
+topo.push(caixa(44, 232, 992, 70, 18, CLARO, 2.5));
+topo.push(txt(70, 278, '1. e4 e5   2. Cf3 Cc6   3. Bc4', 27) + txt(470, 278, 'Bc5', 27, AZUL, 'start', 'font-weight="bold"') + txt(1008, 278, '›', 34, TINTA, 'end'));
+svg.push(`<g filter="url(#tremido)">${topo.join('')}</g>`);
+
+// ── Tabuleiro
+let tab = '';
+const [a0x, a0y] = proj(0, 0), [h0x] = proj(8, 0);
+tab += `<path d="M${a0x},${a0y} L${h0x},${a0y} L${h0x - 4},${a0y + 26} L${a0x + 4},${a0y + 26}Z" fill="#8E8A84" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"/>`;
+const quad = (x, z) => [proj(x, z), proj(x + 1, z), proj(x + 1, z + 1), proj(x, z + 1)].map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L');
+for (let z = 0; z < 8; z++) for (let x = 0; x < 8; x++) tab += `<path d="M${quad(x, z)}Z" fill="${(x + z) % 2 === 0 ? '#A8A49E' : '#F5F2EB'}"/>`;
+// Último lance do adversário (azul caneta) e peça selecionada (amarelo)
+for (const c of ULTIMO) { const [x, z] = casa(c); tab += `<path d="M${quad(x, z)}Z" fill="${AZUL}" fill-opacity=".22"/>`; }
+{ const [x, z] = casa(SELECIONADA); tab += `<path d="M${quad(x, z)}Z" fill="${OURO}" fill-opacity=".55" stroke="${TINTA}" stroke-width="3"/>`; }
+const cantos = [proj(0, 0), proj(8, 0), proj(8, 8), proj(0, 8)];
+tab += `<path d="M${cantos.map(q => q[0] + ',' + q[1]).join(' L')}Z" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"/>`;
+for (let i = 0; i < 8; i++) {
+  const [x, y] = proj(i + 0.5, 0);
+  tab += txt(x, y + 21, 'abcdefgh'[i], 18, '#F5F2EB', 'middle');
+  const [lx, ly, ls] = proj(-0.2, i + 0.5);
+  tab += txt(lx, ly + 6, i + 1, Math.max(14, ls * 0.17), TINTA, 'middle');
+}
+// Lances legais: bolinhas no centro da casa; captura: anel
+for (const c of LANCES) { const [x, z] = casa(c); const [sx, sy, s] = proj(x + 0.5, z + 0.5); tab += `<circle cx="${sx}" cy="${sy}" r="${s * 0.14}" fill="${TINTA}" fill-opacity=".5"/>`; }
+svg.push(`<g filter="url(#tremido)">${tab}</g>`);
+
+let pecas = '';
+for (let z = 7; z >= 0; z--) for (let x = 0; x < 8; x++) {
+  const c = 'abcdefgh'[x] + (z + 1), cod = POS[c];
+  if (!cod) continue;
+  const lado = cod[0], tipo = cod[1];
+  let o = tipo === 'P' ? { ...(lado === 'p' ? humorPeaoPreto : humorPeao)[Math.floor(rnd() * 4)] } : { ...perfil[lado][tipo] };
+  o.olhar = lado === 'p' ? [rnd() * 1.2 - 0.6, 0.5] : [rnd() * 2 - 1, rnd() * 1.4 - 0.7];
+  // O cavalo de f3 (personagem cavalo-g1) está com a confiança baixa e recusa o lance
+  if (c === SELECIONADA) o = { sobr: 'bravo', palpebra: true, olhar: [0.6, 0.6] };
+  if (c === 'e1') o.olhar = [0.7, -0.5];
+  const [sx, sy, s] = proj(x + 0.5, z + APOIO), k = s / 100 * ESC;
+  // Cavalos olham para o centro do tabuleiro
+  const espelho = tipo === 'C' && x >= 4 ? ' scale(-1,1)' : '';
+  pecas += `<ellipse cx="${sx + 4 * k}" cy="${sy + 2 * k}" rx="${40 * k}" ry="${11 * k}" fill="rgba(40,30,20,.18)"/>`;
+  pecas += `<g transform="translate(${sx.toFixed(1)},${sy.toFixed(1)}) scale(${k.toFixed(3)})${espelho}">${peca(tipo, lado, o)}</g>`;
+}
+// Anel de captura por cima do peão de e5
+for (const c of CAPTURAS) { const [x, z] = casa(c); const [sx, sy, s] = proj(x + 0.5, z + 0.5); pecas += `<rect x="${sx - s * 0.46}" y="${sy - s * 0.46}" width="${s * 0.92}" height="${s * 0.92}" rx="${s * 0.12}" fill="none" stroke="${VERMELHO}" stroke-width="4" stroke-dasharray="10 7"/>`; }
+svg.push(`<g filter="url(#tremido)">${pecas}</g>`);
+
+// Balão da recusa
+function balao(x, y, w, h, linhas, ponta, cor = TINTA) {
+  const r = 26;
+  let s = `<path d="M${x + r},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} L${ponta[0] + 22},${y + h} L${ponta[2]},${ponta[3]} L${ponta[0]},${y + h} L${x + r},${y + h} Q${x},${y + h} ${x},${y + h - r} L${x},${y + r} Q${x},${y} ${x + r},${y}Z" fill="${CLARO}" stroke="${TINTA}" stroke-width="3.2" stroke-linejoin="round"/>`;
+  linhas.forEach((t, i) => { s += txt(x + w / 2, y + 44 + i * 36, t, 27, cor, 'middle'); });
+  return s;
+}
+const [nx, ny, ns] = proj(5.5, 2 + APOIO);
+svg.push(`<g filter="url(#tremido)">${balao(650, 692, 390, 104, ['Pro g5? Sozinho?', 'Nem pensar.'], [690, 0, nx + 6, ny - 1.25 * ns * ESC])}</g>`);
+
+// ── Aviso da recusa, jogador, painel da peça e ações
+const baixo = [];
+// Cada bloco é desenhado na posição original e deslocado para cima com translate.
+const bloco = dy => { baixo.push(`<g transform="translate(0,${dy})">`); };
+const fim = () => baixo.push('</g>');
+bloco(-192);
+baixo.push(caixa(140, 1690, 800, 64, 32, TINTA, 0) + txt(540, 1733, 'O cavalo recusou. Escolha outra peça.', 27, CLARO, 'middle'));
+fim();
+// Jogador
+bloco(-170);
+baixo.push(caixa(44, 1778, 992, 96));
+baixo.push(txt(74, 1823, 'Você', 34) + txt(76, 1858, 'brancas · sua vez', 22, AZUL));
+baixo.push(txt(330, 1820, 'Moral do exército', 23) + barra(330, 1834, 330, 26, 0.58, AZUL) + txt(670, 1856, '58%', 24));
+baixo.push(caixa(852, 1798, 160, 58, 14, '#E4DFD3') + txt(932, 1840, '09:15', 34, TINTA, 'middle'));
+fim();
+// Painel da peça selecionada
+bloco(-140);
+baixo.push(caixa(44, 1896, 992, 250));
+baixo.push(`<circle cx="160" cy="2010" r="92" fill="#E4DFD3" stroke="${TINTA}" stroke-width="3"/><clipPath id="retrato"><circle cx="160" cy="2010" r="90"/></clipPath>`);
+baixo.push(`<g clip-path="url(#retrato)"><g transform="translate(150,2108) scale(1.55)">${peca('C', 'b', { sobr: 'bravo', palpebra: true, olhar: [0.6, 0.6] })}</g></g>`);
+baixo.push(txt(280, 1950, 'Galopante', 38) + txt(282, 1986, 'cavalo-g1 · sotaque gaúcho', 22, AZUL));
+baixo.push(txt(282, 2032, 'Confiança', 23) + barra(420, 2012, 300, 26, 0.18, VERMELHO) + txt(732, 2034, '18 · desconfiado', 22, VERMELHO));
+baixo.push(txt(282, 2078, 'Sabedoria', 23) + [0, 1, 2, 3, 4].map(i => estrela(436 + i * 36, 2070, 15, i < 2)).join('') + txt(624, 2080, 'nível 2', 22));
+baixo.push(txt(282, 2122, 'XP', 23) + barra(420, 2102, 300, 22, 0.47, OURO) + txt(732, 2121, '140 / 300', 22));
+fim();
+// Ações
+bloco(-100);
+const acoes = [['Dica', 'dica'], ['Desfazer', 'desfazer'], ['Empate', 'empate'], ['Desistir', 'desistir'], ['Voz', 'voz']];
+const icone = {
+  dica: (x, y) => `<path d="M${x - 14},${y + 6} C${x - 30},${y - 10} ${x - 22},${y - 40} ${x},${y - 40} C${x + 22},${y - 40} ${x + 30},${y - 10} ${x + 14},${y + 6} Z" fill="${OURO}" stroke="${TINTA}" stroke-width="3"/><path d="M${x - 12},${y + 14} L${x + 12},${y + 14} M${x - 9},${y + 22} L${x + 9},${y + 22}" stroke="${TINTA}" stroke-width="3" stroke-linecap="round"/>`,
+  desfazer: (x, y) => `<path d="M${x + 22},${y + 18} C${x + 26},${y - 14} ${x - 4},${y - 24} ${x - 20},${y - 10}" fill="none" stroke="${TINTA}" stroke-width="4" stroke-linecap="round"/><path d="M${x - 26},${y - 26} L${x - 22},${y - 6} L${x - 4},${y - 12}" fill="none" stroke="${TINTA}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  empate: (x, y) => txt(x, y + 14, '½', 50, TINTA, 'middle'),
+  desistir: (x, y) => `<path d="M${x - 16},${y + 26} L${x - 16},${y - 30}" stroke="${TINTA}" stroke-width="4" stroke-linecap="round"/><path d="M${x - 16},${y - 30} C${x},${y - 38} ${x + 6},${y - 20} ${x + 24},${y - 26} L${x + 24},${y - 2} C${x + 6},${y + 4} ${x},${y - 14} ${x - 16},${y - 6} Z" fill="${CLARO}" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"/>`,
+  voz: (x, y) => `<path d="M${x - 26},${y - 8} L${x - 14},${y - 8} L${x},${y - 22} L${x},${y + 18} L${x - 14},${y + 4} L${x - 26},${y + 4} Z" fill="${CLARO}" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"/><path d="M${x + 10},${y - 10} Q${x + 18},${y - 2} ${x + 10},${y + 6} M${x + 18},${y - 18} Q${x + 32},${y - 2} ${x + 18},${y + 14}" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linecap="round"/>`,
+};
+acoes.forEach(([rotulo, id], i) => {
+  const x = 44 + i * 202, w = 180;
+  baixo.push(caixa(x, 2170, w, 150, 24, id === 'dica' ? '#F3E6BF' : CLARO));
+  baixo.push(icone[id](x + w / 2, 2226));
+  baixo.push(txt(x + w / 2, 2298, rotulo, 26, TINTA, 'middle'));
+});
+fim();
+baixo.push(`<path d="M400,2368 L680,2368" stroke="${TINTA}" stroke-width="7" stroke-linecap="round"/>`);
+svg.push(`<g filter="url(#tremido)">${baixo.join('')}</g>`);
+
+svg.push(`<rect width="1080" height="2400" filter="url(#papel)" style="mix-blend-mode:multiply"/>`);
+document.getElementById('c').innerHTML = svg.join('');
+</script>
+</body></html>

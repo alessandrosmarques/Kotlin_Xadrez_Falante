@@ -1,0 +1,43 @@
+{
+  "_fonte": "docs/05-modelo-personalidade.md do projeto XadrezBruxo",
+  "confianca": {
+    "inicial": 60,
+    "regressao_entre_partidas": 0.2,
+    "peso_lideranca": { "P": 1, "N": 3, "B": 3, "R": 4, "Q": 6, "K": 6 },
+    "mistura_moral": 0.3,
+    "faixas": { "leal": 70, "neutra": 40, "desconfiada": 20 },
+    "chance_reclamar_desconfiada": 0.6,
+    "recusa": { "base": 0.1, "fator": 0.5, "intervalo_minimo_lances": 3 },
+    "cpl": [
+      { "ate": 10, "delta": 3, "rotulo": "excelente" },
+      { "ate": 50, "delta": 1, "rotulo": "bom" },
+      { "ate": 100, "delta": -2, "rotulo": "imprecisão" },
+      { "ate": 300, "delta": -5, "rotulo": "erro" },
+      { "ate": null, "delta": -10, "rotulo": "capivarada", "delta_demais": -2 }
+    ],
+    "sacrificio_a_toa": { "queda_cp": 150, "raio": 2, "delta_vizinhas": -6, "delta_demais": -2 },
+    "sacrificio_com_proposito": 1,
+    "resultado": { "vitoria": 10, "empate": 2, "derrota": -5, "abandono": -8 }
+  },
+  "sabedoria": {
+    "niveis": [
+      { "nivel": 1, "nome": "Aprendiz", "xp": 0 },
+      { "nivel": 2, "nome": "Iniciado", "xp": 100 },
+      { "nivel": 3, "nome": "Adepto", "xp": 300 },
+      { "nivel": 4, "nome": "Mago", "xp": 700 },
+      { "nivel": 5, "nome": "Arquimago", "xp": 1500 }
+    ]
+  },
+  "xp": {
+    "participar": 5,
+    "lance": 2,
+    "captura_por_valor": 3,
+    "xeque": 5,
+    "xeque_mate": 30,
+    "capturada": 8,
+    "sobreviver": 15,
+    "vitoria": 20,
+    "empate": 8,
+    "promocao": 25
+  }
+}
