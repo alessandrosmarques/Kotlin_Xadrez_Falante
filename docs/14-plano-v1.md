@@ -15,8 +15,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **5. App mínimo com tema e navegação** (05/11/2026) |
-| Em andamento | **6. Integração contínua**: `ci.yml` pronto e verificado localmente (05/11/2026); falta o CI verde num PR de teste |
+| Último concluído | **6. Integração contínua** (05/11/2026) |
 | Próximo | **7. Teste de arquitetura** |
 
 | Data | Passo | Evidência |
@@ -26,6 +25,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 04/11/2026 | 3. Repositório | `github.com/alessandrosmarques/xadrezbruxo` (privado), branch `main`, commit `fb0ef3c` com e-mail noreply, modelo de PR em `.github/`. Proteção da `main` adiada para quando o repositório ficar público (passo 60). |
 | 04/11/2026 | 4. Gradle multi-módulo | Wrapper Gradle 9.8.2 (SHA-256 conferido), `libs.versions.toml`, 5 plugins de convenção em `build-logic/`, 11 módulos; `ktlintCheck detekt detektMain assembleDebug test` → BUILD SUCCESSFUL, APK debug 11 MB. `compileSdk` 37.2 instalado. Regra do `!!` confirmada no `detektMain` (módulos JVM); nos módulos Android o detekt 1.23 não analisa tipos com o AGP 9 (limitação registrada). |
 | 05/11/2026 | 5. App mínimo | `MainActivity` + `@HiltAndroidApp`, navegação tipada Menu → Partida, tema em `:core:ui` (cores do doc 13, Kalam + Shantell Sans OFL, formas, medidas, `BotaoXadrezBruxo`), janela com fundo de papel; verificação completa verde; app aberto e navegado no emulador `Pixel_7` (Android 16), capturas em `docs/visual/capturas/passo05-*.png`, sem erros no logcat |
+| 05/11/2026 | 6. Integração contínua | `.github/workflows/ci.yml` (JDK 21, plataforma Android 37.2 instalada no runner); [PR #1](https://github.com/alessandrosmarques/xadrezbruxo/pull/1): `ktlintCheck detekt detektMain lint test koverVerify assembleDebug` verde em 5 min 20 s (execução 42139515497), artefato `xadrezbruxo-debug-apk` publicado |
 
 ---
 
