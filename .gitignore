@@ -1,5 +1,6 @@
 # Gradle / Android
 .gradle/
+.kotlin/
 build/
 */build/
 local.properties
@@ -33,3 +34,6 @@ copilot-studio/**/saida/
 
 # Kit de agentes de outro escopo, fora de uso (decisão de 04/11/2026)
 agentes-xadrez/
+
+# Critério de JVM do daemon gerado pelo Android Studio; fica local (decisão de 05/11/2026)
+gradle/gradle-daemon-jvm.properties

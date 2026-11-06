@@ -19,7 +19,7 @@ Arquivo de exemplo que segue todas as regras: [`docs/exemplos/ExemploPadrao.kt`]
 - **Funções:** `camelCase`, verbo no infinitivo (`aplicarLance`, `decidirObediencia`).
 - **Booleanos:** pergunta de sim/não (`estaEmXeque`, `podeRocar`, `temLanceLegal`).
 - **Constantes:** `UPPER_SNAKE_CASE` só para constantes de verdade (`const val CASAS_POR_LADO = 8`).
-- **Pacotes:** `io.github.alessandrosmarques.xadrezbruxo.<modulo>.<area>`, por exemplo `...regras.geracao`, `...personalidade.confianca`, `...feature.partida.ui`.
+- **Pacotes:** `io.github.alessandrosmarques.xadrezbruxo.<modulo>.<area>`. Módulos `:core:x` usam `...xadrezbruxo.x` (ex.: `...regras.geracao`, `...ui.tema`); módulos `:feature:x` usam `...xadrezbruxo.feature.x` (ex.: `...feature.partida.ui`). O `namespace` Android de cada módulo é o pacote base dele.
 - **Ids de dados** (catálogos, falas, personagens) em kebab-case sem acento: `cavalo-g1`, `orgulhoso-desconfiado`, `gaucho.recusa.003`.
 - Evite abreviações, exceto as consagradas: `fen`, `pgn`, `san`, `uci`, `cpl`, `xp`, `id`.
 
@@ -108,7 +108,7 @@ fun decidirObediencia(personagem: Personagem, obrigada: Boolean, contexto: Conte
 
 ## 12. Formatação e análise estática
 - **ktlint** (estilo `ktlint_official`), configurado no [`.editorconfig`](../.editorconfig): 4 espaços, linha de até 120 colunas, vírgula final em listas de várias linhas, sem `import` com `*`.
-- **detekt** em [`config/detekt/detekt.yml`](../config/detekt/detekt.yml), por cima da configuração padrão.
+- **detekt** em [`config/detekt/detekt.yml`](../config/detekt/detekt.yml), por cima da configuração padrão. Rode `detekt` (todos os módulos) e `detektMain` (módulos JVM, com análise de tipos, necessária para regras como a do `!!`). Nos módulos Android, o detekt 1.23 ainda não faz análise de tipos com o AGP 9, então o `!!` ali é conferido na revisão até a atualização para o detekt 2.
 
   | Limite | Valor |
   |---|---|
