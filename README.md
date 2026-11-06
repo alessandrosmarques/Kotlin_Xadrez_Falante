@@ -2,7 +2,9 @@
 
 Jogo de xadrez para Android em que as peças são personagens: falam com o jogador (com sotaques), dão dicas, confiam ou desconfiam de quem as comanda — podendo até se recusar a mover — e ficam mais sábias a cada partida. As regras do tabuleiro seguem 100% a FIDE.
 
-**Status:** fase de documentação técnica. Ainda não há código do app.
+**Repositório:** [github.com/alessandrosmarques/xadrezbruxo](https://github.com/alessandrosmarques/xadrezbruxo), privado até a v1.
+
+**Status:** marco M0 (fundação). Projeto Gradle multi-módulo criado, com os módulos ainda vazios. Andamento em [docs/14-plano-v1.md](docs/14-plano-v1.md#andamento).
 
 - Kotlin + Jetpack Compose, Android 8.0+ (API 26)
 - IA offline com Stockfish (níveis por ELO)
@@ -25,20 +27,21 @@ Ambiente configurado nesta máquina em 03/11/2026:
 
 | Item | Versão / local |
 |---|---|
-| `JAVA_HOME` (usuário) | JBR do Android Studio, JDK 21 (`C:\Program Files\Android\Android Studio\jbr`). Sobrepõe o JDK 11 definido para a máquina. |
+| `JAVA_HOME` (usuário) | **JDK 21** (`C:\Program Files\Android\openjdk\jdk-21.0.8`). Sobrepõe o JDK 11 definido para a máquina. Não use JDK 25: o detekt 1.23 não roda nele. |
 | `ANDROID_HOME` (usuário) | `%LOCALAPPDATA%\Android\Sdk` |
 | `Path` (usuário) | `platform-tools`, `emulator` e `cmdline-tools\latest\bin` do SDK |
-| SDK | plataformas 34 e 36; build-tools 35–36.1; imagem de sistema 36 |
+| SDK | plataformas 34, 36 e **37.2** (`compileSdk`); build-tools 35–37; imagem de sistema 36 |
 | Command-line tools | `cmdline-tools\latest` (sdkmanager, avdmanager) |
 | NDK / CMake | 30.0.16248370 / 4.1.2 |
 | Emulador | AVD `Pixel_7` (API 36) |
 | GitHub CLI | `gh` 2.103.3 (winget) |
 
 Para reproduzir em outra máquina:
-1. **JDK 17+:** use o JBR do Android Studio.
+1. **JDK 21** (17 a 24 funcionam; 25 não, por causa do detekt 1.23). O JBR do Android Studio 2026.2 é JDK 25, então use um JDK 21 à parte. No Studio, escolha o mesmo JDK em *Settings › Build Tools › Gradle › Gradle JDK*.
    ```powershell
-   [Environment]::SetEnvironmentVariable('JAVA_HOME', 'C:\Program Files\Android\Android Studio\jbr', 'User')
+   [Environment]::SetEnvironmentVariable('JAVA_HOME', 'C:\Program Files\Android\openjdk\jdk-21.0.8', 'User')
    ```
+   Se o Studio criar `gradle/gradle-daemon-jvm.properties` (ignorado pelo Git), ele manda no JDK do Gradle: deixe `toolchainVersion=21` ou apague o arquivo.
 2. **ANDROID_HOME e Path:**
    ```powershell
    $sdk = "$env:LOCALAPPDATA\Android\Sdk"
@@ -56,9 +59,13 @@ Para reproduzir em outra máquina:
    winget install --id GitHub.cli
    gh auth login
    ```
-6. Reabra o terminal e confira: `java -version` (17+), `echo $env:ANDROID_HOME`, `adb version`, `sdkmanager --list_installed`, `gh --version`.
+6. Reabra o terminal e confira: `java -version` (21), `echo $env:ANDROID_HOME`, `adb version`, `sdkmanager --list_installed`, `gh --version`.
 
-Comandos de build e teste ficam na skill [`.claude/skills/android-build-teste`](.claude/skills/android-build-teste/SKILL.md) e passam a valer a partir do marco M0.
+## Compilar e verificar
+```powershell
+.\gradlew.bat ktlintCheck detekt detektMain lint test koverVerify assembleDebug
+```
+É o mesmo comando do CI (`.github/workflows/ci.yml`), que roda em todo PR e push na `main` e publica o APK de debug como artefato. O APK de debug sai em `app\build\outputs\apk\debug\`. Mais comandos na skill [`.claude/skills/android-build-teste`](.claude/skills/android-build-teste/SKILL.md).
 
 ## Estrutura
 ```
@@ -69,6 +76,11 @@ config/detekt/        regras do detekt (ktlint em .editorconfig)
 .claude/skills/       skills do projeto (domínio, build/teste, revisão, identidade visual)
 .claude/agents/       subagentes por papel (ver docs/12-equipe.md)
 copilot-studio/       habilidade equivalente para um agente do Copilot Studio
+app/                  aplicativo (Activity única, navegação, injeção de dependências)
+feature/              telas: menu, partida, exercito
+core/                 ui, dominio, regras, personalidade, motor, dialogo, dados (doc 04)
+build-logic/          plugins de convenção do Gradle
+gradle/               catálogo de versões (libs.versions.toml) e wrapper
 LICENSE               GPLv3
 ```
 

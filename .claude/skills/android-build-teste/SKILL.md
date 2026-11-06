@@ -5,7 +5,7 @@ description: Comandos PowerShell para compilar, testar, analisar e instalar o Xa
 
 # Build e teste (Windows, PowerShell)
 
-Pré-requisitos: JDK 17+ (`JAVA_HOME` no JBR do Android Studio, hoje JDK 21), `ANDROID_HOME`, NDK 30.0.16248370 e CMake 4.1.2, todos já configurados nesta máquina. Se faltar algo, veja a seção “Preparar o ambiente” do README.
+Pré-requisitos: JDK 21 (`JAVA_HOME` em `C:\Program Files\Android\openjdk\jdk-21.0.8`; o JBR 25 do Android Studio não serve, ver abaixo), `ANDROID_HOME`, NDK 30.0.16248370 e CMake 4.1.2, todos já configurados nesta máquina. Se faltar algo, veja a seção “Preparar o ambiente” do README.
 
 Se o terminal foi aberto antes da configuração, as variáveis não aparecem nele. Reabra o terminal ou recarregue na sessão:
 ```powershell
@@ -23,9 +23,17 @@ Get-ChildItem "$env:ANDROID_HOME\ndk" -ErrorAction SilentlyContinue | Select-Obj
 sdkmanager --list_installed
 ```
 Erro “Android Gradle plugin requires Java 17” → `JAVA_HOME` ainda no JDK 11; reabra o terminal após corrigir.
+Erro do detekt só com um número de versão (`> 25.0.3`) ou “Invalid value (25) passed to --jvm-target” → o Gradle está no JDK 25. Confira `.\gradlew.bat -v` (linha *Daemon JVM*); se vier de `gradle/gradle-daemon-jvm.properties`, deixe `toolchainVersion=21` nele.
+Erro “requires … compile against version 37” → falta `sdkmanager --install "platforms;android-37.2"`.
 
-## Gradle (a partir do M0)
+**Detekt e tipos:** `detektMain` (com análise de tipos, pega `!!`) só existe nos módulos JVM (`:core:regras`, `:core:personalidade`, `:core:dominio`). Nos módulos Android o detekt 1.23 roda sem tipos (`detekt`) porque ainda não suporta o AGP 9. A regra do `!!` ali é conferida na revisão.
+**`tasks --all` falha** em módulos com Compose (prévia da variante release sem teste unitário no AGP 9.5). Use o nome da tarefa direto em vez de listar todas.
+
+## Gradle
+Gradle 9.8.2 (wrapper), AGP 9.5, Kotlin 2.4; `compileSdk` 37.2 (`platforms;android-37.2`), `targetSdk` 36, `minSdk` 26. Versões em `gradle/libs.versions.toml`; configuração comum nos plugins de convenção de `build-logic/convention` (`xadrezbruxo.android.application`, `.android.library`, `.android.compose`, `.android.hilt`, `.jvm.library`).
 ```powershell
+.\gradlew.bat ktlintCheck detekt detektMain lint test koverVerify assembleDebug   # verificação completa (= CI)
+.\gradlew.bat ktlintFormat                    # corrige a formatação
 .\gradlew.bat assembleDebug                      # build
 .\gradlew.bat test                               # unitários JVM (todos os módulos)
 .\gradlew.bat :core:regras:test --tests "*Perft*" # só perft

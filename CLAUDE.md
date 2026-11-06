@@ -1,6 +1,6 @@
 # CLAUDE.md — XadrezBruxo
 
-Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: documentação técnica concluída; código começa no marco M0** ([docs/11-roadmap.md](docs/11-roadmap.md)).
+Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M0 em andamento (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
 
 ## Leia antes de trabalhar
 - Índice e glossário: [docs/00-indice.md](docs/00-indice.md)
@@ -27,8 +27,16 @@ Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **F
 - Commits: Conventional Commits em pt-BR. Nada de commit/push sem pedido do responsável.
 - Mudou comportamento, configuração ou comando? Atualize o doc correspondente, o README e este arquivo.
 
+## Repositório
+`github.com/alessandrosmarques/xadrezbruxo`, **privado até a v1**, branch `main`. Commits com o e-mail noreply do GitHub (configurado só neste repositório). Use PRs com o modelo de `.github/pull_request_template.md`. `agentes-xadrez/` fica fora do Git.
+
 ## Comandos
-Ainda não há projeto Gradle. A partir do M0, ver a skill [`android-build-teste`](.claude/skills/android-build-teste/SKILL.md).
+Projeto Gradle multi-módulo criado no passo 4 (Gradle 9.8.2, AGP 9.5, Kotlin 2.4, versões em `gradle/libs.versions.toml`, convenções em `build-logic/`). Verificação completa:
+```powershell
+.\gradlew.bat ktlintCheck detekt detektMain lint test koverVerify assembleDebug
+```
+O CI (`.github/workflows/ci.yml`, JDK 21) roda o mesmo comando em todo PR e push na `main`. Rode o Gradle com JDK 21: o detekt 1.23 não funciona no JDK 25.
+Mais comandos na skill [`android-build-teste`](.claude/skills/android-build-teste/SKILL.md).
 
 ## Skills do projeto
 - `regras-xadrez-bruxo` — referência rápida do domínio.
@@ -40,7 +48,7 @@ Ainda não há projeto Gradle. A partir do M0, ver a skill [`android-build-teste
 O agente principal faz a maior parte do trabalho e só delega quando vale a pena (revisão no fim de cada marco, frentes independentes em paralelo, pesquisas amplas). Os 12 papéis estão em `.claude/agents/`, cada um com as suas skills; ver [docs/12-equipe.md](docs/12-equipe.md). O kit em `agentes-xadrez/` é de outro escopo e não é usado.
 
 ## Ambiente
-Configurado em 03/11/2026: JDK 21 (JBR) em `JAVA_HOME`, `ANDROID_HOME`, NDK 30.0.16248370, CMake 4.1.2, cmdline-tools, AVD `Pixel_7`. Detalhes no README.
+Configurado em 03/11/2026: JDK 21 em `JAVA_HOME` (desde 05/11/2026 `C:\Program Files\Android\openjdk\jdk-21.0.8`; o JBR do Studio novo é 25), `ANDROID_HOME`, NDK 30.0.16248370, CMake 4.1.2, cmdline-tools, AVD `Pixel_7`. Detalhes no README.
 
 ## Copilot Studio
 `copilot-studio/narrador-xadrez-bruxo/` — habilidade que narra uma partida PGN aplicando o modelo de personalidade. O script `scripts/xadrez.py` é um gerador de lances FIDE em Python (stdlib) validado por perft; `scripts/narrar.py` aplica o doc 05 com qualidade de lance estimada por material. Se o doc 05 mudar, atualize `scripts/personalidade.py` e o `assets/balanceamento.json` da habilidade e recrie o `.zip` (instruções no README).
