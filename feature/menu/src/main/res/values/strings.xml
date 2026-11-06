@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_titulo">XadrezBruxo</string>
+    <string name="menu_subtitulo">as peças têm opinião</string>
+    <string name="menu_nova_partida">Nova partida</string>
+</resources>

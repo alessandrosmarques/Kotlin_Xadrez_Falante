@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="partida_titulo">Partida</string>
+    <string name="partida_em_construcao">As peças ainda estão se arrumando no tabuleiro…</string>
+    <string name="partida_voltar">Voltar ao menu</string>
+</resources>

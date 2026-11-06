@@ -15,6 +15,8 @@ A imagem [`visual/wireframe-tabuleiro.jpg`](visual/wireframe-tabuleiro.jpg) é a
 | `pecas.js` | Desenho das peças (formas, rostos, braços), gradientes e filtros, compartilhado pelos wireframes. |
 | `wireframe-partida.html` / `.jpg` | Wireframe da **tela de partida** (celular 1080×2400). Ver seção abaixo. |
 | `renderizar.ps1` | Gera o JPG a partir do HTML com o Chrome headless e `System.Drawing` (sem dependências). Aceita `-Html`, `-Jpg`, `-Largura` e `-Altura`. |
+| `comparacao-fontes.jpg` | Comparação das fontes candidatas (Patrick Hand, Kalam, Shantell Sans, Caveat). |
+| `capturas/` | Capturas do app no emulador, usadas como evidência dos passos (ex.: `passo05-menu.png`). |
 | `rascunho-v1-glifos.jpg` | Primeiro rascunho (glifos Unicode, visual genérico). Rejeitado; mantido só como histórico. |
 | `rascunho-v2-retangular.jpg` | Segunda versão: mesmo estilo, mas com o tabuleiro alongado (parecia retangular). Substituída em 02/11/2026; mantida como histórico. |
 | `rascunho-v3-perspectiva.jpg`, `rascunho-partida-v1-perspectiva.jpg` | Versões com perspectiva suave (câmera atrás das brancas). Substituídas em 04/11/2026: a vista favorecia um jogador e ainda parecia retangular. |
@@ -111,6 +113,6 @@ Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas 
 - Analisar o áudio do vídeo de referência (tom de voz) e refletir no [doc 06](06-dialogos-voz.md).
 - Peças da última fileira ficam pequenas: definir zoom/câmera da tela de jogo no app.
 - Mãos ainda são círculos; desenhar luvas.
-- Título e balões usam a fonte Segoe Print do Windows; o app precisa de fonte manuscrita com licença livre (OFL) embutida.
+- ~~Fonte do app~~: decidido em 05/11/2026. **Kalam** (títulos, balões, falas) + **Shantell Sans** (botões, números, painéis), ambas OFL, embutidas em `core/ui/src/main/res/font`, com as licenças em `res/raw`. Comparação em [`visual/comparacao-fontes.jpg`](visual/comparacao-fontes.jpg). Os wireframes ainda usam Segoe Print; no app vale a Kalam.
 - Licença da arte (CC BY-SA 4.0?) — ver [riscos Q2](riscos-questoes-abertas.md) e [doc 10](10-publicacao-licenca.md).
 - Decidir como levar o estilo ao app: vetores (`VectorDrawable`/Compose `Canvas`) a partir deste SVG, ou ilustrações finais feitas por artista.
