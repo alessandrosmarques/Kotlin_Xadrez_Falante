@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **10. FEN** (08/11/2026) |
-| Próximo | **11. Gerador de lances pseudo-legais** |
+| Último concluído | **11. Gerador de lances pseudo-legais** (08/11/2026) |
+| Próximo | **12. Legalidade** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -30,6 +30,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 08/11/2026 | 8. Base de testes | Módulo `:core:testes` (JVM, só em testes; regra nova na `verificarArquitetura`, conferida com teste negativo): `Sementes`, `posicao { }` → FEN, `PosicoesConhecidas` (inicial e perft 2–6), `ExtensaoDispatcherPrincipal`. Plugins de convenção dão JUnit 5 + Kotest a todo módulo e Turbine + coroutines-test aos Android. Robolectric 4.17 (MIT) para telas na JVM, escolhido pelo responsável. Exemplos verdes: JVM puro (`ConstrutorPosicaoTest`, `SementesTest`, 7 testes), ViewModel (`ExemploViewModelTest`, Turbine) e Compose UI (`TelaMenuTest`, Robolectric). Verificação completa verde; APK de debug sem atividade de teste. Fecha a Etapa 0. |
 | 08/11/2026 | 9. Modelo do domínio | `regras/modelo/`: `Cor`, `TipoPeca`, `Peca`, `Casa` (`value class` no índice 0x88), `Lance` (promoção, captura e `LanceEspecial`, com UCI), `DireitosRoque`, `Posicao` imutável (vetor 0x88 privado). ADR-009 (mailbox 0x88). KDoc em tudo que é público; 33 testes, cobertura de linhas 100% no `:core:regras`. |
 | 08/11/2026 | 10. FEN | `regras/notacao/Fen.kt` (`ler`/`escrever`), `ErroFen` com 13 erros tipados e mensagem, `Resultado<T, E>`. Valida estrutura, um rei por cor, peão fora da 1ª/8ª, exércitos ≤ 16 peças/8 peões, roque com rei e torre na origem e en passant de avanço duplo real; aceita FEN de 4 campos. Ida e volta em 20 posições de referência (conferidas também no oráculo `xadrez.py`: 20 de 20) e 24 FEN inválidos, um por erro; cobertura 99,4%. Pendente para o passo 12: recusar o lado que não joga em xeque (`TODO(passo-12)`). |
+| 08/11/2026 | 11. Pseudo-legais | `regras/geracao/GeradorPseudoLegal.kt` (`lances` de quem joga, `lancesDa` de qualquer casa) e `Direcoes.kt` (deslocamentos 0x88). Peão com avanço simples, duplo, captura e as quatro promoções (adiantadas do passo 13, porque o avanço à última fileira não existe sem elas); cavalo, bispo, torre, dama e rei. Ordem dos lances estável. 24 testes em posições isoladas (centro, canto, bloqueio, captura, borda), 20 lances na posição inicial; cobertura 99,5%. Roque e en passant ficam para o passo 13 (`TODO(passo-13)`). |
 
 ---
 
