@@ -74,4 +74,4 @@ sequenceDiagram
 - TTS: fila própria; nova fala interrompe a anterior se tiver prioridade maior (recusa > alerta > dica > comentário).
 
 ## Tecnologias e versões
-Versões exatas ficam no `libs.versions.toml` criado no M0. Diretriz: AGP e Kotlin estáveis mais recentes, Compose BOM estável, JDK 17 (JBR do Android Studio) para o build.
+Versões exatas em `gradle/libs.versions.toml` (passo 4, 04/11/2026): Gradle 9.8.2, AGP 9.5.0, Kotlin 2.4.21, KSP 2.3.13, Compose BOM 2026.09.00, Hilt 2.60.1, Room 2.8.5, JUnit 6.1.3. `compileSdk` 37.2 (exigido pelo Compose BOM), `targetSdk` 36, `minSdk` 26. Bytecode Java 17, compilado com o JBR 21 do Android Studio. O AGP 9 compila Kotlin nos módulos Android sem o plugin `kotlin-android`. `:core:dominio` é Kotlin/JVM puro, como `:core:regras` e `:core:personalidade`.

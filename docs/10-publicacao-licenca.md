@@ -6,6 +6,7 @@ O Stockfish é GPLv3; distribuí-lo dentro do app faz do app inteiro uma obra de
 - Repositório público no GitHub com o código-fonte correspondente a **cada** versão publicada (tag + release com o código).
 - Tela de créditos (RF-46) com: aviso de licença, link do código-fonte, créditos e licença do Stockfish e das demais dependências.
 - Dependências precisam ser compatíveis com GPLv3 (Apache-2.0, MIT, BSD servem). A Play Store aceita apps GPLv3.
+- **Fontes:** Kalam e Shantell Sans, sob a SIL Open Font License 1.1 (compatível com a GPLv3 para embutir no app). Os textos das licenças estão em `core/ui/src/main/res/raw/` e devem aparecer na tela de créditos (RF-46).
 - **Arte, sons e textos** (skins, falas) podem ter licença própria (ex.: CC BY-SA 4.0); definir antes de receber arte de terceiros.
 
 ## Google Play

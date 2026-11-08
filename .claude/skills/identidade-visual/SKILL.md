@@ -18,7 +18,8 @@ Fonte da verdade: [`docs/13-identidade-visual.md`](../../../docs/13-identidade-v
   - escala de 75 % da casa;
   - sombra de contato elíptica.
 - **Personalidade:** pretas emburradas, brancas simpáticas. O bispo tem pálpebras caídas (sábio). O rei tem bigode e barba, e o branco é nervoso. O olhar de cada peça varia (semente fixa).
-- **Texto:** fonte manuscrita, tinta para títulos e azul caneta `#2C4A7A` para destaque. Balões com no máximo duas linhas curtas.
+- **Texto:** **Kalam** em títulos, balões e falas; **Shantell Sans** em botões, números e painéis (OFL, em `core/ui/res/font`). Tinta para títulos e azul caneta `#2C4A7A` para destaque. Balões com no máximo duas linhas curtas.
+- **No código:** use `XadrezBruxoTheme`, `CoresXadrezBruxo`, `Medidas`, `EstiloBalao` e `BotaoXadrezBruxo` do `:core:ui` (pacote `...xadrezbruxo.ui`).
 
 ## Regras
 - Nada de visual genérico (glifos Unicode, peças 3D realistas): essa opção já foi rejeitada.

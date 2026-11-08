@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mesma cor de CoresXadrezBruxo.Papel; usada só pela janela antes do Compose. -->
+    <color name="papel">#FFEEEAE0</color>
+</resources>

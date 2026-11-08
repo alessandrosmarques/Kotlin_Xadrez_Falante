@@ -22,7 +22,7 @@ ktlint, detekt, Android Lint (`warningsAsErrors` para segurança e i18n), Kover 
 ## GitHub Actions
 | Workflow | Gatilho | Passos |
 |---|---|---|
-| `ci.yml` | PR e push na `main` | JDK 17, cache Gradle, `ktlintCheck detekt lint test koverVerify`, validação das falas, `assembleDebug` |
+| `ci.yml` | PR, push na `main` e manual | JDK 21, `gradle/actions/setup-gradle` (cache e validação do wrapper), plataforma Android 37.2, `ktlintCheck detekt detektMain lint test koverVerify assembleDebug`, APK de debug como artefato (14 dias); relatórios como artefato quando falha. Validação das falas entra com o banco de falas (doc 06). |
 | `instrumentado.yml` | PR com rótulo `instrumentado` e diário | emulador (`reactivecircus/android-emulator-runner`), `connectedDebugAndroidTest` |
 | `stockfish.yml` | mudança em `third_party/stockfish/` | compila as 3 ABIs com o NDK, publica como artefato |
 | `release.yml` | tag `v*` | `bundleRelease` assinado com segredos do repositório, anexa AAB e código-fonte à release (GPL) |

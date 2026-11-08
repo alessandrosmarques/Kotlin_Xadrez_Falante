@@ -15,14 +15,17 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **2. Guia de código e padrões** (04/11/2026) |
-| Em andamento | — |
-| Próximo | **3. Repositório Git e GitHub**: precisa de `gh auth login` e da aprovação do responsável para o primeiro commit e para criar o repositório público |
+| Último concluído | **6. Integração contínua** (05/11/2026) |
+| Próximo | **7. Teste de arquitetura** |
 
 | Data | Passo | Evidência |
 |---|---|---|
 | 04/11/2026 | 1. Decisões bloqueantes | Q1, Q3, Q5 e Q9 em `riscos-questoes-abertas.md`; elenco e catálogos no doc 05 §1.1–1.2; ADR-008; *application ID* `io.github.alessandrosmarques.xadrezbruxo` |
 | 04/11/2026 | 2. Guia de código | `docs/15-padroes-codigo.md`, `.editorconfig`, `.gitattributes`, `config/detekt/detekt.yml`, `docs/exemplos/ExemploPadrao.kt`; ktlint 1.8.0 e detekt 1.23.8 sem erros no exemplo; teste negativo pegou KDoc, wildcard, FIXME, número mágico e nome de pacote (a regra de `!!` precisa de análise com tipos e será conferida no passo 4) |
+| 04/11/2026 | 3. Repositório | `github.com/alessandrosmarques/xadrezbruxo` (privado), branch `main`, commit `fb0ef3c` com e-mail noreply, modelo de PR em `.github/`. Proteção da `main` adiada para quando o repositório ficar público (passo 60). |
+| 04/11/2026 | 4. Gradle multi-módulo | Wrapper Gradle 9.8.2 (SHA-256 conferido), `libs.versions.toml`, 5 plugins de convenção em `build-logic/`, 11 módulos; `ktlintCheck detekt detektMain assembleDebug test` → BUILD SUCCESSFUL, APK debug 11 MB. `compileSdk` 37.2 instalado. Regra do `!!` confirmada no `detektMain` (módulos JVM); nos módulos Android o detekt 1.23 não analisa tipos com o AGP 9 (limitação registrada). |
+| 05/11/2026 | 5. App mínimo | `MainActivity` + `@HiltAndroidApp`, navegação tipada Menu → Partida, tema em `:core:ui` (cores do doc 13, Kalam + Shantell Sans OFL, formas, medidas, `BotaoXadrezBruxo`), janela com fundo de papel; verificação completa verde; app aberto e navegado no emulador `Pixel_7` (Android 16), capturas em `docs/visual/capturas/passo05-*.png`, sem erros no logcat |
+| 05/11/2026 | 6. Integração contínua | `.github/workflows/ci.yml` (JDK 21, plataforma Android 37.2 instalada no runner); [PR #1](https://github.com/alessandrosmarques/xadrezbruxo/pull/1): `ktlintCheck detekt detektMain lint test koverVerify assembleDebug` verde em 5 min 20 s (execução 42139515497), artefato `xadrezbruxo-debug-apk` publicado |
 
 ---
 
@@ -377,7 +380,7 @@ Macrobenchmark (abertura do app e partida), Baseline Profile, R8, e checagem de 
 *Pronto quando:* não há achados bloqueantes, a cobertura está na meta do kover e os docs batem com o app. Apoio: `arquiteto`, `qa`.
 
 **60. Release v1.0.0.**
-Tornar público o repositório (hoje privado), assinatura (keystore fora do repositório), AAB por ABI, política de privacidade (sem coleta de dados), ficha da Play, teste fechado e release no GitHub com o código-fonte (GPL).
+Tornar público o repositório (hoje privado) e ativar a proteção da `main` (indisponível em repositório privado no plano gratuito), assinatura (keystore fora do repositório), AAB por ABI, política de privacidade (sem coleta de dados), ficha da Play, teste fechado e release no GitHub com o código-fonte (GPL).
 *Pronto quando:* a v1.0.0 está publicada no teste fechado, com a aprovação do responsável.
 
 ---

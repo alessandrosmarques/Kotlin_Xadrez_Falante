@@ -1,0 +1,68 @@
+# Integração contínua do XadrezBruxo (passo 6, doc 09).
+# Roda a mesma verificação do terminal local, mais Android Lint e cobertura (Kover),
+# e publica o APK de debug para quem quiser testar o PR num aparelho.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Só leitura: o CI não publica nada no repositório
+permissions:
+  contents: read
+
+# Um push novo no mesmo PR cancela a execução anterior (economiza minutos do Actions)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Build, qualidade e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      # JDK 21, o mesmo do ambiente local (JBR 21); o bytecode continua Java 17 (build-logic/Comum.kt)
+      - name: Instalar o JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Cache do Gradle e conferência do gradle-wrapper.jar contra as somas oficiais
+      - name: Preparar o Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      # O Compose BOM 2026.09 exige compilar contra a API 37.2, que não vem na imagem do runner
+      - name: Instalar a plataforma Android 37.2
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0"
+
+      - name: Verificar (ktlint, detekt, lint, testes, cobertura e APK)
+        run: ./gradlew ktlintCheck detekt detektMain lint test koverVerify assembleDebug --stacktrace
+
+      - name: Publicar o APK de debug
+        uses: actions/upload-artifact@v5
+        with:
+          name: xadrezbruxo-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      # Em caso de falha, os relatórios mostram o que quebrou sem precisar rodar de novo
+      - name: Publicar os relatórios
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: relatorios
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          retention-days: 7
