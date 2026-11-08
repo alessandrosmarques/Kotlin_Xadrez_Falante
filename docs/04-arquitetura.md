@@ -16,7 +16,7 @@
 ├── :feature:exercito    ← personagens, skins, renomear, reiniciar
 ├── :core:ui             ← componentes Compose, tema, desenho de peças/tabuleiro
 ├── :core:dominio        ← casos de uso (JogarLance, PedirDica, EncerrarPartida…), interfaces de repositório
-├── :core:regras         ← Kotlin/JVM puro: Tabuleiro, Lance, gerador de lances FIDE, FEN, PGN, detector de táticas
+├── :core:regras         ← Kotlin/JVM puro: Posicao (0x88, ADR-009), Lance, gerador de lances FIDE, FEN, PGN, detector de táticas
 ├── :core:personalidade  ← Kotlin/JVM puro: confiança, moral, recusa, sabedoria, XP (doc 05)
 ├── :core:motor          ← Android: processo Stockfish, cliente UCI, níveis de ELO, análise MultiPV
 ├── :core:dialogo        ← Android: banco de frases, seleção de fala, TextToSpeech
