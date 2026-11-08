@@ -1,4 +1,4 @@
-# 14 — Plano da v1 em 60 passos
+﻿# 14 — Plano da v1 em 60 passos
 
 Versão 0.1 — 04/11/2026. Detalha o [roadmap](11-roadmap.md) em passos pequenos e verificáveis.
 
@@ -29,7 +29,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 08/11/2026 | 7. Teste de arquitetura | Tarefa `verificarArquitetura` em `build-logic/convention/src/main/kotlin/Arquitetura.kt` (Gradle puro, sem dependência nova), em todo módulo e no CI. Teste negativo: `:feature:partida → :feature:menu`, `:core:regras → androidx.core:core-ktx` e `:core:personalidade → :core:ui`, adicionadas de propósito, quebraram o build com as três violações listadas; desfeitas em seguida. Verificação completa verde. |
 | 08/11/2026 | 8. Base de testes | Módulo `:core:testes` (JVM, só em testes; regra nova na `verificarArquitetura`, conferida com teste negativo): `Sementes`, `posicao { }` → FEN, `PosicoesConhecidas` (inicial e perft 2–6), `ExtensaoDispatcherPrincipal`. Plugins de convenção dão JUnit 5 + Kotest a todo módulo e Turbine + coroutines-test aos Android. Robolectric 4.17 (MIT) para telas na JVM, escolhido pelo responsável. Exemplos verdes: JVM puro (`ConstrutorPosicaoTest`, `SementesTest`, 7 testes), ViewModel (`ExemploViewModelTest`, Turbine) e Compose UI (`TelaMenuTest`, Robolectric). Verificação completa verde; APK de debug sem atividade de teste. Fecha a Etapa 0. |
 | 08/11/2026 | 9. Modelo do domínio | `regras/modelo/`: `Cor`, `TipoPeca`, `Peca`, `Casa` (`value class` no índice 0x88), `Lance` (promoção, captura e `LanceEspecial`, com UCI), `DireitosRoque`, `Posicao` imutável (vetor 0x88 privado). ADR-009 (mailbox 0x88). KDoc em tudo que é público; 33 testes, cobertura de linhas 100% no `:core:regras`. |
-| 08/11/2026 | 10. FEN | `regras/notacao/Fen.kt` (`ler`/`escrever`), `ErroFen` com 14 erros tipados e mensagem, `Resultado<T, E>`. Valida estrutura, um rei por cor, peão fora da 1ª/8ª, exércitos ≤ 16 peças/8 peões, roque com rei e torre na origem e en passant de avanço duplo real; aceita FEN de 4 campos. Ida e volta em 20 posições de referência (conferidas também no oráculo `xadrez.py`: 20 de 20) e 24 FEN inválidos, um por erro; cobertura 99,4%. Pendente para o passo 12: recusar o lado que não joga em xeque (`TODO(passo-12)`). |
+| 08/11/2026 | 10. FEN | `regras/notacao/Fen.kt` (`ler`/`escrever`), `ErroFen` com 13 erros tipados e mensagem, `Resultado<T, E>`. Valida estrutura, um rei por cor, peão fora da 1ª/8ª, exércitos ≤ 16 peças/8 peões, roque com rei e torre na origem e en passant de avanço duplo real; aceita FEN de 4 campos. Ida e volta em 20 posições de referência (conferidas também no oráculo `xadrez.py`: 20 de 20) e 24 FEN inválidos, um por erro; cobertura 99,4%. Pendente para o passo 12: recusar o lado que não joga em xeque (`TODO(passo-12)`). |
 
 ---
 
