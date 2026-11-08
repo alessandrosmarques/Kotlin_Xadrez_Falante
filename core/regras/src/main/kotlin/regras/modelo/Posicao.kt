@@ -12,7 +12,7 @@ private const val FILEIRA_EN_PASSANT_PRETAS_JOGAM = 2
  *
  * Por dentro, as peças ficam num vetor *mailbox* 0x88 de 128 posições, indexado por
  * [Casa.indice] (ADR-009). O vetor nunca sai da classe, por isso a posição não muda depois de
- * criada; um lance aplicado gera outra posição (passo 11).
+ * criada; [aplicar] um lance gera outra posição.
  *
  * Não confere se a posição é legal (dois reis, peão na 1ª fileira…): isso é papel do leitor de
  * FEN (passo 10). Aqui só valem as regras que todo campo precisa cumprir.
@@ -52,6 +52,72 @@ class Posicao private constructor(
     /** Casa do rei de [cor], ou `null` se não houver rei dessa cor (só em posição montada para teste). */
     fun casaDoRei(cor: Cor): Casa? = Casa.TODAS.firstOrNull { tabuleiro[it.indice] == Peca(cor, TipoPeca.REI) }
 
+    /**
+     * Posição depois do [lance]. Não confere se o lance é legal: use só lances do gerador
+     * (`GeradorLegal`), que já garantem isso. Trata captura, promoção, en passant e roque, e
+     * atualiza direitos de roque, casa de en passant, contadores e vez.
+     */
+    fun aplicar(lance: Lance): Posicao {
+        val peca = checkNotNull(tabuleiro[lance.origem.indice]) { "não há peça em ${lance.origem} para $lance" }
+        val novo = tabuleiro.copyOf()
+        novo[lance.origem.indice] = null
+        if (lance.especial == LanceEspecial.EN_PASSANT) {
+            // FIDE 3.7.3.1: o peão capturado está ao lado da origem, não na casa de destino
+            novo[Casa.de(lance.destino.coluna, lance.origem.fileira).indice] = null
+        }
+        novo[lance.destino.indice] = lance.promocao?.let { Peca(peca.cor, it) } ?: peca
+        if (lance.ehRoque) moverTorreDoRoque(novo, lance)
+        val zeraContador = peca.tipo == TipoPeca.PEAO || lance.captura
+        return Posicao(
+            tabuleiro = novo,
+            vez = vez.oposta,
+            roques = roquesDepois(lance, peca),
+            enPassant = if (lance.especial == LanceEspecial.AVANCO_DUPLO) casaPulada(lance) else null,
+            meiosLances = if (zeraContador) 0 else meiosLances + 1,
+            numeroLance = if (vez == Cor.PRETA) numeroLance + 1 else numeroLance,
+        )
+    }
+
+    // FIDE 3.8.2: no roque a torre vai para a casa que o rei atravessou
+    private fun moverTorreDoRoque(
+        novo: Array<Peca?>,
+        lance: Lance,
+    ) {
+        val fileira = lance.origem.fileira
+        val (deColuna, paraColuna) =
+            if (lance.especial ==
+                LanceEspecial.ROQUE_CURTO
+            ) {
+                COLUNA_H to COLUNA_F
+            } else {
+                COLUNA_A to COLUNA_D
+            }
+        val origemTorre = Casa.de(deColuna, fileira).indice
+        novo[Casa.de(paraColuna, fileira).indice] = novo[origemTorre]
+        novo[origemTorre] = null
+    }
+
+    // FIDE 3.8.2.1: o rei que mexe perde os dois roques; a torre que sai do canto (ou é
+    // capturada nele) leva junto o roque daquele lado
+    private fun roquesDepois(
+        lance: Lance,
+        peca: Peca,
+    ): DireitosRoque {
+        var direitos = if (peca.tipo == TipoPeca.REI) roques.semOsDe(peca.cor) else roques
+        for (canto in listOf(lance.origem, lance.destino)) {
+            val (cor, lado) = CANTOS_DAS_TORRES[canto] ?: continue
+            direitos = direitos.sem(cor, lado)
+        }
+        return direitos
+    }
+
+    /** Casa entre a origem e o destino do avanço duplo, que vira a casa de en passant. */
+    private fun casaPulada(lance: Lance): Casa =
+        Casa.de(
+            lance.origem.coluna,
+            (lance.origem.fileira + lance.destino.fileira) / 2,
+        )
+
     override fun equals(other: Any?): Boolean =
         other is Posicao &&
             tabuleiro.contentEquals(other.tabuleiro) &&
@@ -87,6 +153,24 @@ class Posicao private constructor(
     /** Fábricas de [Posicao]. */
     companion object {
         private const val HASH_PRIMO = 31
+        private const val COLUNA_A = 0
+        private const val COLUNA_D = 3
+        private const val COLUNA_F = 5
+        private const val COLUNA_H = 7
+
+        /** Casa de origem de cada torre e o roque que ela permite. */
+        private val CANTOS_DAS_TORRES: Map<Casa, Pair<Cor, LadoRoque>> =
+            mapOf(
+                de(COLUNA_A, 0) to (Cor.BRANCA to LadoRoque.LONGO),
+                de(COLUNA_H, 0) to (Cor.BRANCA to LadoRoque.CURTO),
+                de(COLUNA_A, LADO - 1) to (Cor.PRETA to LadoRoque.LONGO),
+                de(COLUNA_H, LADO - 1) to (Cor.PRETA to LadoRoque.CURTO),
+            )
+
+        private fun de(
+            coluna: Int,
+            fileira: Int,
+        ) = Casa.de(coluna, fileira)
 
         /**
          * Cria uma posição com as [pecas] dadas. O mapa é copiado: mudar o mapa depois não muda

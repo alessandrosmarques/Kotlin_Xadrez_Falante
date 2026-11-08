@@ -84,6 +84,11 @@ sealed interface ErroFen {
         override val mensagem = "peão em $casa: peão nunca fica na 1ª nem na 8ª fileira"
     }
 
+    /** O rei de [cor], que não tem a vez, está em xeque: a posição não pode surgir numa partida. */
+    data class LadoQueNaoJogaEmXeque(val cor: Cor) : ErroFen {
+        override val mensagem = "o rei d${nomeDo(cor)} está em xeque, mas a vez é do adversário"
+    }
+
     /** [cor] tem mais peças ou peões do que um exército pode ter. */
     data class ExercitoGrandeDemais(
         val cor: Cor,
