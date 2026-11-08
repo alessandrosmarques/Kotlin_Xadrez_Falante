@@ -1,4 +1,4 @@
-﻿# 14 — Plano da v1 em 60 passos
+# 14 — Plano da v1 em 60 passos
 
 Versão 0.1 — 04/11/2026. Detalha o [roadmap](11-roadmap.md) em passos pequenos e verificáveis.
 
