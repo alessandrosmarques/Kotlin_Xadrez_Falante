@@ -33,7 +33,7 @@ Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **F
 ## Comandos
 Projeto Gradle multi-módulo criado no passo 4 (Gradle 9.8.2, AGP 9.5, Kotlin 2.4, versões em `gradle/libs.versions.toml`, convenções em `build-logic/`). Verificação completa:
 ```powershell
-.\gradlew.bat ktlintCheck detekt detektMain lint test koverVerify assembleDebug
+.\gradlew.bat verificarArquitetura ktlintCheck detekt detektMain lint test koverVerify assembleDebug
 ```
 O CI (`.github/workflows/ci.yml`, JDK 21) roda o mesmo comando em todo PR e push na `main`. Rode o Gradle com JDK 21: o detekt 1.23 não funciona no JDK 25.
 Mais comandos na skill [`android-build-teste`](.claude/skills/android-build-teste/SKILL.md).

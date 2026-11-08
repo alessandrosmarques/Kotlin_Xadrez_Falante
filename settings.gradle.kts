@@ -1,5 +1,5 @@
 // Módulos do XadrezBruxo (docs/04-arquitetura.md). As regras de dependência entre eles
-// são verificadas no passo 7.
+// são conferidas pela tarefa `verificarArquitetura` (build-logic/.../Arquitetura.kt).
 pluginManagement {
     // Plugins de convenção: configuração comum de build, compartilhada pelos módulos
     includeBuild("build-logic")

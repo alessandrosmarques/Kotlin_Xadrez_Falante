@@ -32,10 +32,11 @@ Erro “requires … compile against version 37” → falta `sdkmanager --insta
 ## Gradle
 Gradle 9.8.2 (wrapper), AGP 9.5, Kotlin 2.4; `compileSdk` 37.2 (`platforms;android-37.2`), `targetSdk` 36, `minSdk` 26. Versões em `gradle/libs.versions.toml`; configuração comum nos plugins de convenção de `build-logic/convention` (`xadrezbruxo.android.application`, `.android.library`, `.android.compose`, `.android.hilt`, `.jvm.library`).
 ```powershell
-.\gradlew.bat ktlintCheck detekt detektMain lint test koverVerify assembleDebug   # verificação completa (= CI)
+.\gradlew.bat verificarArquitetura ktlintCheck detekt detektMain lint test koverVerify assembleDebug   # verificação completa (= CI)
 .\gradlew.bat ktlintFormat                    # corrige a formatação
 .\gradlew.bat assembleDebug                      # build
 .\gradlew.bat test                               # unitários JVM (todos os módulos)
+.\gradlew.bat verificarArquitetura               # regras de dependência entre módulos (doc 04)
 .\gradlew.bat :core:regras:test --tests "*Perft*" # só perft
 .\gradlew.bat ktlintCheck detekt lint            # qualidade estática
 .\gradlew.bat koverVerify                        # cobertura mínima

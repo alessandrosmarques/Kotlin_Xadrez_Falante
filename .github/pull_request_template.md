@@ -7,7 +7,7 @@ Passo NN —
 
 ## Como testei
 <!-- Comandos rodados e resultado (cole a saída relevante). -->
-- [ ] `.\gradlew.bat ktlintCheck detekt lint test koverVerify`
+- [ ] `.\gradlew.bat verificarArquitetura ktlintCheck detekt detektMain lint test koverVerify assembleDebug`
 - [ ] No emulador (se mexe em tela ou mecânica): captura anexada
 
 ## Checklist (skill `revisao-arquitetura`, docs/15-padroes-codigo.md)
