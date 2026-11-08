@@ -16,8 +16,11 @@ import org.gradle.kotlin.dsl.register
  * módulos, que o Gradle já conhece, e assim não entra dependência nova no projeto (CLAUDE.md, regra 6).
  */
 
+/** Utilitários de teste compartilhados (passo 8): qualquer módulo usa, mas só nos testes. */
+private const val MODULO_DE_TESTES = ":core:testes"
+
 /** Módulos Kotlin/JVM puros: sem Android, determinísticos e testados na JVM (CLAUDE.md, regra 2). */
-private val MODULOS_PUROS = setOf(":core:regras", ":core:personalidade", ":core:dominio")
+private val MODULOS_PUROS = setOf(":core:regras", ":core:personalidade", ":core:dominio", MODULO_DE_TESTES)
 
 /** Únicos módulos de que uma `feature` pode depender; nunca de outra `feature`. */
 private val PERMITIDOS_PARA_FEATURE = setOf(":core:dominio", ":core:ui")
@@ -117,6 +120,9 @@ internal fun violacoesDeArquitetura(
 
     for ((configuracao, alvo) in outrosModulos) {
         when {
+            alvo == MODULO_DE_TESTES && !ehConfiguracaoDeTeste(configuracao) ->
+                violacoes += "$MODULO_DE_TESTES só entra nos testes ($configuracao → $alvo)"
+            alvo == MODULO_DE_TESTES -> Unit
             alvo == ":app" ->
                 violacoes += "nenhum módulo pode depender de :app ($configuracao → $alvo)"
             modulo.startsWith(":feature:") && alvo !in PERMITIDOS_PARA_FEATURE ->
@@ -142,3 +148,7 @@ internal fun violacoesDeArquitetura(
     }
     return violacoes
 }
+
+/** Configurações de teste: `testImplementation`, `debugUnitTestRuntimeClasspath`, `androidTestImplementation`… */
+private fun ehConfiguracaoDeTeste(configuracao: String): Boolean =
+    configuracao.startsWith("test") || configuracao.contains("Test")

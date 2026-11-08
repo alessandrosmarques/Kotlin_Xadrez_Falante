@@ -35,6 +35,7 @@ class ConvencaoAndroidCompose : Plugin<Project> {
                 add("debugImplementation", libs.biblioteca("androidx-compose-ui-tooling"))
                 add("androidTestImplementation", bom)
             }
+            configurarTestesCompose()
         }
     }
 }

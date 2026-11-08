@@ -1,6 +1,6 @@
 # CLAUDE.md — XadrezBruxo
 
-Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M0 em andamento (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
+Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M0 concluído (passos 1–8); próximo, M1 — Regras FIDE (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
 
 ## Leia antes de trabalhar
 - Índice e glossário: [docs/00-indice.md](docs/00-indice.md)
@@ -37,6 +37,7 @@ Projeto Gradle multi-módulo criado no passo 4 (Gradle 9.8.2, AGP 9.5, Kotlin 2.
 ```
 O CI (`.github/workflows/ci.yml`, JDK 21) roda o mesmo comando em todo PR e push na `main`. Rode o Gradle com JDK 21: o detekt 1.23 não funciona no JDK 25.
 Mais comandos na skill [`android-build-teste`](.claude/skills/android-build-teste/SKILL.md).
+Testes: utilitários em `:core:testes` (só `testImplementation`), telas Compose com Robolectric na JVM; modelos por camada no doc 15 §11.
 
 ## Skills do projeto
 - `regras-xadrez-bruxo` — referência rápida do domínio.

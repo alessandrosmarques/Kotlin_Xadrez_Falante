@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **7. Teste de arquitetura** (08/11/2026) |
-| Próximo | **8. Base de testes e utilitários** |
+| Último concluído | **8. Base de testes e utilitários** (08/11/2026) — fecha a Etapa 0 |
+| Próximo | **9. Modelo do domínio de regras** (Etapa 1) |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -27,6 +27,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 05/11/2026 | 5. App mínimo | `MainActivity` + `@HiltAndroidApp`, navegação tipada Menu → Partida, tema em `:core:ui` (cores do doc 13, Kalam + Shantell Sans OFL, formas, medidas, `BotaoXadrezBruxo`), janela com fundo de papel; verificação completa verde; app aberto e navegado no emulador `Pixel_7` (Android 16), capturas em `docs/visual/capturas/passo05-*.png`, sem erros no logcat |
 | 05/11/2026 | 6. Integração contínua | `.github/workflows/ci.yml` (JDK 21, plataforma Android 37.2 instalada no runner); [PR #1](https://github.com/alessandrosmarques/xadrezbruxo/pull/1): `ktlintCheck detekt detektMain lint test koverVerify assembleDebug` verde em 5 min 20 s (execução 42139515497), artefato `xadrezbruxo-debug-apk` publicado |
 | 08/11/2026 | 7. Teste de arquitetura | Tarefa `verificarArquitetura` em `build-logic/convention/src/main/kotlin/Arquitetura.kt` (Gradle puro, sem dependência nova), em todo módulo e no CI. Teste negativo: `:feature:partida → :feature:menu`, `:core:regras → androidx.core:core-ktx` e `:core:personalidade → :core:ui`, adicionadas de propósito, quebraram o build com as três violações listadas; desfeitas em seguida. Verificação completa verde. |
+| 08/11/2026 | 8. Base de testes | Módulo `:core:testes` (JVM, só em testes; regra nova na `verificarArquitetura`, conferida com teste negativo): `Sementes`, `posicao { }` → FEN, `PosicoesConhecidas` (inicial e perft 2–6), `ExtensaoDispatcherPrincipal`. Plugins de convenção dão JUnit 5 + Kotest a todo módulo e Turbine + coroutines-test aos Android. Robolectric 4.17 (MIT) para telas na JVM, escolhido pelo responsável. Exemplos verdes: JVM puro (`ConstrutorPosicaoTest`, `SementesTest`, 7 testes), ViewModel (`ExemploViewModelTest`, Turbine) e Compose UI (`TelaMenuTest`, Robolectric). Verificação completa verde; APK de debug sem atividade de teste. |
 
 ---
 

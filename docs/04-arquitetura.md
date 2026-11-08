@@ -20,7 +20,8 @@
 ├── :core:personalidade  ← Kotlin/JVM puro: confiança, moral, recusa, sabedoria, XP (doc 05)
 ├── :core:motor          ← Android: processo Stockfish, cliente UCI, níveis de ELO, análise MultiPV
 ├── :core:dialogo        ← Android: banco de frases, seleção de fala, TextToSpeech
-└── :core:dados          ← Android: Room (perfis, personagens, partidas), DataStore (configurações)
+├── :core:dados          ← Android: Room (perfis, personagens, partidas), DataStore (configurações)
+└── :core:testes         ← Kotlin/JVM puro, só em testImplementation: semente fixa, posições por FEN, dispatcher de teste
 ```
 
 Regras de dependência (verificadas no CI):
@@ -32,7 +33,8 @@ Regras de dependência (verificadas no CI):
 A tarefa Gradle `verificarArquitetura` (em `build-logic/convention/src/main/kotlin/Arquitetura.kt`, aplicada a todo módulo pelos plugins de convenção e ligada ao `check`) falha o build quando:
 - uma `:feature:*` depende de módulo fora de `:core:dominio` e `:core:ui`;
 - um `:core:*` depende de uma `feature`, ou qualquer módulo depende de `:app`;
-- um módulo puro (`:core:regras`, `:core:personalidade`, `:core:dominio`) aplica plugin Android, depende de módulo não puro ou de biblioteca dos grupos `androidx`, `android`, `com.android` ou `com.google.android`.
+- `:core:testes` aparece numa configuração que não é de teste (ele entra em qualquer módulo, mas só em `testImplementation` e afins);
+- um módulo puro (`:core:regras`, `:core:personalidade`, `:core:dominio`, `:core:testes`) aplica plugin Android, depende de módulo não puro ou de biblioteca dos grupos `androidx`, `android`, `com.android` ou `com.google.android`.
 
 Vale para todas as configurações, inclusive as de teste; as de ferramentas (detekt, ktlint, Kover) ficam de fora. Nova regra = novo caso em `violacoesDeArquitetura`.
 

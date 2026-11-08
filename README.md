@@ -4,7 +4,7 @@ Jogo de xadrez para Android em que as peças são personagens: falam com o jogad
 
 **Repositório:** [github.com/alessandrosmarques/xadrezbruxo](https://github.com/alessandrosmarques/xadrezbruxo), privado até a v1.
 
-**Status:** marco M0 (fundação). Projeto Gradle multi-módulo criado, com os módulos ainda vazios. Andamento em [docs/14-plano-v1.md](docs/14-plano-v1.md#andamento).
+**Status:** marco M0 (fundação) concluído: projeto multi-módulo, app mínimo, CI, verificação de arquitetura e base de testes. Os módulos de domínio ainda estão vazios; o próximo marco é o M1 (regras FIDE). Andamento em [docs/14-plano-v1.md](docs/14-plano-v1.md#andamento).
 
 - Kotlin + Jetpack Compose, Android 8.0+ (API 26)
 - IA offline com Stockfish (níveis por ELO)
@@ -66,6 +66,8 @@ Para reproduzir em outra máquina:
 .\gradlew.bat verificarArquitetura ktlintCheck detekt detektMain lint test koverVerify assembleDebug
 ```
 É o mesmo comando do CI (`.github/workflows/ci.yml`), que roda em todo PR e push na `main` e publica o APK de debug como artefato. O APK de debug sai em `app\build\outputs\apk\debug\`. Mais comandos na skill [`.claude/skills/android-build-teste`](.claude/skills/android-build-teste/SKILL.md).
+
+Testes: JUnit 5 e Kotest em todos os módulos; telas Compose rodam na JVM com Robolectric (sem emulador, entram no CI). Utilitários compartilhados (semente fixa, posições por FEN, dispatcher de teste) ficam em `:core:testes`; ver [doc 15 §11](docs/15-padroes-codigo.md). O primeiro teste com Robolectric baixa a imagem do Android 16 do Maven Central (só na primeira vez).
 
 ## Estrutura
 ```

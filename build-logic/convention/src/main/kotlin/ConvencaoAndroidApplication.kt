@@ -31,6 +31,7 @@ class ConvencaoAndroidApplication : Plugin<Project> {
             }
             configurarKotlin()
             configurarQualidade()
+            configurarTestesAndroid()
         }
     }
 }
