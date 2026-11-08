@@ -45,8 +45,8 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0"
 
-      - name: Verificar (ktlint, detekt, lint, testes, cobertura e APK)
-        run: ./gradlew ktlintCheck detekt detektMain lint test koverVerify assembleDebug --stacktrace
+      - name: Verificar (arquitetura, ktlint, detekt, lint, testes, cobertura e APK)
+        run: ./gradlew verificarArquitetura ktlintCheck detekt detektMain lint test koverVerify assembleDebug --stacktrace
 
       - name: Publicar o APK de debug
         uses: actions/upload-artifact@v5

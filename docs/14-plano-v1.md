@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **6. Integração contínua** (05/11/2026) |
-| Próximo | **7. Teste de arquitetura** |
+| Último concluído | **7. Teste de arquitetura** (08/11/2026) |
+| Próximo | **8. Base de testes e utilitários** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -26,6 +26,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 04/11/2026 | 4. Gradle multi-módulo | Wrapper Gradle 9.8.2 (SHA-256 conferido), `libs.versions.toml`, 5 plugins de convenção em `build-logic/`, 11 módulos; `ktlintCheck detekt detektMain assembleDebug test` → BUILD SUCCESSFUL, APK debug 11 MB. `compileSdk` 37.2 instalado. Regra do `!!` confirmada no `detektMain` (módulos JVM); nos módulos Android o detekt 1.23 não analisa tipos com o AGP 9 (limitação registrada). |
 | 05/11/2026 | 5. App mínimo | `MainActivity` + `@HiltAndroidApp`, navegação tipada Menu → Partida, tema em `:core:ui` (cores do doc 13, Kalam + Shantell Sans OFL, formas, medidas, `BotaoXadrezBruxo`), janela com fundo de papel; verificação completa verde; app aberto e navegado no emulador `Pixel_7` (Android 16), capturas em `docs/visual/capturas/passo05-*.png`, sem erros no logcat |
 | 05/11/2026 | 6. Integração contínua | `.github/workflows/ci.yml` (JDK 21, plataforma Android 37.2 instalada no runner); [PR #1](https://github.com/alessandrosmarques/xadrezbruxo/pull/1): `ktlintCheck detekt detektMain lint test koverVerify assembleDebug` verde em 5 min 20 s (execução 42139515497), artefato `xadrezbruxo-debug-apk` publicado |
+| 08/11/2026 | 7. Teste de arquitetura | Tarefa `verificarArquitetura` em `build-logic/convention/src/main/kotlin/Arquitetura.kt` (Gradle puro, sem dependência nova), em todo módulo e no CI. Teste negativo: `:feature:partida → :feature:menu`, `:core:regras → androidx.core:core-ktx` e `:core:personalidade → :core:ui`, adicionadas de propósito, quebraram o build com as três violações listadas; desfeitas em seguida. Verificação completa verde. |
 
 ---
 

@@ -40,10 +40,12 @@ internal fun Project.configurarKotlin() {
 }
 
 /**
- * Aplica ktlint e detekt com as regras do passo 2 (`.editorconfig` e `config/detekt/detekt.yml`).
+ * Aplica ktlint e detekt com as regras do passo 2 (`.editorconfig` e `config/detekt/detekt.yml`)
+ * e a verificação das regras de dependência entre módulos do passo 7 ([configurarArquitetura]).
  * Todo módulo passa por aqui, para que a qualidade seja a mesma em todo o projeto.
  */
 internal fun Project.configurarQualidade() {
+    configurarArquitetura()
     pluginManager.apply("org.jlleitschuh.gradle.ktlint")
     pluginManager.apply("io.gitlab.arturbosch.detekt")
 

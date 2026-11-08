@@ -29,6 +29,13 @@ Regras de dependência (verificadas no CI):
 - `:core:regras` e `:core:personalidade` **não dependem de nada do Android** (testes rápidos na JVM, reaproveitáveis).
 - `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`.
 
+A tarefa Gradle `verificarArquitetura` (em `build-logic/convention/src/main/kotlin/Arquitetura.kt`, aplicada a todo módulo pelos plugins de convenção e ligada ao `check`) falha o build quando:
+- uma `:feature:*` depende de módulo fora de `:core:dominio` e `:core:ui`;
+- um `:core:*` depende de uma `feature`, ou qualquer módulo depende de `:app`;
+- um módulo puro (`:core:regras`, `:core:personalidade`, `:core:dominio`) aplica plugin Android, depende de módulo não puro ou de biblioteca dos grupos `androidx`, `android`, `com.android` ou `com.google.android`.
+
+Vale para todas as configurações, inclusive as de teste; as de ferramentas (detekt, ktlint, Kover) ficam de fora. Nova regra = novo caso em `violacoesDeArquitetura`.
+
 ## Por que um gerador de lances próprio se o Stockfish já sabe as regras?
 O Stockfish só responde a comandos UCI; o app precisa, a cada toque, de lances legais, detecção de xeque, PGN, SAN, e da análise “o que esta peça enxerga”. Ter `:core:regras` em Kotlin puro dá resposta instantânea na UI, testes perft e independência do motor. O Stockfish fica para avaliação e jogadas da IA.
 
