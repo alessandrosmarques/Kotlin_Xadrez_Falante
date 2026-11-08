@@ -67,7 +67,7 @@ fun decidirObediencia(personagem: Personagem, obrigada: Boolean, contexto: Conte
 - Valide na fronteira (`init { require(valor in 0..100) { "..." } }`); dentro do domínio, confie nos tipos.
 
 ## 6. Erros
-- **Erro esperado é resultado, não exceção.** FEN inválido, PGN malformado e JSON de falas com erro retornam `Result`/`sealed` tipado, com mensagem para quem vai corrigir.
+- **Erro esperado é resultado, não exceção.** FEN inválido, PGN malformado e JSON de falas com erro retornam `Resultado<T, E>` (`regras/Resultado.kt`: `Sucesso`/`Falha`) com um `sealed interface` de erro (ex.: `ErroFen`) que traz a mensagem para quem vai corrigir. Para encadear etapas: `val x = etapa().ouSenao { return it }`.
 - **Exceção é bug:** uma condição impossível usa `error("...")` ou `check(...)`, e o teste precisa pegá-la.
 - Nunca capture `Exception`/`Throwable` genéricos, exceto na fronteira com o sistema (processo do Stockfish, leitura de arquivo). Nesse caso, registre o erro e converta-o num erro tipado.
 - **Nada falha para o jogador sem explicação.** Arquivo de áudio ausente cai para só texto. Se o motor cair, ele reinicia, e a tela mostra "pensando…" sem travar.

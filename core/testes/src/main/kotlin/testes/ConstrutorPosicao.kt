@@ -23,8 +23,8 @@ private const val FILEIRA_EN_PASSANT_PRETAS = 6
  * ```
  *
  * Só garante a estrutura do FEN (casas, símbolos, campos). Se a posição é legal fica para o
- * leitor de FEN de `:core:regras` (passo 10).
- * TODO(passo-10): oferecer também a conversão direta para o `Tabuleiro`.
+ * leitor de FEN de `:core:regras` (`Fen.ler`). A conversão fica lá, e não aqui, para que
+ * `:core:testes` não dependa de `:core:regras`, que já depende dele nos testes.
  */
 class ConstrutorPosicao internal constructor() {
     private val pecas = linkedMapOf<String, Char>()
