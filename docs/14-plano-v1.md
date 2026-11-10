@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **18. Desempenho das regras** (10/11/2026) — fecha a Etapa 1 |
-| Próximo | **19. Peças em Compose** (Etapa 2) |
+| Último concluído | **19. Peças em Compose** (11/11/2026) |
+| Próximo | **20. Componente Tabuleiro** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -38,6 +38,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 09/11/2026 | 16. Notação e PGN | `notacao/San.kt` (escrita com desambiguação mínima, `x`, `=`, `+`, `#`; leitura tolerante a `0-0`, promoção sem `=`, `e.p.`, anotações e desambiguação a mais), `IdiomaNotacao` (português R D T B C para a tela; inglês K Q R B N, que o PGN exige para abrir em outros programas), `ErroSan`; `Pgn.kt` (leitura de várias partidas, com comentários `{}` e `;`, variantes aninhadas, NAGs e cabeçalho FEN; escrita com os sete cabeçalhos em ordem, SetUp/FEN e linhas de até 80 colunas), `PartidaPgn`, `ErroPgn`. 10 partidas famosas em `src/test/resources/pgn/` (Ópera, Imortal, Sempre-Viva, pastor, louco, Legall, Partida do Século, Réti–Tartakower, Lasker–Thomas, Armadilha de Lasker): importadas até o FEN final calculado pelo oráculo `xadrez.py`, exportadas e importadas de novo com as mesmas posições lance a lance; as nove que terminam em mate dão mate no `Arbitro`. 238 testes, cobertura 99,7%. |
 | 10/11/2026 | 17. Detector de táticas | `regras/taticas/`: `Tatica` (`Garfo`, `Cravada` absoluta ou relativa, `PecaPendurada`, `AmeacaDeMate`, `AtaqueDescoberto`) e `DetectorDeTaticas.detectar(posicao, cor)`, sempre a favor de uma cor (para os riscos do próprio exército, pergunta-se pela adversária). Alvo "vale a pena" quando é o rei, vale mais que o atacante (1, 3, 3, 5, 9, convenção do xadrez, não balanceamento) ou está sem defesa. Exemplo e falso positivo para cada tática: garfo de cavalo e de peão × peças defendidas e baratas e alvo único; cravada absoluta e relativa × espeto e peça própria atrás; pendurada × defendida, sem ataque e rei; mate do corredor na vez de cada lado × rei com escape e adversário em xeque; descoberto × peça da frente adversária (vira cravada), alvo barato defendido e peça que só anda na linha. Posição inicial sem táticas. 261 testes, cobertura 99,8%. |
 | 10/11/2026 | 18. Desempenho | `DesempenhoTest` (tag `desempenho`, fora do `test` e do CI; tarefa `:core:regras:desempenho`), medição própria com aquecimento e mediana, sem JMH. Lances legais da posição inteira em 0,025 ms (Kiwipete) e 0,022 ms (posição 6), de uma peça em 0,004 ms, aplicar 72 ns, aplicar + desfazer 80 ns, árbitro 0,025 ms, táticas 0,070 ms, gerador a 1,35 milhão de nós/s (i5-11400H, JDK 21). Meta de 1 ms cumprida com folga de ~40×, sem otimização. Números no doc 09. Fecha a Etapa 1. |
+| 11/11/2026 | 19. Peças em Compose | `core/ui/.../ui/pecas/`: porte de `pecas.js` com os mesmos caminhos SVG (`montarDesenho`, `DrawScope.desenharPeca`, `PecaXadrezBruxo`), cel shading 60/40, `Expressao` (olhar, sobrancelha, boca, pose, pálpebra, suor) e `Expressao.doWireframe`, traço tremido equivalente ao filtro do wireframe (`Tremido.kt`). Roborazzi 1.78.0 (Apache-2.0, só testes): referências `galeria-de-pecas.png` e `expressoes-extremas.png` em `core/ui/src/test/screenshots/`, `verifyRoborazziDebug` no CI com 1 % de tolerância; teste negativo (escala 0,75 → 0,72) falhou as duas. **Captura aprovada pelo responsável em 11/11/2026.** [PR #15](https://github.com/alessandrosmarques/xadrezbruxo/pull/15). |
 
 ---
 

@@ -41,6 +41,44 @@ object CoresXadrezBruxo {
 
     /** Verde de apoio: confiança alta (reservado). */
     val Verde = Color(0xFF6E9A5B)
+
+    // Peças (docs/visual/pecas.js): cel shading 60/40 com corte seco entre luz e sombra
+
+    /** Peça branca, lado da luz (60 % da largura). */
+    val PecaBrancaLuz = Color(0xFFE3D3B8)
+
+    /** Peça branca, lado da sombra (40 %). */
+    val PecaBrancaSombra = Color(0xFFC8B391)
+
+    /** Peça preta, lado da luz. */
+    val PecaPretaLuz = Color(0xFF7A7068)
+
+    /** Peça preta, lado da sombra. */
+    val PecaPretaSombra = Color(0xFF5C544D)
+
+    /** Pálpebra da peça branca (bispo sábio e expressões sonolentas). */
+    val PalpebraBranca = Color(0xFFCDB996)
+
+    /** Pálpebra da peça preta. */
+    val PalpebraPreta = Color(0xFF5E564F)
+
+    /** Crina do cavalo branco. */
+    val CrinaBranca = Color(0xFFB9A27D)
+
+    /** Crina do cavalo preto. */
+    val CrinaPreta = Color(0xFF3F3934)
+
+    /** Barba e bigode do rei. */
+    val Barba = Color(0xFFF4F0E8)
+
+    /** Gota de suor da peça nervosa. */
+    val Suor = Color(0xFFCFE6F2)
+
+    /** Brilho na pupila. */
+    val Brilho = Color(0xFFFFFFFF)
+
+    /** Sombra de contato no chão (tinta marrom a 18 %). */
+    val SombraDeContato = Color(0x2E281E14)
 }
 
 /**

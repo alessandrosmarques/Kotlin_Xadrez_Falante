@@ -39,6 +39,8 @@ turbine = "1.2.1"
 robolectric = "4.17"
 # O executor do Robolectric é JUnit 4; o motor Vintage o roda na plataforma JUnit junto com o JUnit 5
 junit4 = "4.13.2"
+# Roborazzi (Apache-2.0): capturas de tela das peças e telas na JVM, sobre o Robolectric (passo 19)
+roborazzi = "1.78.0"
 androidxJunit = "1.3.0"
 espresso = "3.7.0"
 
@@ -76,6 +78,8 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine" }
 junit4 = { module = "junit:junit", version.ref = "junit4" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 kotest-assertions = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "androidxJunit" }
@@ -99,6 +103,7 @@ room = { id = "androidx.room", version.ref = "room" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 # Plugins de convenção do projeto (build-logic/convention)
 xadrezbruxo-android-application = { id = "xadrezbruxo.android.application" }
 xadrezbruxo-android-library = { id = "xadrezbruxo.android.library" }
