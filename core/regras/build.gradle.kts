@@ -4,6 +4,26 @@ plugins {
     alias(libs.plugins.kover)
 }
 
+// Microbenchmark (passo 18) fora do `test` comum: tempo depende da máquina e viraria teste
+// instável no CI. Rode com `.\gradlew.bat :core:regras:desempenho`.
+tasks.test {
+    useJUnitPlatform { excludeTags("desempenho") }
+}
+
+tasks.register<Test>("desempenho") {
+    description = "Mede o tempo das operações mais usadas das regras (passo 18)."
+    group = "verification"
+    useJUnitPlatform { includeTags("desempenho") }
+    testClassesDirs =
+        sourceSets.test
+            .get()
+            .output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    // Sempre mede de novo, mesmo sem mudança no código
+    outputs.upToDateWhen { false }
+    testLogging.showStandardStreams = true
+}
+
 // Meta de cobertura do doc 09: o domínio do jogo é onde um erro estraga a partida.
 kover {
     reports {
