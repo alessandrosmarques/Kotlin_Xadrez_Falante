@@ -48,9 +48,9 @@ class GeometriaTabuleiroTest {
         val girado = GeometriaTabuleiro(1080f, girado = true)
         val centroDeE2 = wireframe.cantoDaCasa(4, 1) + Offset(59f, 59f)
 
-        wireframe.casaEm(centroDeE2) shouldBe (4 to 1)
+        wireframe.casaEm(centroDeE2) shouldBe CasaTabuleiro(4, 1)
         // O mesmo ponto da tela, com o tabuleiro girado, é d7
-        girado.casaEm(centroDeE2) shouldBe (3 to 6)
+        girado.casaEm(centroDeE2) shouldBe CasaTabuleiro(3, 6)
     }
 
     @Test

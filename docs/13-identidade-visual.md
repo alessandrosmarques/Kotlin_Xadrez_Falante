@@ -120,6 +120,11 @@ O desenho de `visual/pecas.js` foi portado para `core/ui/src/main/kotlin/ui/peca
 - `posicaoInicialDoWireframe()` reproduz a posição do wireframe com os mesmos olhares e humores, porque repete o `rnd()` (mulberry32, semente 42) de `pecas.js` na mesma ordem. Serve para prévias e capturas até a personalidade escolher as expressões.
 - Capturas: `tabuleiro-wireframe-1080x1350.png` (comparar com `visual/wireframe-tabuleiro.jpg`), `tabuleiro-celular-5pol.png`, `tabuleiro-tablet-7pol.png` e `tabuleiro-girado.png`. O fundo de papel com manchas fica com a tela da partida (passo 25); os balões, com as falas.
 
+### Interação no tabuleiro (passo 21)
+- `DestaquesTabuleiro` com as cores de `visual/wireframe-partida.html`: seleção em ouro a 55 % com contorno; destinos como bolinhas de nanquim a 50 % (raio 0,14 casa), sob as peças; captura com anel vermelho tracejado (0,92 casa, cantos de 0,12), sobre as peças; último lance em azul caneta a 22 %. Captura de referência: `tabuleiro-destaques.png`.
+- Toque na casa ou arrasto (a peça segue o dedo, erguida 0,35 casa). O tabuleiro só avisa os gestos; quem decide é `SelecaoDeLance` em `:feature:partida`. Toque inválido não faz nada. Vibração leve (`HapticFeedbackType.Confirm`) ao mover.
+- Seleção e destinos ficam também na semântica (`CasaSelecionadaNoTabuleiro`, `DestinosNoTabuleiro`), para acessibilidade e testes de UI.
+
 ### Falas
 Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas curtas. Exemplos usados no wireframe (ainda não estão no banco de falas):
 - Rei preto: "Ninguém encosta em mim. Literalmente."

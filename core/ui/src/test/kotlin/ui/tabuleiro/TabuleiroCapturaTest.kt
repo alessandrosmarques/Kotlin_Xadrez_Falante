@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.CoresXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
 import org.junit.Test
@@ -72,5 +74,60 @@ class TabuleiroCapturaTest {
     @Config(qualifiers = "w360dp-h640dp-xxhdpi")
     fun `deve girar com as pretas embaixo e as pecas em pe`() {
         captureRoboImage("src/test/screenshots/tabuleiro-girado.png", opcoes) { TelaDoWireframe(girado = true) }
+    }
+
+    @Test
+    @Config(qualifiers = "w540dp-h675dp-xhdpi")
+    fun `deve mostrar os destaques como no wireframe da partida`() {
+        // Estado do wireframe-partida.jpg: cavalo de f3 selecionado, destinos g1 d4 g5 h4,
+        // captura em e5 e último lance das pretas Bf8–c5
+        val destaques =
+            DestaquesTabuleiro(
+                selecionada = casa("f3"),
+                destinos = setOf(casa("g1"), casa("d4"), casa("g5"), casa("h4")),
+                capturas = setOf(casa("e5")),
+                ultimoLance = listOf(casa("f8"), casa("c5")),
+            )
+        captureRoboImage("src/test/screenshots/tabuleiro-destaques.png", opcoes) {
+            XadrezBruxoTheme {
+                Column(Modifier.fillMaxSize().background(CoresXadrezBruxo.Papel)) {
+                    Tabuleiro(
+                        pecasDoFen("r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R"),
+                        destaques = destaques,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun casa(nome: String) = CasaTabuleiro("abcdefgh".indexOf(nome[0]), nome[1].digitToInt() - 1)
+
+    /** Peças do campo de disposição de um FEN (o `:core:ui` não conhece o leitor de FEN das regras). */
+    private fun pecasDoFen(disposicao: String): List<PecaNaCasa> =
+        disposicao.split('/').flatMapIndexed { i, fileiraTexto ->
+            var coluna = 0
+            fileiraTexto.mapNotNull { simbolo ->
+                val vazias = simbolo.digitToIntOrNull()
+                if (vazias != null) {
+                    coluna += vazias
+                    null
+                } else {
+                    val figura = FIGURAS.getValue(simbolo.lowercaseChar())
+                    val lado = if (simbolo.isUpperCase()) LadoPeca.BRANCO else LadoPeca.PRETO
+                    PecaNaCasa(coluna++, 7 - i, figura, lado)
+                }
+            }
+        }
+
+    private companion object {
+        val FIGURAS =
+            mapOf(
+                'p' to FiguraPeca.PEAO,
+                'n' to FiguraPeca.CAVALO,
+                'b' to FiguraPeca.BISPO,
+                'r' to FiguraPeca.TORRE,
+                'q' to FiguraPeca.DAMA,
+                'k' to FiguraPeca.REI,
+            )
     }
 }

@@ -2,11 +2,20 @@ package io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -19,7 +28,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.toPath
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -57,6 +68,9 @@ private const val DISTANCIA_NUMEROS = 0.18f
 /** Meia casa, para achar o centro de uma casa. */
 private const val MEIA_CASA = 0.5f
 
+/** Quanto a peça arrastada fica acima do dedo, em casas. */
+private const val ALTURA_DO_DEDO = 0.35f
+
 /** Metade das colunas: os cavalos da metade direita viram para olhar para o centro. */
 private const val METADE = CASAS / 2
 
@@ -68,31 +82,110 @@ private const val LETRAS_DAS_COLUNAS = "abcdefgh"
  * quadradas, borda frontal espessa, coordenadas escritas à mão e peças em pé, desenhadas da
  * fileira de trás para a da frente. Ocupa a largura disponível e calcula a altura.
  *
+ * O tabuleiro não sabe as regras (doc 04): mostra os [destaques] que recebe e avisa toques e
+ * arrastos. Arrastar é "pegar" a peça na origem e "soltar" no destino; enquanto isso a peça segue
+ * o dedo. Quem decide o que cada gesto faz é a tela (`:feature:partida`).
+ *
  * @param pecas peças a desenhar, em qualquer ordem.
  * @param girado meia-volta no tabuleiro: as pretas ficam embaixo (modo de 2 jogadores, RF-12).
+ * @param destaques seleção, destinos, capturas e último lance.
+ * @param aoTocar toque numa casa.
+ * @param aoPegar início de um arrasto sobre uma casa com peça.
+ * @param aoSoltar fim do arrasto: casa de origem e casa onde o dedo saiu (`null` fora do tabuleiro).
  */
 @Composable
 fun Tabuleiro(
     pecas: List<PecaNaCasa>,
     modifier: Modifier = Modifier,
     girado: Boolean = false,
+    destaques: DestaquesTabuleiro = DestaquesTabuleiro(),
+    aoTocar: (CasaTabuleiro) -> Unit = {},
+    aoPegar: (CasaTabuleiro) -> Unit = {},
+    aoSoltar: (origem: CasaTabuleiro, destino: CasaTabuleiro?) -> Unit = { _, _ -> },
 ) {
     // Os desenhos das peças e os caminhos tremidos são montados uma vez, não a cada quadro
     val desenhos = remember(pecas) { pecas.associateWith { montarDesenho(it.figura, it.lado, it.expressao) } }
     val moldura = remember { MolduraTabuleiro() }
     val medidor = rememberTextMeasurer()
+    var arrasto by remember { mutableStateOf<Arrasto?>(null) }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val largura = with(LocalDensity.current) { maxWidth.toPx() }
         val geometria = remember(largura, girado) { GeometriaTabuleiro(largura, girado) }
         val densidade = LocalDensity.current
         val rotulos = remember(geometria, medidor, densidade) { Rotulos(medidor, geometria, densidade) }
-        Canvas(Modifier.fillMaxWidth().aspectRatio(LARGURA_EM_CASAS / ALTURA_EM_CASAS)) {
+        val pinceis = remember(geometria) { PinceisDestaque(geometria.casa) }
+        val gestos = Gestos(geometria, pecas, aoTocar, aoPegar, aoSoltar) { arrasto = it }
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(LARGURA_EM_CASAS / ALTURA_EM_CASAS)
+                .semantics {
+                    this[CasaSelecionadaNoTabuleiro] = destaques.selecionada
+                    this[DestinosNoTabuleiro] = destaques.destinos + destaques.capturas
+                }.toqueEArrasto(gestos),
+        ) {
             desenharCasas(geometria)
+            desenharDestaquesNasCasas(geometria, destaques, pinceis)
             desenharMoldura(geometria, moldura)
             desenharCoordenadas(geometria, rotulos)
-            desenharPecas(geometria, pecas, desenhos)
+            desenharDestinos(geometria, destaques)
+            desenharPecas(geometria, pecas, desenhos, arrasto?.origem)
+            desenharCapturas(geometria, destaques, pinceis)
+            arrasto?.let { desenharPecaArrastada(geometria, pecas, desenhos, it) }
         }
     }
+}
+
+/** Peça sendo arrastada: de onde saiu e onde está o dedo agora. */
+internal data class Arrasto(
+    val origem: CasaTabuleiro,
+    val dedo: Offset,
+)
+
+/** O que o tabuleiro precisa saber para tratar toque e arrasto. */
+private class Gestos(
+    val geometria: GeometriaTabuleiro,
+    val pecas: List<PecaNaCasa>,
+    val aoTocar: (CasaTabuleiro) -> Unit,
+    val aoPegar: (CasaTabuleiro) -> Unit,
+    val aoSoltar: (CasaTabuleiro, CasaTabuleiro?) -> Unit,
+    val mudarArrasto: (Arrasto?) -> Unit,
+) {
+    fun temPeca(casa: CasaTabuleiro) = pecas.any { it.coluna == casa.coluna && it.fileira == casa.fileira }
+}
+
+// Os gestos leem a versão mais recente do estado (rememberUpdatedState), sem reiniciar o
+// pointerInput a cada recomposição, o que perderia um arrasto no meio
+@Composable
+private fun Modifier.toqueEArrasto(gestos: Gestos): Modifier {
+    val atual by rememberUpdatedState(gestos)
+    return this
+        .pointerInput(Unit) {
+            detectTapGestures { ponto -> atual.geometria.casaEm(ponto)?.let { atual.aoTocar(it) } }
+        }.pointerInput(Unit) {
+            // Gesto próprio em vez de detectDragGestures: ele avisa onde o dedo passou do limiar
+            // de movimento, e num arrasto rápido isso já é a casa seguinte. A origem tem de ser a
+            // casa onde o dedo encostou
+            awaitEachGesture {
+                val toque = awaitFirstDown(requireUnconsumed = false)
+                val origem =
+                    atual.geometria.casaEm(toque.position)?.takeIf { atual.temPeca(it) } ?: return@awaitEachGesture
+                val inicio =
+                    awaitTouchSlopOrCancellation(toque.id) { mudanca, _ -> mudanca.consume() }
+                        ?: return@awaitEachGesture
+                var dedo = inicio.position
+                atual.mudarArrasto(Arrasto(origem, dedo))
+                atual.aoPegar(origem)
+                val soltou =
+                    drag(inicio.id) { mudanca ->
+                        mudanca.consume()
+                        dedo = mudanca.position
+                        atual.mudarArrasto(Arrasto(origem, dedo))
+                    }
+                if (soltou) atual.aoSoltar(origem, atual.geometria.casaEm(dedo))
+                atual.mudarArrasto(null)
+            }
+        }
 }
 
 /** Contorno das casas e borda frontal, já tremidos, em unidades de casa × 100. */
@@ -195,23 +288,48 @@ private fun DrawScope.desenharCoordenadas(
 
 /**
  * Peças da fileira de trás para a da frente (doc 13): a cabeça de quem está na frente cobre o pé
- * de quem está atrás, nunca o contrário. Na mesma fileira, da esquerda para a direita.
+ * de quem está atrás, nunca o contrário. Na mesma fileira, da esquerda para a direita. A peça
+ * que está sendo arrastada ([arrastada]) sai da casa e é desenhada por último, seguindo o dedo.
  */
 private fun DrawScope.desenharPecas(
     g: GeometriaTabuleiro,
     pecas: List<PecaNaCasa>,
     desenhos: Map<PecaNaCasa, DesenhoPeca>,
+    arrastada: CasaTabuleiro?,
 ) {
     val deTrasParaFrente =
         compareByDescending<PecaNaCasa> { g.fileiraNaTela(it.fileira) }.thenBy { g.colunaNaTela(it.coluna) }
-    val emOrdem = pecas.sortedWith(deTrasParaFrente)
-    for (peca in emOrdem) {
+    val paradas =
+        pecas.filterNot {
+            arrastada != null && it.coluna == arrastada.coluna &&
+                it.fileira == arrastada.fileira
+        }
+    for (peca in paradas.sortedWith(deTrasParaFrente)) {
         val desenho = desenhos[peca] ?: continue
-        // Os cavalos da metade direita viram para olhar para o centro do tabuleiro
-        val espelhar = peca.figura == FiguraPeca.CAVALO && g.colunaNaTela(peca.coluna) >= METADE
-        desenharPeca(desenho, g.baseDaPeca(peca.coluna, peca.fileira), g.casa, espelhar)
+        desenharPeca(desenho, g.baseDaPeca(peca.coluna, peca.fileira), g.casa, espelhar(g, peca, peca.coluna))
     }
 }
+
+// A peça erguida fica um pouco acima do dedo, para o jogador ver para onde está levando
+private fun DrawScope.desenharPecaArrastada(
+    g: GeometriaTabuleiro,
+    pecas: List<PecaNaCasa>,
+    desenhos: Map<PecaNaCasa, DesenhoPeca>,
+    arrasto: Arrasto,
+) {
+    val peca =
+        pecas.firstOrNull { it.coluna == arrasto.origem.coluna && it.fileira == arrasto.origem.fileira } ?: return
+    val desenho = desenhos[peca] ?: return
+    val base = arrasto.dedo + Offset(0f, -ALTURA_DO_DEDO * g.casa)
+    desenharPeca(desenho, base, g.casa, espelhar(g, peca, arrasto.origem.coluna))
+}
+
+// Os cavalos da metade direita viram para olhar para o centro do tabuleiro
+private fun espelhar(
+    g: GeometriaTabuleiro,
+    peca: PecaNaCasa,
+    coluna: Int,
+): Boolean = peca.figura == FiguraPeca.CAVALO && g.colunaNaTela(coluna) >= METADE
 
 @Preview(widthDp = 540, heightDp = 560)
 @Composable
