@@ -26,6 +26,13 @@ tasks.register<Test>("desempenho") {
 
 // Meta de cobertura do doc 09: o domínio do jogo é onde um erro estraga a partida.
 kover {
+    // O Kover roda todas as tarefas de teste do módulo; sem isto o koverVerify do CI puxaria o
+    // microbenchmark, justamente o que ficou fora do CI por depender da máquina
+    currentProject {
+        instrumentation {
+            disabledForTestTasks.add("desempenho")
+        }
+    }
     reports {
         verify {
             rule {

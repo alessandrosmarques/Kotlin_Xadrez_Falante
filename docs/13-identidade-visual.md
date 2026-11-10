@@ -112,6 +112,14 @@ O desenho de `visual/pecas.js` foi portado para `core/ui/src/main/kotlin/ui/peca
 - **Tremido:** o Compose não tem `feDisplacementMap`. `Tremido.kt` desloca cada ponto do caminho por um campo suave e fixo (±1,3 unidade, ondas de 25 a 90 unidades), parecido com o filtro do wireframe; retas são subdivididas para ondular. Calculado na montagem, não a cada quadro.
 - Capturas de referência (Roborazzi) em `core/ui/src/test/screenshots/`: `galeria-de-pecas.png` (as 12 peças) e `expressoes-extremas.png`. O CI compara com 1 % de tolerância; depois de mudar a arte com aprovação, regrave com `.\gradlew.bat :core:ui:recordRoborazziDebug`.
 
+### Tabuleiro no app (passo 20)
+`core/ui/src/main/kotlin/ui/tabuleiro/`:
+- `Tabuleiro(pecas, girado)` ocupa a largura disponível e calcula a altura. A geometria do wireframe vem em casas: margem lateral de 68/118 casa (os números ficam nela), 0,6 casa acima da 8ª fileira para as coroas, borda frontal de 26/118 casa estreitando 4/118 de cada lado. Em 1080 px de largura a casa dá 118 px, como no wireframe.
+- `GeometriaTabuleiro` diz onde fica cada casa e onde a peça se apoia (`APOIO_PECA`), e `casaEm(ponto)` dá a casa tocada (base do passo 21). Com `girado`, as pretas ficam embaixo e as peças continuam em pé.
+- Peças desenhadas de trás para a frente; os cavalos da metade direita viram para o centro. Contorno e borda com o mesmo tremido das peças; coordenadas em Kalam, no tamanho proporcional à casa.
+- `posicaoInicialDoWireframe()` reproduz a posição do wireframe com os mesmos olhares e humores, porque repete o `rnd()` (mulberry32, semente 42) de `pecas.js` na mesma ordem. Serve para prévias e capturas até a personalidade escolher as expressões.
+- Capturas: `tabuleiro-wireframe-1080x1350.png` (comparar com `visual/wireframe-tabuleiro.jpg`), `tabuleiro-celular-5pol.png`, `tabuleiro-tablet-7pol.png` e `tabuleiro-girado.png`. O fundo de papel com manchas fica com a tela da partida (passo 25); os balões, com as falas.
+
 ### Falas
 Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas curtas. Exemplos usados no wireframe (ainda não estão no banco de falas):
 - Rei preto: "Ninguém encosta em mim. Literalmente."

@@ -30,6 +30,9 @@ object CoresXadrezBruxo {
     /** Casa escura do tabuleiro. */
     val CasaEscura = Color(0xFFA8A49E)
 
+    /** Borda frontal do tabuleiro, a "espessura" da mesa. */
+    val BordaTabuleiro = Color(0xFF8E8A84)
+
     /** Amarelo de apoio: seleção, XP, estrelas e botão Dica. */
     val Ouro = Color(0xFFD4A63A)
 

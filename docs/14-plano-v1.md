@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **19. Peças em Compose** (11/11/2026) |
-| Próximo | **20. Componente Tabuleiro** |
+| Último concluído | **20. Componente Tabuleiro** (11/11/2026) |
+| Próximo | **21. Interação no tabuleiro** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -39,6 +39,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 10/11/2026 | 17. Detector de táticas | `regras/taticas/`: `Tatica` (`Garfo`, `Cravada` absoluta ou relativa, `PecaPendurada`, `AmeacaDeMate`, `AtaqueDescoberto`) e `DetectorDeTaticas.detectar(posicao, cor)`, sempre a favor de uma cor (para os riscos do próprio exército, pergunta-se pela adversária). Alvo "vale a pena" quando é o rei, vale mais que o atacante (1, 3, 3, 5, 9, convenção do xadrez, não balanceamento) ou está sem defesa. Exemplo e falso positivo para cada tática: garfo de cavalo e de peão × peças defendidas e baratas e alvo único; cravada absoluta e relativa × espeto e peça própria atrás; pendurada × defendida, sem ataque e rei; mate do corredor na vez de cada lado × rei com escape e adversário em xeque; descoberto × peça da frente adversária (vira cravada), alvo barato defendido e peça que só anda na linha. Posição inicial sem táticas. 261 testes, cobertura 99,8%. |
 | 10/11/2026 | 18. Desempenho | `DesempenhoTest` (tag `desempenho`, fora do `test` e do CI; tarefa `:core:regras:desempenho`), medição própria com aquecimento e mediana, sem JMH. Lances legais da posição inteira em 0,025 ms (Kiwipete) e 0,022 ms (posição 6), de uma peça em 0,004 ms, aplicar 72 ns, aplicar + desfazer 80 ns, árbitro 0,025 ms, táticas 0,070 ms, gerador a 1,35 milhão de nós/s (i5-11400H, JDK 21). Meta de 1 ms cumprida com folga de ~40×, sem otimização. Números no doc 09. Fecha a Etapa 1. |
 | 11/11/2026 | 19. Peças em Compose | `core/ui/.../ui/pecas/`: porte de `pecas.js` com os mesmos caminhos SVG (`montarDesenho`, `DrawScope.desenharPeca`, `PecaXadrezBruxo`), cel shading 60/40, `Expressao` (olhar, sobrancelha, boca, pose, pálpebra, suor) e `Expressao.doWireframe`, traço tremido equivalente ao filtro do wireframe (`Tremido.kt`). Roborazzi 1.78.0 (Apache-2.0, só testes): referências `galeria-de-pecas.png` e `expressoes-extremas.png` em `core/ui/src/test/screenshots/`, `verifyRoborazziDebug` no CI com 1 % de tolerância; teste negativo (escala 0,75 → 0,72) falhou as duas. **Captura aprovada pelo responsável em 11/11/2026.** [PR #15](https://github.com/alessandrosmarques/xadrezbruxo/pull/15). |
+| 11/11/2026 | 20. Tabuleiro | `core/ui/.../ui/tabuleiro/`: `Tabuleiro(pecas, girado)`, `GeometriaTabuleiro` (casa de 118 px e origem em x = 68 numa largura de 1080, como o wireframe; `casaEm` para o toque), `PecaNaCasa`, `posicaoInicialDoWireframe()` (mulberry32 de `pecas.js` portado; olhares conferidos contra o Node). Peças de trás para a frente, cavalos virados para o centro, contorno e borda tremidos, coordenadas em Kalam. Capturas: wireframe 1080×1350 (bate com `wireframe-tabuleiro.jpg`: geometria, expressões e humores dos peões), celular de 5", tablet de 7" e girado. Testes de geometria (medidas do wireframe, giro, toque) e do elenco. |
 
 ---
 
