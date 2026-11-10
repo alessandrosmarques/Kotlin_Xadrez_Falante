@@ -17,6 +17,28 @@
 - Limite de frustração: nunca mais de 1 recusa em 3 lances.
 - Promoção mantém identidade.
 
+## Desempenho das regras (passo 18)
+Microbenchmark em `core/regras/src/test/kotlin/regras/desempenho/DesempenhoTest.kt`, com a tag `desempenho`: fica **fora do `test` e do CI**, porque tempo depende da máquina e viraria teste instável. Rode com:
+```powershell
+.\gradlew.bat :core:regras:desempenho
+```
+Medição simples, sem JMH: 5 rodadas de aquecimento do JIT, 7 medidas, mediana. Meta: lances legais em **menos de 1 ms** numa posição de meio-jogo na JVM.
+
+Resultado em 10/11/2026 (Intel Core i5-11400H, JDK 21.0.8, Windows 11):
+
+| Operação | Tempo |
+|---|---|
+| Lances legais da posição inteira, Kiwipete (48 lances) | 0,025 ms |
+| Lances legais da posição inteira, posição 6 da CPW (46 lances) | 0,022 ms |
+| Lances legais de uma peça (dama da Kiwipete, o pior caso de um toque) | 0,004 ms |
+| Aplicar um lance | 72 ns |
+| Aplicar + desfazer (a posição é imutável: desfazer é voltar no histórico) | 80 ns |
+| Árbitro (fim de partida) com 1 posição | 0,025 ms |
+| Detector de táticas, uma cor | 0,070 ms |
+| Velocidade do gerador (perft 4 da Kiwipete) | 1,35 milhão de nós/s |
+
+A meta fica cerca de 40 vezes acima do medido, então não houve otimização. Num aparelho Android intermediário a JVM costuma ser de 5 a 10 vezes mais lenta, o que ainda deixa os lances legais abaixo de 0,3 ms. O passo 22 (animações) e o 35 (motor) medem no aparelho.
+
 ## Qualidade estática
 ktlint, detekt, Android Lint (`warningsAsErrors` para segurança e i18n), Kover (≥ 80% em `:core:regras` e `:core:personalidade`), verificação das regras de dependência entre módulos (doc 04), verificação de licenças das dependências.
 

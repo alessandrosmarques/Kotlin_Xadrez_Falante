@@ -4,7 +4,7 @@ Jogo de xadrez para Android em que as peças são personagens: falam com o jogad
 
 **Repositório:** [github.com/alessandrosmarques/xadrezbruxo](https://github.com/alessandrosmarques/xadrezbruxo), privado até a v1.
 
-**Status:** marco M0 (fundação) concluído: projeto multi-módulo, app mínimo, CI, verificação de arquitetura e base de testes. Os módulos de domínio ainda estão vazios; o próximo marco é o M1 (regras FIDE). Andamento em [docs/14-plano-v1.md](docs/14-plano-v1.md#andamento).
+**Status:** marco M1 em andamento. A fundação (M0) e as regras FIDE em `:core:regras` (Etapa 1: modelo 0x88, FEN, lances legais com roque e en passant, perft igual à referência, fim de partida e empates, SAN/PGN, detector de táticas) estão prontas; a próxima etapa é o tabuleiro jogável na tela. Andamento em [docs/14-plano-v1.md](docs/14-plano-v1.md#andamento).
 
 - Kotlin + Jetpack Compose, Android 8.0+ (API 26)
 - IA offline com Stockfish (níveis por ELO)
