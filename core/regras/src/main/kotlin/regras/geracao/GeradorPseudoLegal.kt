@@ -12,9 +12,9 @@ import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
 private val PROMOCOES = listOf(TipoPeca.DAMA, TipoPeca.TORRE, TipoPeca.BISPO, TipoPeca.CAVALO)
 
 /**
- * Gera os lances **pseudo-legais**: os que cada peça faz pelo seu movimento (FIDE 3.2 a 3.7),
- * sem conferir se o próprio rei fica em xeque. O filtro de legalidade vem no passo 12, e o roque
- * e o en passant no passo 13.
+ * Gera os lances **pseudo-legais**: os que cada peça faz pelo seu movimento (FIDE 3.2 a 3.8),
+ * sem conferir se o próprio rei fica em xeque, o que é papel do [GeradorLegal]. A exceção é o
+ * roque, que já sai com todas as condições conferidas ([Roque]).
  *
  * A ordem dos lances é estável (doc 15 §9): casas de a1 a h8 e direções numa ordem fixa. O mesmo
  * lance sai sempre na mesma posição da lista, o que mantém dicas e falas determinísticas.
@@ -37,17 +37,11 @@ object GeradorPseudoLegal {
         val peca = posicao[origem] ?: return emptyList()
         return when (peca.tipo) {
             TipoPeca.PEAO -> lancesDoPeao(posicao, origem, peca.cor)
-
             TipoPeca.CAVALO -> lancesDeSalto(posicao, origem, peca.cor, SALTOS_CAVALO)
-
             TipoPeca.BISPO -> lancesDeDeslize(posicao, origem, peca.cor, DIRECOES_DIAGONAIS)
-
             TipoPeca.TORRE -> lancesDeDeslize(posicao, origem, peca.cor, DIRECOES_RETAS)
-
             TipoPeca.DAMA -> lancesDeDeslize(posicao, origem, peca.cor, DIRECOES_TODAS)
-
-            // TODO(passo-13): roque
-            TipoPeca.REI -> lancesDeSalto(posicao, origem, peca.cor, DIRECOES_TODAS)
+            TipoPeca.REI -> lancesDeSalto(posicao, origem, peca.cor, DIRECOES_TODAS) + Roque.lances(posicao, origem)
         }
     }
 
@@ -121,7 +115,11 @@ object GeradorPseudoLegal {
         return comPromocao(origem, umaCasa, captura = false) + listOfNotNull(duplo)
     }
 
-    // TODO(passo-13): captura en passant
+    /**
+     * Capturas na diagonal da frente, inclusive en passant (FIDE 3.7.3.1): a casa de en passant
+     * está vazia, mas o peão de quem joga pode ir para ela capturando o peão que acabou de passar.
+     * A casa só vale para quem tem a vez, por isso o peão adversário não ganha esse lance.
+     */
     private fun capturasDoPeao(
         posicao: Posicao,
         origem: Casa,
@@ -130,8 +128,21 @@ object GeradorPseudoLegal {
     ): List<Lance> =
         listOf(OESTE, LESTE)
             .mapNotNull { lado -> origem.deslocar(frente + lado) }
-            .filter { destino -> posicao[destino]?.cor == cor.oposta }
-            .flatMap { destino -> comPromocao(origem, destino, captura = true) }
+            .flatMap { destino ->
+                when {
+                    posicao[destino]?.cor == cor.oposta -> {
+                        comPromocao(origem, destino, captura = true)
+                    }
+
+                    destino == posicao.enPassant && cor == posicao.vez -> {
+                        listOf(Lance(origem, destino, captura = true, especial = LanceEspecial.EN_PASSANT))
+                    }
+
+                    else -> {
+                        emptyList()
+                    }
+                }
+            }
 
     /** O lance de peão, ou os quatro de promoção se o [destino] for a última fileira. */
     private fun comPromocao(

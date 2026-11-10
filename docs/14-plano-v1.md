@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **12. Legalidade** (08/11/2026) |
-| Próximo | **13. Lances especiais** (roque e en passant; a promoção já veio no passo 11) |
+| Último concluído | **13. Lances especiais** (09/11/2026) |
+| Próximo | **14. Perft** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -32,6 +32,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 08/11/2026 | 10. FEN | `regras/notacao/Fen.kt` (`ler`/`escrever`), `ErroFen` com 13 erros tipados e mensagem, `Resultado<T, E>`. Valida estrutura, um rei por cor, peão fora da 1ª/8ª, exércitos ≤ 16 peças/8 peões, roque com rei e torre na origem e en passant de avanço duplo real; aceita FEN de 4 campos. Ida e volta em 20 posições de referência (conferidas também no oráculo `xadrez.py`: 20 de 20) e 24 FEN inválidos, um por erro; cobertura 99,4%. Pendente para o passo 12: recusar o lado que não joga em xeque (`TODO(passo-12)`). |
 | 08/11/2026 | 11. Pseudo-legais | `regras/geracao/GeradorPseudoLegal.kt` (`lances` de quem joga, `lancesDa` de qualquer casa) e `Direcoes.kt` (deslocamentos 0x88). Peão com avanço simples, duplo, captura e as quatro promoções (adiantadas do passo 13, porque o avanço à última fileira não existe sem elas); cavalo, bispo, torre, dama e rei. Ordem dos lances estável. 24 testes em posições isoladas (centro, canto, bloqueio, captura, borda), 20 lances na posição inicial; cobertura 99,5%. Roque e en passant ficam para o passo 13 (`TODO(passo-13)`). |
 | 08/11/2026 | 12. Legalidade | `Posicao.aplicar(lance)` (captura, promoção, en passant, roque, direitos, contadores), `geracao/Ataques.kt` (casa atacada e xeque, buscando da casa para fora) e `geracao/GeradorLegal.kt` (aplica cada pseudo-legal e descarta o que deixa o rei em xeque). O FEN agora recusa o lado que não joga em xeque (`ErroFen.LadoQueNaoJogaEmXeque`). Testes de cravada (coluna, diagonal, peão que só captura quem crava), xeque simples e duplo, xeque descoberto (no próprio rei e no adversário), rei sem casa atacada, sem encostar no rei adversário, sem capturar peça defendida e sem fugir na linha do xeque, mate do pastor sem lances. Perft 1 sem roque/en passant bate com o oráculo `xadrez.py` nas 6 posições de referência. 139 testes, cobertura 99,5%. |
+| 09/11/2026 | 13. Lances especiais | `geracao/Roque.kt` (direito, torre na origem, casas vazias, rei fora de xeque, sem atravessar nem terminar em casa atacada; b1/b8 só precisa estar vazia) e en passant em `GeradorPseudoLegal` (só para quem tem a vez). `LancesEspeciaisTest`, um caso por condição: roque nos dois lados e cores, sem direito, peça no caminho, rei em xeque, casa atravessada ou final atacada (por torre, cavalo e peão), b1 atacada e torre atacada liberam; en passant na hora, sem casa marcada, dois peões vizinhos, pretas, cravada horizontal (o caso da CPW), cravada diagonal, captura que tira o xeque e expiração depois de um lance; promoção aos quatro tipos, bloqueada e só quando tira o xeque. Perft 1 completo nas posições de referência e conferência avulsa até profundidade 3 igual à CPW nas 6 posições. 163 testes, cobertura 99,6%. |
 
 ---
 

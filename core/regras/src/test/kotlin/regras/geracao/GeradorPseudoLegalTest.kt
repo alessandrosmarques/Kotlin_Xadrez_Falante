@@ -175,7 +175,7 @@ class GeradorPseudoLegalTest {
             // Quando
             val lances = lancesDa(posicao, "e1")
 
-            // Então: sem roque ainda (passo 13)
+            // Então: sem direito de roque na posição, só os passos do rei
             destinos(lances) shouldContainExactlyInAnyOrder listOf("d1", "f1", "d2", "f2")
             lances.single { it.destino == casa("f2") }.captura shouldBe true
         }
