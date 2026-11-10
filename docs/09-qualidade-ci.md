@@ -19,7 +19,7 @@
 - Promoção mantém identidade.
 
 ## Desempenho das regras (passo 18)
-Microbenchmark em `core/regras/src/test/kotlin/regras/desempenho/DesempenhoTest.kt`, com a tag `desempenho`: fica **fora do `test` e do CI**, porque tempo depende da máquina e viraria teste instável. Rode com:
+Microbenchmark em `core/regras/src/test/kotlin/regras/desempenho/DesempenhoTest.kt`, com a tag `desempenho`: fica **fora do `test` e do CI**, porque tempo depende da máquina e viraria teste instável. A tarefa também é excluída do Kover (`disabledForTestTasks`), senão o `koverVerify` a executaria (corrigido no passo 20). Rode com:
 ```powershell
 .\gradlew.bat :core:regras:desempenho
 ```
