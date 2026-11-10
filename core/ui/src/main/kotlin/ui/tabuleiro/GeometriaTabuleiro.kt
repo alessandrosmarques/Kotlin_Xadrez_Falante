@@ -75,15 +75,14 @@ class GeometriaTabuleiro(
     }
 
     /**
-     * Casa sob o [ponto] da tela, como (coluna, fileira) do xadrez, ou `null` fora das casas.
-     * É o que o toque do jogador vai usar no passo 21.
+     * Casa do xadrez sob o [ponto] da tela, ou `null` fora das casas (passo 21: toque e arrasto).
      */
-    fun casaEm(ponto: Offset): Pair<Int, Int>? {
+    fun casaEm(ponto: Offset): CasaTabuleiro? {
         val colunaNaTela = ((ponto.x - origem.x) / casa).toInt()
         val linhaDeCima = ((ponto.y - origem.y) / casa).toInt()
         val dentro = ponto.x >= origem.x && ponto.y >= origem.y && colunaNaTela < CASAS && linhaDeCima < CASAS
         if (!dentro) return null
         val fileiraNaTela = CASAS - 1 - linhaDeCima
-        return colunaNaTela(colunaNaTela) to fileiraNaTela(fileiraNaTela)
+        return CasaTabuleiro(colunaNaTela(colunaNaTela), fileiraNaTela(fileiraNaTela))
     }
 }

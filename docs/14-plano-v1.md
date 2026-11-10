@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **20. Componente Tabuleiro** (11/11/2026) |
-| Próximo | **21. Interação no tabuleiro** |
+| Último concluído | **21. Interação no tabuleiro** (11/11/2026) |
+| Próximo | **22. Animações e efeitos** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -40,6 +40,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 10/11/2026 | 18. Desempenho | `DesempenhoTest` (tag `desempenho`, fora do `test` e do CI; tarefa `:core:regras:desempenho`), medição própria com aquecimento e mediana, sem JMH. Lances legais da posição inteira em 0,025 ms (Kiwipete) e 0,022 ms (posição 6), de uma peça em 0,004 ms, aplicar 72 ns, aplicar + desfazer 80 ns, árbitro 0,025 ms, táticas 0,070 ms, gerador a 1,35 milhão de nós/s (i5-11400H, JDK 21). Meta de 1 ms cumprida com folga de ~40×, sem otimização. Números no doc 09. Fecha a Etapa 1. |
 | 11/11/2026 | 19. Peças em Compose | `core/ui/.../ui/pecas/`: porte de `pecas.js` com os mesmos caminhos SVG (`montarDesenho`, `DrawScope.desenharPeca`, `PecaXadrezBruxo`), cel shading 60/40, `Expressao` (olhar, sobrancelha, boca, pose, pálpebra, suor) e `Expressao.doWireframe`, traço tremido equivalente ao filtro do wireframe (`Tremido.kt`). Roborazzi 1.78.0 (Apache-2.0, só testes): referências `galeria-de-pecas.png` e `expressoes-extremas.png` em `core/ui/src/test/screenshots/`, `verifyRoborazziDebug` no CI com 1 % de tolerância; teste negativo (escala 0,75 → 0,72) falhou as duas. **Captura aprovada pelo responsável em 11/11/2026.** [PR #15](https://github.com/alessandrosmarques/xadrezbruxo/pull/15). |
 | 11/11/2026 | 20. Tabuleiro | `core/ui/.../ui/tabuleiro/`: `Tabuleiro(pecas, girado)`, `GeometriaTabuleiro` (casa de 118 px e origem em x = 68 numa largura de 1080, como o wireframe; `casaEm` para o toque), `PecaNaCasa`, `posicaoInicialDoWireframe()` (mulberry32 de `pecas.js` portado; olhares conferidos contra o Node). Peças de trás para a frente, cavalos virados para o centro, contorno e borda tremidos, coordenadas em Kalam. Capturas: wireframe 1080×1350 (bate com `wireframe-tabuleiro.jpg`: geometria, expressões e humores dos peões), celular de 5", tablet de 7" e girado. Testes de geometria (medidas do wireframe, giro, toque) e do elenco. |
+| 11/11/2026 | 21. Interação | `:core:ui`: `DestaquesTabuleiro` (seleção, destinos, capturas, último lance com as cores do wireframe da partida), `CasaTabuleiro`, gestos de toque e arrasto no `Tabuleiro` (gesto próprio que guarda a casa do toque inicial; a peça segue o dedo) e semântica de seleção/destinos. `:feature:partida`: `SelecaoDeLance` (máquina de seleção sobre `GeradorLegal`; toque inválido não faz nada; promoção vira dama até o passo 23), `TabuleiroDaPartida` (vibração `Confirm` ao mover), `TelaPartida` jogável dos dois lados (estado em FEN no `rememberSaveable` até o ViewModel do passo 24). Testes: 8 da seleção, UI "selecionar, ver destinos, mover" com toque e com arrasto e toque inválido (Robolectric, lendo a semântica), captura `tabuleiro-destaques.png` igual ao estado do wireframe da partida. |
 
 ---
 
