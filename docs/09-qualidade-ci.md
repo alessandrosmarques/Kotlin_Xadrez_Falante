@@ -11,7 +11,7 @@
 | Conteúdo | script de validação | JSON das falas contra o esquema (doc 06) |
 
 ### Casos obrigatórios
-- Perft: posição inicial (1–5), Kiwipete (1–4), posições 3–6 da wiki Chess Programming.
+- Perft: posição inicial (1–5), Kiwipete (1–4), posições 3–6 da wiki Chess Programming (3 até 5; 4 também espelhada). Em `PerftTest`, um caso por profundidade; roda no `test` comum (cerca de 10 s na JVM). Se um total divergir, a falha mostra o divide; compare com `python ferramentas\perft-divide.py "<FEN>" <profundidade>` (oráculo `xadrez.py`), siga o lance com número diferente e repita uma profundidade abaixo.
 - Personalidade com semente fixa: mesma partida ⇒ mesmos eventos, recusas e XP.
 - Obediência forçada: em todas as posições de teste com lance único, a recusa nunca ocorre.
 - Limite de frustração: nunca mais de 1 recusa em 3 lances.
