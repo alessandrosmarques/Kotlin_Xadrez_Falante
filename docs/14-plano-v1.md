@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **16. Notação e PGN** (09/11/2026) |
-| Próximo | **17. Detector de táticas** |
+| Último concluído | **17. Detector de táticas** (10/11/2026) |
+| Próximo | **18. Desempenho das regras** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -36,6 +36,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 09/11/2026 | 14. Perft | `geracao/Perft.kt` (`contar` com contagem direta no último nível e `dividir`) e `PerftTest` com 33 casos, todos iguais à CPW: inicial 1–5 (4.865.609), Kiwipete 1–4 (4.085.603), posição 3 1–5 (674.624), posição 4 1–4 (422.333) e espelhada, posição 5 1–4 (2.103.487), posição 6 1–4 (3.894.594). Suíte em ~10 s na JVM, dentro do `test` comum. Falha mostra o divide; `ferramentas/perft-divide.py` dá o divide do oráculo `xadrez.py` para comparar. Nenhuma divergência encontrada. |
 | 09/11/2026 | 15. Fim e empates | `regras/fim/`: `Zobrist` (tabela de semente fixa; en passant só entra quando há captura en passant legal, FIDE 9.2.3), `FimDePartida` (mate, afogamento, material insuficiente, 75 lances, quíntupla repetição), `Reivindicacao` (50 lances, tripla repetição), `Situacao` e `Arbitro.avaliar(historico)`, com o mate valendo acima dos 75 lances (FIDE 9.6.2). Testes de cada condição: mate, afogamento, material insuficiente (reis, bispo ou cavalo sozinho, bispos da mesma cor) e os casos que não são (bispos de cores diferentes, dois cavalos, cavalo contra cavalo, peão, torre, dama), 50 e 75 lances, mate no 75º, tripla e quíntupla, e a repetição com direitos de roque diferentes, que não conta como a mesma posição. Zobrist: transposição, vez, roques, en passant com e sem captura, contadores. 215 testes, cobertura 99,6%. |
 | 09/11/2026 | 16. Notação e PGN | `notacao/San.kt` (escrita com desambiguação mínima, `x`, `=`, `+`, `#`; leitura tolerante a `0-0`, promoção sem `=`, `e.p.`, anotações e desambiguação a mais), `IdiomaNotacao` (português R D T B C para a tela; inglês K Q R B N, que o PGN exige para abrir em outros programas), `ErroSan`; `Pgn.kt` (leitura de várias partidas, com comentários `{}` e `;`, variantes aninhadas, NAGs e cabeçalho FEN; escrita com os sete cabeçalhos em ordem, SetUp/FEN e linhas de até 80 colunas), `PartidaPgn`, `ErroPgn`. 10 partidas famosas em `src/test/resources/pgn/` (Ópera, Imortal, Sempre-Viva, pastor, louco, Legall, Partida do Século, Réti–Tartakower, Lasker–Thomas, Armadilha de Lasker): importadas até o FEN final calculado pelo oráculo `xadrez.py`, exportadas e importadas de novo com as mesmas posições lance a lance; as nove que terminam em mate dão mate no `Arbitro`. 238 testes, cobertura 99,7%. |
+| 10/11/2026 | 17. Detector de táticas | `regras/taticas/`: `Tatica` (`Garfo`, `Cravada` absoluta ou relativa, `PecaPendurada`, `AmeacaDeMate`, `AtaqueDescoberto`) e `DetectorDeTaticas.detectar(posicao, cor)`, sempre a favor de uma cor (para os riscos do próprio exército, pergunta-se pela adversária). Alvo "vale a pena" quando é o rei, vale mais que o atacante (1, 3, 3, 5, 9, convenção do xadrez, não balanceamento) ou está sem defesa. Exemplo e falso positivo para cada tática: garfo de cavalo e de peão × peças defendidas e baratas e alvo único; cravada absoluta e relativa × espeto e peça própria atrás; pendurada × defendida, sem ataque e rei; mate do corredor na vez de cada lado × rei com escape e adversário em xeque; descoberto × peça da frente adversária (vira cravada), alvo barato defendido e peça que só anda na linha. Posição inicial sem táticas. 261 testes, cobertura 99,8%. |
 
 ---
 
