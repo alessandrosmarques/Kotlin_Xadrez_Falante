@@ -105,6 +105,11 @@ fun decidirObediencia(personagem: Personagem, obrigada: Boolean, contexto: Conte
 - Semente fixa em todo teste de personalidade e de fala.
 - Cobertura mínima (Kover): **80 %** em `:core:regras` e `:core:personalidade`. O resto não tem meta, mas todo caso de uso e ViewModel tem teste.
 - Teste que falha às vezes é bug: corrija ou remova; nunca use `@Ignore` sem `TODO(passo-NN)`.
+- **Utilitários em `:core:testes`** (todo módulo já recebe em `testImplementation` pelo plugin de convenção):
+  - `Sementes.aleatorio()` / `Sementes.varias(n)`: geradores com semente fixa;
+  - `posicao { peca('K', "e1"); … }`: monta a posição peça a peça e devolve o FEN; `PosicoesConhecidas` tem a inicial e as de perft;
+  - `ExtensaoDispatcherPrincipal`: troca o `Dispatchers.Main` por um `TestDispatcher` em testes de `ViewModel` (`@JvmField @RegisterExtension`, depois `runTest(principal.dispatcher)`).
+- **Modelos por camada:** JVM puro em `core/testes/src/test/`, `ViewModel` em `feature/partida/src/test/.../ExemploViewModelTest.kt`, tela Compose (Robolectric, JUnit 4) em `feature/menu/src/test/.../TelaMenuTest.kt`.
 
 ## 12. Formatação e análise estática
 - **ktlint** (estilo `ktlint_official`), configurado no [`.editorconfig`](../.editorconfig): 4 espaços, linha de até 120 colunas, vírgula final em listas de várias linhas, sem `import` com `*`.

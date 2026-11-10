@@ -32,3 +32,5 @@ include(
     ":core:dialogo",
     ":core:dados",
 )
+// Utilitários de teste compartilhados; só entra em testImplementation (passo 8)
+include(":core:testes")

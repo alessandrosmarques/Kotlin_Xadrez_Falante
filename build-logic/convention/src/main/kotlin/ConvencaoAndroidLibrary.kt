@@ -23,9 +23,13 @@ class ConvencaoAndroidLibrary : Plugin<Project> {
                     sourceCompatibility = VERSAO_JAVA
                     targetCompatibility = VERSAO_JAVA
                 }
+                // Biblioteca não tem targetSdk; sem isto o Robolectric usaria o compileSdk (37),
+                // que ele ainda não simula
+                testOptions.targetSdk = libs.versaoInt("sdkAlvo")
             }
             configurarKotlin()
             configurarQualidade()
+            configurarTestesAndroid()
         }
     }
 }
