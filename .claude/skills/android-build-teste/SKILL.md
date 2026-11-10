@@ -38,7 +38,8 @@ Gradle 9.8.2 (wrapper), AGP 9.5, Kotlin 2.4; `compileSdk` 37.2 (`platforms;andro
 .\gradlew.bat test                               # unitários JVM (todos os módulos, inclusive telas com Robolectric)
 .\gradlew.bat :feature:menu:testDebugUnitTest --rerun   # repetir um teste de tela mesmo sem mudança
 .\gradlew.bat verificarArquitetura               # regras de dependência entre módulos (doc 04)
-.\gradlew.bat :core:regras:test --tests "*Perft*" # só perft
+.\gradlew.bat :core:regras:test --tests "*Perft*" # só perft (~10 s)
+python ferramentas\perft-divide.py "<FEN>" 3       # divide do oráculo, para comparar quando o perft falhar
 .\gradlew.bat ktlintCheck detekt lint            # qualidade estática
 .\gradlew.bat koverVerify                        # cobertura mínima
 .\gradlew.bat connectedDebugAndroidTest          # instrumentados (emulador ligado)

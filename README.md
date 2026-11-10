@@ -80,7 +80,8 @@ config/detekt/        regras do detekt (ktlint em .editorconfig)
 copilot-studio/       habilidade equivalente para um agente do Copilot Studio
 app/                  aplicativo (Activity única, navegação, injeção de dependências)
 feature/              telas: menu, partida, exercito
-core/                 ui, dominio, regras, personalidade, motor, dialogo, dados (doc 04)
+core/                 ui, dominio, regras, personalidade, motor, dialogo, dados, testes (doc 04)
+ferramentas/          scripts de apoio ao desenvolvimento (perft-divide.py: divide pelo oráculo Python)
 build-logic/          plugins de convenção do Gradle
 gradle/               catálogo de versões (libs.versions.toml) e wrapper
 LICENSE               GPLv3
