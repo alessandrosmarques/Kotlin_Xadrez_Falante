@@ -154,13 +154,12 @@ class GeradorLegalTest {
         }
 
         @Test
-        fun `deve bater com o perft 1 sem roque nem en passant nas posicoes de referencia`() {
-            // Totais de perft 1 da wiki Chess Programming, menos os roques e en passant que
-            // ainda não são gerados (passo 13): Kiwipete 48 − 2 roques; perft 5 44 − 1 roque
-            GeradorLegal.lances(posicaoDe(PosicoesConhecidas.KIWIPETE)) shouldHaveSize 46
+        fun `deve bater com o perft 1 nas posicoes de referencia`() {
+            // Totais de perft 1 da wiki Chess Programming, com roques e en passant
+            GeradorLegal.lances(posicaoDe(PosicoesConhecidas.KIWIPETE)) shouldHaveSize 48
             GeradorLegal.lances(posicaoDe(PosicoesConhecidas.PERFT_3)) shouldHaveSize 14
             GeradorLegal.lances(posicaoDe(PosicoesConhecidas.PERFT_4)) shouldHaveSize 6
-            GeradorLegal.lances(posicaoDe(PosicoesConhecidas.PERFT_5)) shouldHaveSize 43
+            GeradorLegal.lances(posicaoDe(PosicoesConhecidas.PERFT_5)) shouldHaveSize 44
             GeradorLegal.lances(posicaoDe(PosicoesConhecidas.PERFT_6)) shouldHaveSize 46
         }
 
