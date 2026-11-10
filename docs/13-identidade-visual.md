@@ -104,6 +104,14 @@ Sátira: peças conversam como pessoas, com deboche e drama exagerado; frases cu
 
 Regra geral: **pretas emburradas, brancas simpáticas**; a direção do olhar varia (semente fixa) para dar vida ao conjunto.
 
+### Peças no app (passo 19)
+O desenho de `visual/pecas.js` foi portado para `core/ui/src/main/kotlin/ui/pecas/`:
+- `montarDesenho(figura, lado, expressao)` monta as formas uma vez, com os **mesmos caminhos SVG** de `pecas.js` (lidos pelo `PathParser` do Compose); `DrawScope.desenharPeca` pinta com a sombra de contato, a 75 % da casa; `PecaXadrezBruxo` é o componente avulso.
+- `FiguraPeca`, `LadoPeca` e `Expressao` (olhar, sobrancelha, boca, pose, pálpebra, suor) são do `:core:ui`, sem depender das regras. `Expressao.doWireframe` dá as expressões da posição inicial do wireframe.
+- Cel shading 60/40 por forma, como os gradientes `gB`/`gP` do SVG. Cores novas em `CoresXadrezBruxo` (`PecaBrancaLuz`, `PecaPretaSombra`, `Crina…`, `Barba`, `Suor`, `SombraDeContato`).
+- **Tremido:** o Compose não tem `feDisplacementMap`. `Tremido.kt` desloca cada ponto do caminho por um campo suave e fixo (±1,3 unidade, ondas de 25 a 90 unidades), parecido com o filtro do wireframe; retas são subdivididas para ondular. Calculado na montagem, não a cada quadro.
+- Capturas de referência (Roborazzi) em `core/ui/src/test/screenshots/`: `galeria-de-pecas.png` (as 12 peças) e `expressoes-extremas.png`. O CI compara com 1 % de tolerância; depois de mudar a arte com aprovação, regrave com `.\gradlew.bat :core:ui:recordRoborazziDebug`.
+
 ### Falas
 Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas curtas. Exemplos usados no wireframe (ainda não estão no banco de falas):
 - Rei preto: "Ninguém encosta em mim. Literalmente."
@@ -115,4 +123,4 @@ Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas 
 - Mãos ainda são círculos; desenhar luvas.
 - ~~Fonte do app~~: decidido em 05/11/2026. **Kalam** (títulos, balões, falas) + **Shantell Sans** (botões, números, painéis), ambas OFL, embutidas em `core/ui/src/main/res/font`, com as licenças em `res/raw`. Comparação em [`visual/comparacao-fontes.jpg`](visual/comparacao-fontes.jpg). Os wireframes ainda usam Segoe Print; no app vale a Kalam.
 - Licença da arte (CC BY-SA 4.0?) — ver [riscos Q2](riscos-questoes-abertas.md) e [doc 10](10-publicacao-licenca.md).
-- Decidir como levar o estilo ao app: vetores (`VectorDrawable`/Compose `Canvas`) a partir deste SVG, ou ilustrações finais feitas por artista.
+- ~~Decidir como levar o estilo ao app~~: passo 19, Compose `Canvas` com os caminhos deste SVG (ver "Peças no app"). Ilustrações finais por artista continuam possíveis, trocando só `DesenhoPeca`.

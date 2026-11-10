@@ -16,7 +16,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | Situação | Passo |
 |---|---|
 | Último concluído | **18. Desempenho das regras** (10/11/2026) — fecha a Etapa 1 |
-| Próximo | **19. Peças em Compose** (Etapa 2) |
+| Em andamento | **19. Peças em Compose**: pronto e verificado; falta o responsável aprovar a captura (`core/ui/src/test/screenshots/galeria-de-pecas.png`) |
+| Próximo | **20. Componente Tabuleiro** |
 
 | Data | Passo | Evidência |
 |---|---|---|

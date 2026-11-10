@@ -4,7 +4,8 @@
 | Camada | Ferramenta | Foco |
 |---|---|---|
 | Unitário JVM | JUnit 5, Kotest assertions, Turbine (Flow), `kotlinx-coroutines-test` | `:core:regras` (perft, FEN/PGN/SAN, empates, detector de táticas), `:core:personalidade` (gatilhos, moral, recusa, XP, obediência forçada), casos de uso, ViewModels |
-| Tela na JVM | Robolectric + Compose UI Test (JUnit 4, rodado pelo motor Vintage) | telas Compose sem emulador, no CI (ex.: `TelaMenuTest`); base das capturas de tela do passo 19 |
+| Tela na JVM | Robolectric + Compose UI Test (JUnit 4, rodado pelo motor Vintage) | telas Compose sem emulador, no CI (ex.: `TelaMenuTest`) |
+| Captura de tela | Roborazzi (Apache-2.0) sobre o Robolectric | arte das peças e telas contra referências versionadas em `src/test/screenshots/` (`verifyRoborazziDebug` no CI, 1 % de tolerância); regravar com `recordRoborazziDebug` só depois de aprovar a mudança |
 | Contrato | JUnit + binário Stockfish do host | cliente UCI contra um motor real (no CI Linux, Stockfish compilado para x86_64) |
 | Instrumentado | AndroidX Test, Compose UI Test | fluxos: nova partida, lance, recusa, fim de partida; Room (migrações); TTS com motor falso |
 | Desempenho | Macrobenchmark | inicialização, fps do tabuleiro, tempo de resposta da IA |
@@ -45,7 +46,7 @@ ktlint, detekt, Android Lint (`warningsAsErrors` para segurança e i18n), Kover 
 ## GitHub Actions
 | Workflow | Gatilho | Passos |
 |---|---|---|
-| `ci.yml` | PR, push na `main` e manual | JDK 21, `gradle/actions/setup-gradle` (cache e validação do wrapper), plataforma Android 37.2, `verificarArquitetura ktlintCheck detekt detektMain lint test koverVerify assembleDebug`, APK de debug como artefato (14 dias); relatórios como artefato quando falha. Validação das falas entra com o banco de falas (doc 06). |
+| `ci.yml` | PR, push na `main` e manual | JDK 21, `gradle/actions/setup-gradle` (cache e validação do wrapper), plataforma Android 37.2, `verificarArquitetura ktlintCheck detekt detektMain lint test verifyRoborazziDebug koverVerify assembleDebug`, APK de debug como artefato (14 dias); relatórios como artefato quando falha. Validação das falas entra com o banco de falas (doc 06). |
 | `instrumentado.yml` | PR com rótulo `instrumentado` e diário | emulador (`reactivecircus/android-emulator-runner`), `connectedDebugAndroidTest` |
 | `stockfish.yml` | mudança em `third_party/stockfish/` | compila as 3 ABIs com o NDK, publica como artefato |
 | `release.yml` | tag `v*` | `bundleRelease` assinado com segredos do repositório, anexa AAB e código-fonte à release (GPL) |

@@ -63,7 +63,7 @@ Para reproduzir em outra máquina:
 
 ## Compilar e verificar
 ```powershell
-.\gradlew.bat verificarArquitetura ktlintCheck detekt detektMain lint test koverVerify assembleDebug
+.\gradlew.bat verificarArquitetura ktlintCheck detekt detektMain lint test verifyRoborazziDebug koverVerify assembleDebug
 ```
 É o mesmo comando do CI (`.github/workflows/ci.yml`), que roda em todo PR e push na `main` e publica o APK de debug como artefato. O APK de debug sai em `app\build\outputs\apk\debug\`. Mais comandos na skill [`.claude/skills/android-build-teste`](.claude/skills/android-build-teste/SKILL.md).
 

@@ -32,7 +32,7 @@ Erro “requires … compile against version 37” → falta `sdkmanager --insta
 ## Gradle
 Gradle 9.8.2 (wrapper), AGP 9.5, Kotlin 2.4; `compileSdk` 37.2 (`platforms;android-37.2`), `targetSdk` 36, `minSdk` 26. Versões em `gradle/libs.versions.toml`; configuração comum nos plugins de convenção de `build-logic/convention` (`xadrezbruxo.android.application`, `.android.library`, `.android.compose`, `.android.hilt`, `.jvm.library`).
 ```powershell
-.\gradlew.bat verificarArquitetura ktlintCheck detekt detektMain lint test koverVerify assembleDebug   # verificação completa (= CI)
+.\gradlew.bat verificarArquitetura ktlintCheck detekt detektMain lint test verifyRoborazziDebug koverVerify assembleDebug   # verificação completa (= CI)
 .\gradlew.bat ktlintFormat                    # corrige a formatação
 .\gradlew.bat assembleDebug                      # build
 .\gradlew.bat test                               # unitários JVM (todos os módulos, inclusive telas com Robolectric)
@@ -41,6 +41,8 @@ Gradle 9.8.2 (wrapper), AGP 9.5, Kotlin 2.4; `compileSdk` 37.2 (`platforms;andro
 .\gradlew.bat :core:regras:test --tests "*Perft*" # só perft (~10 s)
 python ferramentas\perft-divide.py "<FEN>" 3       # divide do oráculo, para comparar quando o perft falhar
 .\gradlew.bat :core:regras:desempenho             # microbenchmark das regras (fora do CI; números no doc 09)
+.\gradlew.bat verifyRoborazziDebug                # compara as capturas de tela com as referências
+.\gradlew.bat :core:ui:recordRoborazziDebug       # regrava as referências (só depois de aprovar a arte)
 .\gradlew.bat ktlintCheck detekt lint            # qualidade estática
 .\gradlew.bat koverVerify                        # cobertura mínima
 .\gradlew.bat connectedDebugAndroidTest          # instrumentados (emulador ligado)

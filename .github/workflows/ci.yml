@@ -45,8 +45,8 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0"
 
-      - name: Verificar (arquitetura, ktlint, detekt, lint, testes, cobertura e APK)
-        run: ./gradlew verificarArquitetura ktlintCheck detekt detektMain lint test koverVerify assembleDebug --stacktrace
+      - name: Verificar (arquitetura, ktlint, detekt, lint, testes, capturas de tela, cobertura e APK)
+        run: ./gradlew verificarArquitetura ktlintCheck detekt detektMain lint test verifyRoborazziDebug koverVerify assembleDebug --stacktrace
 
       - name: Publicar o APK de debug
         uses: actions/upload-artifact@v5
@@ -65,4 +65,5 @@ jobs:
           path: |
             **/build/reports/
             **/build/test-results/
+            **/build/outputs/roborazzi/
           retention-days: 7
