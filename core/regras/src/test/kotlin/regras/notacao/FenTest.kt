@@ -247,6 +247,13 @@ class FenTest {
                     ErroFen.ExercitoGrandeDemais::class,
                     "9 peões",
                 ),
+                // A torre em e1 dá xeque no rei de e8, mas a vez é das brancas
+                caso(
+                    "lado que não joga em xeque",
+                    "4k3/8/8/8/8/8/8/4RK2 w - - 0 1",
+                    ErroFen.LadoQueNaoJogaEmXeque::class,
+                    "das pretas",
+                ),
             )
 
         private fun caso(

@@ -1,6 +1,7 @@
 package io.github.alessandrosmarques.xadrezbruxo.regras.notacao
 
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
+import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.Ataques
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.DireitosRoque
@@ -40,8 +41,8 @@ private const val FILEIRA_EP_PRETAS_JOGAM = 2
  *
  * A leitura valida a estrutura e as regras que toda posição alcançável cumpre: um rei de cada
  * cor, nenhum peão na 1ª ou 8ª fileira, exércitos de no máximo 16 peças e 8 peões, direitos de
- * roque com rei e torre nas casas de origem e en passant vindo de um avanço duplo real.
- * TODO(passo-12): recusar também a posição em que o lado que não joga está em xeque.
+ * roque com rei e torre nas casas de origem, en passant vindo de um avanço duplo real e o lado
+ * que não joga fora de xeque.
  */
 object Fen {
     /**
@@ -70,7 +71,10 @@ object Fen {
                 "número do lance",
                 minimo = 1,
             ).ouSenao { return it }
-        return Resultado.Sucesso(Posicao.criar(pecas, vez, roques, enPassant, meiosLances, numeroLance))
+        val posicao = Posicao.criar(pecas, vez, roques, enPassant, meiosLances, numeroLance)
+        // Se quem não joga está em xeque, o lance anterior foi ilegal (FIDE 3.9.2)
+        if (Ataques.emXeque(posicao, vez.oposta)) return Resultado.Falha(ErroFen.LadoQueNaoJogaEmXeque(vez.oposta))
+        return Resultado.Sucesso(posicao)
     }
 
     /** FEN completo da [posicao], com os seis campos e os roques na ordem `KQkq`. */
