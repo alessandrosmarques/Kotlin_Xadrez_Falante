@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **14. Perft** (09/11/2026) |
-| Próximo | **15. Fim de partida e empates** |
+| Último concluído | **15. Fim de partida e empates** (09/11/2026) |
+| Próximo | **16. Notação e PGN** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -34,6 +34,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 08/11/2026 | 12. Legalidade | `Posicao.aplicar(lance)` (captura, promoção, en passant, roque, direitos, contadores), `geracao/Ataques.kt` (casa atacada e xeque, buscando da casa para fora) e `geracao/GeradorLegal.kt` (aplica cada pseudo-legal e descarta o que deixa o rei em xeque). O FEN agora recusa o lado que não joga em xeque (`ErroFen.LadoQueNaoJogaEmXeque`). Testes de cravada (coluna, diagonal, peão que só captura quem crava), xeque simples e duplo, xeque descoberto (no próprio rei e no adversário), rei sem casa atacada, sem encostar no rei adversário, sem capturar peça defendida e sem fugir na linha do xeque, mate do pastor sem lances. Perft 1 sem roque/en passant bate com o oráculo `xadrez.py` nas 6 posições de referência. 139 testes, cobertura 99,5%. |
 | 09/11/2026 | 13. Lances especiais | `geracao/Roque.kt` (direito, torre na origem, casas vazias, rei fora de xeque, sem atravessar nem terminar em casa atacada; b1/b8 só precisa estar vazia) e en passant em `GeradorPseudoLegal` (só para quem tem a vez). `LancesEspeciaisTest`, um caso por condição: roque nos dois lados e cores, sem direito, peça no caminho, rei em xeque, casa atravessada ou final atacada (por torre, cavalo e peão), b1 atacada e torre atacada liberam; en passant na hora, sem casa marcada, dois peões vizinhos, pretas, cravada horizontal (o caso da CPW), cravada diagonal, captura que tira o xeque e expiração depois de um lance; promoção aos quatro tipos, bloqueada e só quando tira o xeque. Perft 1 completo nas posições de referência e conferência avulsa até profundidade 3 igual à CPW nas 6 posições. 163 testes, cobertura 99,6%. |
 | 09/11/2026 | 14. Perft | `geracao/Perft.kt` (`contar` com contagem direta no último nível e `dividir`) e `PerftTest` com 33 casos, todos iguais à CPW: inicial 1–5 (4.865.609), Kiwipete 1–4 (4.085.603), posição 3 1–5 (674.624), posição 4 1–4 (422.333) e espelhada, posição 5 1–4 (2.103.487), posição 6 1–4 (3.894.594). Suíte em ~10 s na JVM, dentro do `test` comum. Falha mostra o divide; `ferramentas/perft-divide.py` dá o divide do oráculo `xadrez.py` para comparar. Nenhuma divergência encontrada. |
+| 09/11/2026 | 15. Fim e empates | `regras/fim/`: `Zobrist` (tabela de semente fixa; en passant só entra quando há captura en passant legal, FIDE 9.2.3), `FimDePartida` (mate, afogamento, material insuficiente, 75 lances, quíntupla repetição), `Reivindicacao` (50 lances, tripla repetição), `Situacao` e `Arbitro.avaliar(historico)`, com o mate valendo acima dos 75 lances (FIDE 9.6.2). Testes de cada condição: mate, afogamento, material insuficiente (reis, bispo ou cavalo sozinho, bispos da mesma cor) e os casos que não são (bispos de cores diferentes, dois cavalos, cavalo contra cavalo, peão, torre, dama), 50 e 75 lances, mate no 75º, tripla e quíntupla, e a repetição com direitos de roque diferentes, que não conta como a mesma posição. Zobrist: transposição, vez, roques, en passant com e sem captura, contadores. 215 testes, cobertura 99,6%. |
 
 ---
 
