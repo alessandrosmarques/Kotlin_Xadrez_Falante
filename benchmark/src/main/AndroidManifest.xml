@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Módulo de teste: não declara permissões; só controla o app instalado (passo 22). -->
+<manifest />

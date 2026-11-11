@@ -42,26 +42,33 @@ private const val SOMBRA_DY = 2f
  * Desenha a peça com a base em [base] e uma casa de [tamanhoCasa] pixels. É o que o tabuleiro
  * chama para cada peça, de trás para a frente. [espelhar] vira a peça (os cavalos da direita
  * olham para o centro). A sombra de contato vem antes, no chão.
+ *
+ * [opacidade] e [inclinacao] (graus, em torno da base) servem às animações: a peça capturada cai
+ * tombando e some (passo 22).
  */
 fun DrawScope.desenharPeca(
     desenho: DesenhoPeca,
     base: Offset,
     tamanhoCasa: Float,
     espelhar: Boolean = false,
+    opacidade: Float = 1f,
+    inclinacao: Float = 0f,
 ) {
     val k = tamanhoCasa / UNIDADES_POR_CASA * ESCALA_PECA
     drawOval(
         color = CoresXadrezBruxo.SombraDeContato,
         topLeft = Offset(base.x + (SOMBRA_DX - SOMBRA_RAIO_X) * k, base.y + (SOMBRA_DY - SOMBRA_RAIO_Y) * k),
         size = Size(2 * SOMBRA_RAIO_X * k, 2 * SOMBRA_RAIO_Y * k),
+        alpha = opacidade,
     )
     withTransform({
         translate(base.x, base.y)
+        rotate(inclinacao, pivot = Offset.Zero)
         scale(if (espelhar) -k else k, k, pivot = Offset.Zero)
     }) {
         for (forma in desenho.formas) {
-            forma.pintura?.let { drawPath(forma.caminho, it) }
-            forma.contorno?.let { drawPath(forma.caminho, CoresXadrezBruxo.Tinta, style = it) }
+            forma.pintura?.let { drawPath(forma.caminho, it, alpha = opacidade) }
+            forma.contorno?.let { drawPath(forma.caminho, CoresXadrezBruxo.Tinta, alpha = opacidade, style = it) }
         }
     }
 }

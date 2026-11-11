@@ -16,6 +16,9 @@ import org.gradle.kotlin.dsl.register
  * módulos, que o Gradle já conhece, e assim não entra dependência nova no projeto (CLAUDE.md, regra 6).
  */
 
+/** Configuração do plugin `com.android.test` que aponta o APK do app a ser testado (passo 22). */
+private const val CONFIGURACAO_APP_TESTADO = "testedApks"
+
 /** Utilitários de teste compartilhados (passo 8): qualquer módulo usa, mas só nos testes. */
 private const val MODULO_DE_TESTES = ":core:testes"
 
@@ -123,6 +126,8 @@ internal fun violacoesDeArquitetura(
             alvo == MODULO_DE_TESTES && !ehConfiguracaoDeTeste(configuracao) ->
                 violacoes += "$MODULO_DE_TESTES só entra nos testes ($configuracao → $alvo)"
             alvo == MODULO_DE_TESTES -> Unit
+            // O módulo de teste instrumentado (:benchmark) instala e mede o app; não usa código dele
+            alvo == ":app" && configuracao == CONFIGURACAO_APP_TESTADO -> Unit
             alvo == ":app" ->
                 violacoes += "nenhum módulo pode depender de :app ($configuracao → $alvo)"
             modulo.startsWith(":feature:") && alvo !in PERMITIDOS_PARA_FEATURE ->

@@ -99,35 +99,4 @@ class TabuleiroCapturaTest {
             }
         }
     }
-
-    private fun casa(nome: String) = CasaTabuleiro("abcdefgh".indexOf(nome[0]), nome[1].digitToInt() - 1)
-
-    /** Peças do campo de disposição de um FEN (o `:core:ui` não conhece o leitor de FEN das regras). */
-    private fun pecasDoFen(disposicao: String): List<PecaNaCasa> =
-        disposicao.split('/').flatMapIndexed { i, fileiraTexto ->
-            var coluna = 0
-            fileiraTexto.mapNotNull { simbolo ->
-                val vazias = simbolo.digitToIntOrNull()
-                if (vazias != null) {
-                    coluna += vazias
-                    null
-                } else {
-                    val figura = FIGURAS.getValue(simbolo.lowercaseChar())
-                    val lado = if (simbolo.isUpperCase()) LadoPeca.BRANCO else LadoPeca.PRETO
-                    PecaNaCasa(coluna++, 7 - i, figura, lado)
-                }
-            }
-        }
-
-    private companion object {
-        val FIGURAS =
-            mapOf(
-                'p' to FiguraPeca.PEAO,
-                'n' to FiguraPeca.CAVALO,
-                'b' to FiguraPeca.BISPO,
-                'r' to FiguraPeca.TORRE,
-                'q' to FiguraPeca.DAMA,
-                'k' to FiguraPeca.REI,
-            )
-    }
 }

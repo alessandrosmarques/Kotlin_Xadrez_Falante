@@ -42,6 +42,9 @@ data class Expressao(
 
     /** Expressões da posição inicial do wireframe aprovado: pretas emburradas, brancas simpáticas. */
     companion object {
+        /** Susto da peça capturada enquanto cai (passo 22): olhos para cima, boca em O. */
+        val SUSTO = Expressao(olharY = -0.6f, sobrancelha = Sobrancelha.PREOCUPADO, boca = Boca.O)
+
         /** Expressão de cada peça no wireframe `docs/visual/wireframe-tabuleiro.jpg`. */
         fun doWireframe(
             figura: FiguraPeca,
