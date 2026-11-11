@@ -42,6 +42,10 @@ gradlePlugin {
             id = libs.plugins.xadrezbruxo.android.hilt.get().pluginId
             implementationClass = "ConvencaoAndroidHilt"
         }
+        register("androidTest") {
+            id = libs.plugins.xadrezbruxo.android.test.get().pluginId
+            implementationClass = "ConvencaoAndroidTeste"
+        }
         register("jvmLibrary") {
             id = libs.plugins.xadrezbruxo.jvm.library.get().pluginId
             implementationClass = "ConvencaoJvmLibrary"

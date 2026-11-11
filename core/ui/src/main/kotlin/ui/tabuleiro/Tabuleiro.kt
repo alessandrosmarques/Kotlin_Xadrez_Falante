@@ -1,6 +1,9 @@
 package io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -8,15 +11,19 @@ import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -26,10 +33,12 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
@@ -39,8 +48,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.DesenhoPeca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Expressao
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
-import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.desenharPeca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.montarDesenho
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.tremer
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.CoresXadrezBruxo
@@ -92,6 +102,8 @@ private const val LETRAS_DAS_COLUNAS = "abcdefgh"
  * @param aoTocar toque numa casa.
  * @param aoPegar início de um arrasto sobre uma casa com peça.
  * @param aoSoltar fim do arrasto: casa de origem e casa onde o dedo saiu (`null` fora do tabuleiro).
+ * @param movimento último lance a animar (passo 22): as peças deslizam e a capturada cai.
+ * @param animacoesReduzidas sem deslize, queda nem pulinho (configuração do jogador).
  */
 @Composable
 fun Tabuleiro(
@@ -102,10 +114,13 @@ fun Tabuleiro(
     aoTocar: (CasaTabuleiro) -> Unit = {},
     aoPegar: (CasaTabuleiro) -> Unit = {},
     aoSoltar: (origem: CasaTabuleiro, destino: CasaTabuleiro?) -> Unit = { _, _ -> },
+    movimento: MovimentoTabuleiro? = null,
+    animacoesReduzidas: Boolean = false,
 ) {
-    // Os desenhos das peças e os caminhos tremidos são montados uma vez, não a cada quadro
-    val desenhos = remember(pecas) { pecas.associateWith { montarDesenho(it.figura, it.lado, it.expressao) } }
+    val (desenhos, capturada, sustos) = lembrarDesenhos(pecas, movimento)
+    val animacoes = lembrarAnimacoes(movimento, destaques.selecionada, animacoesReduzidas)
     val moldura = remember { MolduraTabuleiro() }
+    val camadas = lembrarCamadas()
     val medidor = rememberTextMeasurer()
     var arrasto by remember { mutableStateOf<Arrasto?>(null) }
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -113,28 +128,148 @@ fun Tabuleiro(
         val geometria = remember(largura, girado) { GeometriaTabuleiro(largura, girado) }
         val densidade = LocalDensity.current
         val rotulos = remember(geometria, medidor, densidade) { Rotulos(medidor, geometria, densidade) }
-        val pinceis = remember(geometria) { PinceisDestaque(geometria.casa) }
         val gestos = Gestos(geometria, pecas, aoTocar, aoPegar, aoSoltar) { arrasto = it }
-        Canvas(
+        val pintura =
+            remember(geometria, pecas, desenhos, movimento, capturada, destaques, rotulos) {
+                Pintura(
+                    Cena(geometria, pecas, desenhos, movimento, capturada, destaques.selecionada, sustos),
+                    destaques,
+                    moldura,
+                    rotulos,
+                )
+            }
+        Spacer(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(LARGURA_EM_CASAS / ALTURA_EM_CASAS)
                 .semantics {
                     this[CasaSelecionadaNoTabuleiro] = destaques.selecionada
                     this[DestinosNoTabuleiro] = destaques.destinos + destaques.capturas
-                }.toqueEArrasto(gestos),
-        ) {
-            desenharCasas(geometria)
-            desenharDestaquesNasCasas(geometria, destaques, pinceis)
-            desenharMoldura(geometria, moldura)
-            desenharCoordenadas(geometria, rotulos)
-            desenharDestinos(geometria, destaques)
-            desenharPecas(geometria, pecas, desenhos, arrasto?.origem)
-            desenharCapturas(geometria, destaques, pinceis)
-            arrasto?.let { desenharPecaArrastada(geometria, pecas, desenhos, it) }
-        }
+                }.toqueEArrasto(gestos)
+                .pintarTabuleiro(pintura, camadas, animacoes) { arrasto },
+        )
     }
 }
+
+/** O que a pintura usa e que só muda com a posição, o lance, a seleção ou o tamanho. */
+private class Pintura(
+    val cena: Cena,
+    val destaques: DestaquesTabuleiro,
+    val moldura: MolduraTabuleiro,
+    val rotulos: Rotulos,
+) {
+    val pinceis = PinceisDestaque(cena.g.casa)
+}
+
+/** Cache de camadas do tabuleiro, liberado quando o tabuleiro sai da tela. */
+@Composable
+private fun lembrarCamadas(): CamadasDoTabuleiro {
+    val contexto = LocalGraphicsContext.current
+    val camadas = remember(contexto) { CamadasDoTabuleiro(contexto) }
+    DisposableEffect(camadas) { onDispose { camadas.liberar() } }
+    return camadas
+}
+
+/**
+ * Pinta o tabuleiro. Casas, moldura e cada desenho de peça ficam gravados em [camadas] na GPU e
+ * só são regravados quando mudam; a cada quadro só se posicionam as camadas prontas. O progresso
+ * das [animacoes] e o [arrastoAtual] são lidos só na fase de desenho: animar não recompõe.
+ */
+private fun Modifier.pintarTabuleiro(
+    pintura: Pintura,
+    camadas: CamadasDoTabuleiro,
+    animacoes: Animacoes,
+    arrastoAtual: () -> Arrasto?,
+): Modifier =
+    drawBehind {
+        val g = pintura.cena.g
+        drawLayer(camadas.doFundo(this, g) { desenharCasas(g) })
+        desenharDestaquesNasCasas(g, pintura.destaques, pintura.pinceis)
+        val frente =
+            camadas.daFrente(this, g to pintura.rotulos) {
+                desenharMoldura(g, pintura.moldura)
+                desenharCoordenadas(g, pintura.rotulos)
+            }
+        drawLayer(frente)
+        desenharDestinos(g, pintura.destaques)
+        val arrasto = arrastoAtual()
+        desenharPecas(pintura.cena, camadas, arrasto?.origem, animacoes.lance.value, animacoes.salto.value)
+        desenharCapturas(g, pintura.destaques, pintura.pinceis)
+        arrasto?.let { desenharPecaArrastada(pintura.cena, camadas, it) }
+    }
+
+/**
+ * Desenhos das [pecas] e o da peça capturada (com cara de susto). Ficam guardados por figura e
+ * expressão: depois de um lance só se monta o que mudou, para a animação não perder quadros
+ * remontando as 32 peças.
+ */
+@Composable
+private fun lembrarDesenhos(
+    pecas: List<PecaNaCasa>,
+    movimento: MovimentoTabuleiro?,
+): DesenhosDoTabuleiro {
+    val cache = remember { HashMap<ChaveDesenho, DesenhoPeca>() }
+    val desenhos = remember(pecas) { pecas.associateWith { cache.desenho(it.figura, it.lado, it.expressao) } }
+    // O susto de cada figura em jogo fica pronto antes: a captura não monta nem grava nada no
+    // quadro do toque, que é o que mais pesa na animação
+    val sustos =
+        remember(pecas) {
+            pecas.map { it.figura to it.lado }.distinct().map { (figura, lado) ->
+                cache.desenho(figura, lado, Expressao.SUSTO)
+            }
+        }
+    val capturada =
+        remember(movimento) { movimento?.capturada?.let { cache.desenho(it.figura, it.lado, Expressao.SUSTO) } }
+    return DesenhosDoTabuleiro(desenhos, capturada, sustos)
+}
+
+/** Desenhos das peças, o da capturada e os sustos preparados de antemão. */
+private data class DesenhosDoTabuleiro(
+    val dasPecas: Map<PecaNaCasa, DesenhoPeca>,
+    val capturada: DesenhoPeca?,
+    val sustos: List<DesenhoPeca>,
+)
+
+/** Progresso do lance animado e do pulinho da seleção, de 0 a 1 (1 = parado). */
+private class Animacoes(
+    val lance: Animatable<Float, AnimationVector1D>,
+    val salto: Animatable<Float, AnimationVector1D>,
+)
+
+/**
+ * Reinicia a animação do lance quando chega um [movimento] novo e o pulinho quando muda a
+ * [selecionada]. Com [reduzidas], tudo fica parado no fim.
+ */
+@Composable
+private fun lembrarAnimacoes(
+    movimento: MovimentoTabuleiro?,
+    selecionada: CasaTabuleiro?,
+    reduzidas: Boolean,
+): Animacoes {
+    val animacoes = remember { Animacoes(Animatable(1f), Animatable(1f)) }
+    LaunchedEffect(movimento) {
+        animacoes.lance.snapTo(if (movimento == null || reduzidas) 1f else 0f)
+        animacoes.lance.animateTo(1f, tween(DURACAO_LANCE_MS, easing = FastOutSlowInEasing))
+    }
+    LaunchedEffect(selecionada) {
+        animacoes.salto.snapTo(if (selecionada == null || reduzidas) 1f else 0f)
+        animacoes.salto.animateTo(1f, tween(DURACAO_SALTO_MS))
+    }
+    return animacoes
+}
+
+/** Chave do cache de desenhos: a mesma figura, do mesmo lado e com a mesma expressão. */
+private data class ChaveDesenho(
+    val figura: FiguraPeca,
+    val lado: LadoPeca,
+    val expressao: Expressao,
+)
+
+private fun HashMap<ChaveDesenho, DesenhoPeca>.desenho(
+    figura: FiguraPeca,
+    lado: LadoPeca,
+    expressao: Expressao,
+): DesenhoPeca = getOrPut(ChaveDesenho(figura, lado, expressao)) { montarDesenho(figura, lado, expressao) }
 
 /** Peça sendo arrastada: de onde saiu e onde está o dedo agora. */
 internal data class Arrasto(
@@ -286,42 +421,93 @@ private fun DrawScope.desenharCoordenadas(
     }
 }
 
+/** Tudo o que o desenho das peças usa e que só muda com a posição, o lance ou a seleção. */
+private class Cena(
+    val g: GeometriaTabuleiro,
+    val pecas: List<PecaNaCasa>,
+    val desenhos: Map<PecaNaCasa, DesenhoPeca>,
+    val movimento: MovimentoTabuleiro?,
+    val capturada: DesenhoPeca?,
+    val selecionada: CasaTabuleiro?,
+    val sustos: List<DesenhoPeca>,
+) {
+    /** Deslocamento que termina na casa da [peca], se ela acabou de andar e deve deslizar. */
+    fun deslizando(peca: PecaNaCasa): Deslocamento? =
+        movimento?.deslocamentos?.firstOrNull { it.deslizar && mesmaCasa(peca, it.destino) }
+
+    fun mesmaCasa(
+        peca: PecaNaCasa,
+        casa: CasaTabuleiro?,
+    ) = casa != null && peca.coluna == casa.coluna && peca.fileira == casa.fileira
+}
+
 /**
  * Peças da fileira de trás para a da frente (doc 13): a cabeça de quem está na frente cobre o pé
- * de quem está atrás, nunca o contrário. Na mesma fileira, da esquerda para a direita. A peça
- * que está sendo arrastada ([arrastada]) sai da casa e é desenhada por último, seguindo o dedo.
+ * de quem está atrás, nunca o contrário. Na mesma fileira, da esquerda para a direita.
+ *
+ * Durante a animação do lance (passo 22) a capturada cai antes de tudo, e as peças que deslizam
+ * vêm por último, por cima das outras. A peça arrastada ([arrastada]) sai da casa e é desenhada
+ * à parte, seguindo o dedo; a selecionada dá um pulinho.
  */
 private fun DrawScope.desenharPecas(
-    g: GeometriaTabuleiro,
-    pecas: List<PecaNaCasa>,
-    desenhos: Map<PecaNaCasa, DesenhoPeca>,
+    cena: Cena,
+    camadas: CamadasDoTabuleiro,
     arrastada: CasaTabuleiro?,
+    progresso: Float,
+    salto: Float,
 ) {
+    val g = cena.g
+    // Grava os sustos na primeira pintura (depois é só consulta ao cache)
+    for (susto in cena.sustos) camadas.daPeca(this, susto, g.casa)
+    val animando = progresso < 1f
+    if (animando) desenharCapturada(cena, camadas, progresso)
     val deTrasParaFrente =
         compareByDescending<PecaNaCasa> { g.fileiraNaTela(it.fileira) }.thenBy { g.colunaNaTela(it.coluna) }
-    val paradas =
-        pecas.filterNot {
-            arrastada != null && it.coluna == arrastada.coluna &&
-                it.fileira == arrastada.fileira
+    val (movendo, paradas) =
+        cena.pecas
+            .filterNot { cena.mesmaCasa(it, arrastada) }
+            .partition { animando && cena.deslizando(it) != null }
+    for (peca in paradas.sortedWith(deTrasParaFrente) + movendo) {
+        val camada = cena.desenhos[peca]?.let { camadas.daPeca(this, it, cena.g.casa) } ?: continue
+        var base = g.baseDaPeca(peca.coluna, peca.fileira)
+        cena.deslizando(peca)?.takeIf { animando }?.let { d ->
+            base = baseNoDeslize(g.baseDaPeca(d.origem.coluna, d.origem.fileira), base, progresso)
         }
-    for (peca in paradas.sortedWith(deTrasParaFrente)) {
-        val desenho = desenhos[peca] ?: continue
-        desenharPeca(desenho, g.baseDaPeca(peca.coluna, peca.fileira), g.casa, espelhar(g, peca, peca.coluna))
+        if (cena.mesmaCasa(peca, cena.selecionada)) base -= Offset(0f, alturaDoSalto(salto, g.casa))
+        desenharCamadaDePeca(camada, base, g.casa, espelhar(g, peca, peca.coluna))
     }
+}
+
+// A capturada tomba e some, com cara de susto, enquanto a outra chega na casa
+private fun DrawScope.desenharCapturada(
+    cena: Cena,
+    camadas: CamadasDoTabuleiro,
+    progresso: Float,
+) {
+    val peca = cena.movimento?.capturada ?: return
+    val camada = cena.capturada?.let { camadas.daPeca(this, it, cena.g.casa) } ?: return
+    val queda = quedaDaCapturada(progresso, cena.g.casa)
+    val base = cena.g.baseDaPeca(peca.coluna, peca.fileira) + Offset(0f, queda.descida)
+    desenharCamadaDePeca(
+        camada,
+        base,
+        cena.g.casa,
+        espelhar(cena.g, peca, peca.coluna),
+        queda.opacidade,
+        queda.inclinacao,
+    )
 }
 
 // A peça erguida fica um pouco acima do dedo, para o jogador ver para onde está levando
 private fun DrawScope.desenharPecaArrastada(
-    g: GeometriaTabuleiro,
-    pecas: List<PecaNaCasa>,
-    desenhos: Map<PecaNaCasa, DesenhoPeca>,
+    cena: Cena,
+    camadas: CamadasDoTabuleiro,
     arrasto: Arrasto,
 ) {
-    val peca =
-        pecas.firstOrNull { it.coluna == arrasto.origem.coluna && it.fileira == arrasto.origem.fileira } ?: return
-    val desenho = desenhos[peca] ?: return
-    val base = arrasto.dedo + Offset(0f, -ALTURA_DO_DEDO * g.casa)
-    desenharPeca(desenho, base, g.casa, espelhar(g, peca, arrasto.origem.coluna))
+    val peca = cena.pecas.firstOrNull { cena.mesmaCasa(it, arrasto.origem) } ?: return
+    val camada = cena.desenhos[peca]?.let { camadas.daPeca(this, it, cena.g.casa) } ?: return
+    val base = arrasto.dedo + Offset(0f, -ALTURA_DO_DEDO * cena.g.casa)
+    desenharCamadaDePeca(camada, base, cena.g.casa, espelhar(cena.g, peca, arrasto.origem.coluna))
 }
 
 // Os cavalos da metade direita viram para olhar para o centro do tabuleiro

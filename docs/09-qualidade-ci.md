@@ -8,7 +8,7 @@
 | Captura de tela | Roborazzi (Apache-2.0) sobre o Robolectric | arte das peças e telas contra referências versionadas em `src/test/screenshots/` (`verifyRoborazziDebug` no CI, 1 % de tolerância); regravar com `recordRoborazziDebug` só depois de aprovar a mudança |
 | Contrato | JUnit + binário Stockfish do host | cliente UCI contra um motor real (no CI Linux, Stockfish compilado para x86_64) |
 | Instrumentado | AndroidX Test, Compose UI Test | fluxos: nova partida, lance, recusa, fim de partida; Room (migrações); TTS com motor falso |
-| Desempenho | Macrobenchmark | inicialização, fps do tabuleiro, tempo de resposta da IA |
+| Desempenho | Macrobenchmark (módulo `:benchmark`, fora do CI) | quadros das animações do tabuleiro (passo 22); depois inicialização e resposta da IA |
 | Conteúdo | script de validação | JSON das falas contra o esquema (doc 06) |
 
 ### Casos obrigatórios
@@ -39,6 +39,23 @@ Resultado em 10/11/2026 (Intel Core i5-11400H, JDK 21.0.8, Windows 11):
 | Velocidade do gerador (perft 4 da Kiwipete) | 1,35 milhão de nós/s |
 
 A meta fica cerca de 40 vezes acima do medido, então não houve otimização. Num aparelho Android intermediário a JVM costuma ser de 5 a 10 vezes mais lenta, o que ainda deixa os lances legais abaixo de 0,3 ms. O passo 22 (animações) e o 35 (motor) medem no aparelho.
+
+## Quadros das animações (passo 22)
+Módulo `:benchmark` (`com.android.test`, Macrobenchmark 1.5.0 e UiAutomator 2.4.1, Apache-2.0), fora do CI porque precisa de aparelho ou emulador. O teste `AnimacaoTabuleiroBenchmark` abre a partida e joga 1.e4 e5 2.Cf3 Cc6 3.Bc4 Cf6 4.Cg5 d5 5.exd5 Cxd5 6.O-O tocando nas casas: passa por seleção (pulinho), deslize, duas capturas (queda com susto) e roque. Mede com `FrameTimingMetric` o app no tipo de build `benchmark` (como o release, com a chave de debug e `profileable` só nesse tipo).
+```powershell
+# com o emulador Pixel_7 (ou um aparelho) ligado
+.\gradlew.bat :benchmark:connectedBenchmarkAndroidTest
+```
+O resultado fica em `benchmark/build/outputs/connected_android_test_additional_output/`.
+
+Resultado em 11/11/2026, emulador `Pixel_7` (Android 16, x86_64, GPU do host), 5 repetições, 1.588 quadros:
+
+| Métrica | P50 | P90 | P95 | P99 | Máximo |
+|---|---|---|---|---|---|
+| Duração do quadro na CPU (ms) | 3,7 | 5,0 | 5,6 | 6,7 | 13,3 |
+| Atraso além do prazo (ms; negativo = folga) | −9,2 | −2,8 | −2,2 | −1,2 | 1,1 |
+
+Nenhum quadro passou de 16,7 ms de CPU; 6 de 1.588 (0,4 %) terminaram até 1,1 ms além do prazo. Antes da otimização (peças redesenhadas forma a forma a cada quadro) a mediana já atrasava 2,9 ms e o P99 28 ms; a correção foi gravar casas, moldura e cada desenho de peça em camadas na GPU (`CamadasDoTabuleiro`), regravadas só quando mudam. Medir de novo num aparelho real nos passos 35 e 57.
 
 ## Qualidade estática
 ktlint, detekt, Android Lint (`warningsAsErrors` para segurança e i18n), Kover (≥ 80% em `:core:regras` e `:core:personalidade`), verificação das regras de dependência entre módulos (doc 04), verificação de licenças das dependências.

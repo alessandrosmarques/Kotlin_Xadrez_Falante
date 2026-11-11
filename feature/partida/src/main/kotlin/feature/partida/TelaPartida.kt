@@ -18,7 +18,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.TabuleiroDaPartida
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
@@ -28,6 +31,9 @@ import io.github.alessandrosmarques.xadrezbruxo.regras.notacao.Fen
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BotaoXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
+
+/** Identificador do tabuleiro para testes de UI e o Macrobenchmark (passo 22). */
+const val TAG_TABULEIRO = "tabuleiro"
 
 /** Tamanho do nome de uma casa em UCI ("e2"): o lance "e2e4" é origem + destino. */
 private const val CASA_UCI = 2
@@ -55,7 +61,9 @@ fun TelaPartida(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 .safeDrawingPadding()
-                .padding(vertical = Medidas.margemTela),
+                .padding(vertical = Medidas.margemTela)
+                // As testTags viram resource-id: o Macrobenchmark acha o tabuleiro de fora do app
+                .semantics { testTagsAsResourceId = true },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -66,6 +74,7 @@ fun TelaPartida(
         )
         Spacer(modifier = Modifier.height(Medidas.espacoItem))
         TabuleiroDaPartida(
+            modifier = Modifier.testTag(TAG_TABULEIRO),
             posicao = posicao,
             ultimoLance = ultimoLance,
             aoJogar = { lance ->

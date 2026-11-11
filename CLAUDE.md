@@ -37,7 +37,7 @@ Projeto Gradle multi-módulo criado no passo 4 (Gradle 9.8.2, AGP 9.5, Kotlin 2.
 ```
 O CI (`.github/workflows/ci.yml`, JDK 21) roda o mesmo comando em todo PR e push na `main`. Rode o Gradle com JDK 21: o detekt 1.23 não funciona no JDK 25.
 Mais comandos na skill [`android-build-teste`](.claude/skills/android-build-teste/SKILL.md).
-Testes: utilitários em `:core:testes` (só `testImplementation`), telas Compose com Robolectric na JVM; modelos por camada no doc 15 §11.
+Testes: utilitários em `:core:testes` (só `testImplementation`), telas Compose com Robolectric na JVM; modelos por camada no doc 15 §11. Macrobenchmark no módulo `:benchmark`, à mão com o emulador ligado (`.\gradlew.bat :benchmark:connectedBenchmarkAndroidTest`), fora do CI.
 
 ## Skills do projeto
 - `regras-xadrez-bruxo` — referência rápida do domínio.

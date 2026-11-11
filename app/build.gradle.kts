@@ -15,6 +15,16 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+    buildTypes {
+        // Para o Macrobenchmark (passo 22): igual ao release, mas assinado com a chave de debug
+        // e "profileable" (manifesto em src/benchmark), sem mexer no release de verdade
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            isDebuggable = false
+        }
+    }
 }
 
 dependencies {

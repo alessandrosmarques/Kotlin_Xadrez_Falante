@@ -4,12 +4,16 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.SelecaoDe
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.LanceEspecial
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Peca
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Posicao
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.CasaTabuleiro
+import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Deslocamento
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.DestaquesTabuleiro
+import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.MovimentoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.PecaNaCasa
 
 /*
@@ -52,6 +56,71 @@ internal fun destaquesDe(
         capturas = selecao.capturas.map { it.paraTabuleiro() }.toSet(),
         ultimoLance = ultimoLance?.let { listOf(it.origem.paraTabuleiro(), it.destino.paraTabuleiro()) }.orEmpty(),
     )
+
+/**
+ * O que animar depois do [lance] jogado em [antes] (passo 22): a peça que andou, a torre no
+ * roque e a peça capturada (no en passant ela está ao lado, não no destino). Com [porArrasto] a
+ * peça já está sob o dedo e não desliza de novo.
+ */
+internal fun movimentoDe(
+    antes: Posicao,
+    lance: Lance,
+    porArrasto: Boolean,
+    numero: Int,
+): MovimentoTabuleiro {
+    val principal = Deslocamento(lance.origem.paraTabuleiro(), lance.destino.paraTabuleiro(), deslizar = !porArrasto)
+    val fileira = lance.origem.fileira
+    // FIDE 3.8.2: no roque a torre passa para o outro lado do rei
+    val torre =
+        when (lance.especial) {
+            LanceEspecial.ROQUE_CURTO -> {
+                Deslocamento(
+                    CasaTabuleiro(COLUNA_H, fileira),
+                    CasaTabuleiro(COLUNA_F, fileira),
+                )
+            }
+
+            LanceEspecial.ROQUE_LONGO -> {
+                Deslocamento(
+                    CasaTabuleiro(COLUNA_A, fileira),
+                    CasaTabuleiro(COLUNA_D, fileira),
+                )
+            }
+
+            else -> {
+                null
+            }
+        }
+    val casaCapturada =
+        when {
+            lance.especial == LanceEspecial.EN_PASSANT -> Casa.de(lance.destino.coluna, lance.origem.fileira)
+            lance.captura -> lance.destino
+            else -> null
+        }
+    val capturada = casaCapturada?.let { casa -> antes[casa]?.let { pecaNaCasa(casa, it) } }
+    return MovimentoTabuleiro(listOfNotNull(principal, torre), capturada, numero)
+}
+
+private fun pecaNaCasa(
+    casa: Casa,
+    peca: Peca,
+) = PecaNaCasa(
+    casa.coluna,
+    casa.fileira,
+    figura(peca.tipo),
+    if (peca.cor ==
+        Cor.BRANCA
+    ) {
+        LadoPeca.BRANCO
+    } else {
+        LadoPeca.PRETO
+    },
+)
+
+private const val COLUNA_A = 0
+private const val COLUNA_D = 3
+private const val COLUNA_F = 5
+private const val COLUNA_H = 7
 
 private fun figura(tipo: TipoPeca): FiguraPeca =
     when (tipo) {

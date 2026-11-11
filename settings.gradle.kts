@@ -34,3 +34,5 @@ include(
 )
 // Utilitários de teste compartilhados; só entra em testImplementation (passo 8)
 include(":core:testes")
+// Macrobenchmark no aparelho (passo 22): roda à mão, fora do CI
+include(":benchmark")
