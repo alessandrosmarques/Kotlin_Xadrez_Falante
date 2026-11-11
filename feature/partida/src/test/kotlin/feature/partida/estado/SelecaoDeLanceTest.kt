@@ -7,6 +7,8 @@ import io.github.alessandrosmarques.xadrezbruxo.regras.notacao.Fen
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 
 class SelecaoDeLanceTest {
     private fun casa(nome: String) = requireNotNull(Casa.doNome(nome))
@@ -93,11 +95,75 @@ class SelecaoDeLanceTest {
     }
 
     @Test
-    fun `deve promover a dama ate o seletor do passo 23`() {
-        val posicao = requireNotNull(Fen.ler("4k3/1P6/8/8/8/8/8/4K3 w - - 0 1").valorOuNull())
+    fun `deve deixar a promocao pendente ate o jogador escolher`() {
+        // Quando: o peão de b7 chega a b8
+        val resultado = SelecaoDeLance().tocar(promocao, casa("b7")).selecao.tocar(promocao, casa("b8"))
 
-        val resultado = SelecaoDeLance().tocar(posicao, casa("b7")).selecao.tocar(posicao, casa("b8"))
-
-        resultado.lance?.promocao shouldBe TipoPeca.DAMA
+        // Então: nenhum lance ainda; o balão abre sobre b8
+        resultado.lance.shouldBeNull()
+        resultado.selecao.promocaoPendente shouldBe casa("b8")
     }
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(value = TipoPeca::class, names = ["DAMA", "TORRE", "BISPO", "CAVALO"])
+    fun `deve promover a peca escolhida`(tipo: TipoPeca) {
+        // Dado: promoção pendente em b8
+        val pendente =
+            SelecaoDeLance()
+                .tocar(promocao, casa("b7"))
+                .selecao
+                .tocar(promocao, casa("b8"))
+                .selecao
+
+        // Quando
+        val resultado = pendente.escolherPromocao(tipo)
+
+        // Então: o lance sai com a peça escolhida e a seleção some
+        resultado.lance?.uci shouldBe "b7b8" + tipo.simboloFen
+        resultado.lance?.promocao shouldBe tipo
+        resultado.selecao shouldBe SelecaoDeLance()
+    }
+
+    @Test
+    fun `deve promover tambem arrastando ate a ultima fileira`() {
+        val pendente = SelecaoDeLance().pegar(promocao, casa("b7")).soltar(casa("b8")).selecao
+
+        pendente.promocaoPendente shouldBe casa("b8")
+        pendente.escolherPromocao(TipoPeca.CAVALO).lance?.uci shouldBe "b7b8n"
+    }
+
+    @Test
+    fun `deve fechar o balao sem jogar ao tocar no tabuleiro`() {
+        // Dado
+        val pendente =
+            SelecaoDeLance()
+                .tocar(promocao, casa("b7"))
+                .selecao
+                .tocar(promocao, casa("b8"))
+                .selecao
+
+        // Quando: toca em qualquer casa com o balão aberto
+        val resultado = pendente.tocar(promocao, casa("e4"))
+
+        // Então: o balão fecha, o peão continua selecionado e nenhum lance sai
+        resultado.lance.shouldBeNull()
+        resultado.selecao.promocaoPendente.shouldBeNull()
+        resultado.selecao.origem shouldBe casa("b7")
+    }
+
+    @Test
+    fun `nao deve aceitar promocao a rei nem sem promocao pendente`() {
+        val pendente =
+            SelecaoDeLance()
+                .tocar(promocao, casa("b7"))
+                .selecao
+                .tocar(promocao, casa("b8"))
+                .selecao
+
+        pendente.escolherPromocao(TipoPeca.REI) shouldBe ResultadoDoGesto(pendente)
+        SelecaoDeLance().escolherPromocao(TipoPeca.DAMA) shouldBe ResultadoDoGesto(SelecaoDeLance())
+    }
+
+    // Peão branco em b7 com b8 livre
+    private val promocao = requireNotNull(Fen.ler("4k3/1P6/8/8/8/8/8/4K3 w - - 0 1").valorOuNull())
 }

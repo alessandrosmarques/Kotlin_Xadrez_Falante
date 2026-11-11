@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos dos componentes compartilhados do :core:ui (acessibilidade e rótulos). -->
+<resources>
+    <string name="promocao_titulo">Escolha a peça da promoção</string>
+    <string name="promocao_dama">Dama</string>
+    <string name="promocao_torre">Torre</string>
+    <string name="promocao_bispo">Bispo</string>
+    <string name="promocao_cavalo">Cavalo</string>
+</resources>

@@ -63,5 +63,8 @@ fun TabuleiroDaPartida(
         aoSoltar = { _, destino -> aplicar(selecao.soltar(destino?.paraCasa()), porArrasto = true) },
         movimento = movimento,
         animacoesReduzidas = animacoesReduzidas,
+        promocao = promocaoDe(selecao, posicao),
+        // Depois da escolha o peão sai da casa de origem: desliza mesmo se chegou arrastado
+        aoEscolherPromocao = { figura -> aplicar(selecao.escolherPromocao(figura.paraTipo()), porArrasto = false) },
     )
 }

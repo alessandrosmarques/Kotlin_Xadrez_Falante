@@ -99,4 +99,21 @@ class TabuleiroCapturaTest {
             }
         }
     }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xxhdpi")
+    fun `deve mostrar o balao de promocao sobre a casa`() {
+        // Peão branco chegou a b8: o balão abre logo abaixo, dentro do tabuleiro
+        captureRoboImage("src/test/screenshots/tabuleiro-promocao.png", opcoes) {
+            XadrezBruxoTheme {
+                Column(Modifier.fillMaxSize().background(CoresXadrezBruxo.Papel)) {
+                    Tabuleiro(
+                        pecasDoFen("4k3/1P6/8/8/8/8/8/4K3"),
+                        destaques = DestaquesTabuleiro(selecionada = casa("b7")),
+                        promocao = PromocaoPendente(casa("b8"), LadoPeca.BRANCO),
+                    )
+                }
+            }
+        }
+    }
 }

@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **22. Animações e efeitos** (11/11/2026) |
-| Próximo | **23. Promoção** |
+| Último concluído | **23. Promoção** (11/11/2026) |
+| Próximo | **24. Estado e ViewModel da partida** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -42,6 +42,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 11/11/2026 | 20. Tabuleiro | `core/ui/.../ui/tabuleiro/`: `Tabuleiro(pecas, girado)`, `GeometriaTabuleiro` (casa de 118 px e origem em x = 68 numa largura de 1080, como o wireframe; `casaEm` para o toque), `PecaNaCasa`, `posicaoInicialDoWireframe()` (mulberry32 de `pecas.js` portado; olhares conferidos contra o Node). Peças de trás para a frente, cavalos virados para o centro, contorno e borda tremidos, coordenadas em Kalam. Capturas: wireframe 1080×1350 (bate com `wireframe-tabuleiro.jpg`: geometria, expressões e humores dos peões), celular de 5", tablet de 7" e girado. Testes de geometria (medidas do wireframe, giro, toque) e do elenco. |
 | 11/11/2026 | 21. Interação | `:core:ui`: `DestaquesTabuleiro` (seleção, destinos, capturas, último lance com as cores do wireframe da partida), `CasaTabuleiro`, gestos de toque e arrasto no `Tabuleiro` (gesto próprio que guarda a casa do toque inicial; a peça segue o dedo) e semântica de seleção/destinos. `:feature:partida`: `SelecaoDeLance` (máquina de seleção sobre `GeradorLegal`; toque inválido não faz nada; promoção vira dama até o passo 23), `TabuleiroDaPartida` (vibração `Confirm` ao mover), `TelaPartida` jogável dos dois lados (estado em FEN no `rememberSaveable` até o ViewModel do passo 24). Testes: 8 da seleção, UI "selecionar, ver destinos, mover" com toque e com arrasto e toque inválido (Robolectric, lendo a semântica), captura `tabuleiro-destaques.png` igual ao estado do wireframe da partida. |
 | 11/11/2026 | 22. Animações | Deslize de 220 ms, roque com a torre, queda da capturada com `Expressao.SUSTO`, pulinho de 180 ms na seleção, `animacoesReduzidas` (configuração no passo 55). `MovimentoTabuleiro`/`Deslocamento` no `:core:ui`, `movimentoDe` no `:feature:partida`. Desempenho: camadas na GPU (`CamadasDoTabuleiro`) para casas, moldura e cada desenho de peça, regravadas só quando mudam, e sustos preparados de antemão. Módulo `:benchmark` (Macrobenchmark 1.5.0, UiAutomator 2.4.1, Apache-2.0, escolhido pelo responsável), tipo de build `benchmark` no app. No emulador `Pixel_7`: CPU P50 3,7 ms, P99 6,7 ms, máximo 13,3 ms; 6 de 1.588 quadros (0,4 %) até 1,1 ms além do prazo (antes: P50 já atrasado, P99 +28 ms). Testes: funções de animação, `movimentoDe` (lance, captura, en passant, roques, arrasto), captura `tabuleiro-lance-no-meio.png`. |
+| 11/11/2026 | 23. Promoção | `:core:ui`: `SeletorPromocao` (balão com as 4 peças na cor de quem promove, nomes acessíveis em `strings.xml`) e `PromocaoPendente`; o `Tabuleiro` posiciona o balão sobre a casa, com rabicho. `:feature:partida`: `SelecaoDeLance.promocaoPendente` e `escolherPromocao` (resolve o `TODO(passo-23)`; tocar fora fecha sem jogar). Testes de domínio: promoção pendente, cada uma das 4 peças (parametrizado), por arrasto, cancelamento, rei recusado. Teste de UI (Robolectric): promove a dama, torre, bispo e cavalo tocando no balão pelo nome acessível, e fecha o balão tocando fora. Captura `tabuleiro-promocao.png`. |
 
 ---
 

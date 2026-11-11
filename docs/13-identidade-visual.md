@@ -131,6 +131,11 @@ O desenho de `visual/pecas.js` foi portado para `core/ui/src/main/kotlin/ui/peca
 - Tudo com no máximo 250 ms e desligável (`animacoesReduzidas`; a configuração entra no passo 55). O Compose também respeita a opção "remover animações" do sistema.
 - Desempenho: casas, moldura e cada desenho de peça ficam em camadas na GPU (`Camadas.kt`) e só são regravados quando mudam; a cada quadro só se posicionam as camadas. Captura do meio do lance: `tabuleiro-lance-no-meio.png`. Quadros medidos no doc 09.
 
+### Promoção (passo 23)
+- `SeletorPromocao`: balão claro com contorno de nanquim e as quatro peças (dama, torre, bispo, cavalo) desenhadas na cor de quem promove, cada uma com alvo de toque de 48 dp e nome para leitores de tela (`core/ui/src/main/res/values/strings.xml`).
+- Fica sobre a casa de promoção: abaixo dela quando a casa está na metade de cima da tela, acima quando está na de baixo, sempre dentro do tabuleiro; um rabicho, como nos balões de fala, aponta para a casa. Captura: `tabuleiro-promocao.png`.
+- Tocar no tabuleiro com o balão aberto fecha o balão sem jogar (o peão continua selecionado).
+
 ### Falas
 Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas curtas. Exemplos usados no wireframe (ainda não estão no banco de falas):
 - Rei preto: "Ninguém encosta em mim. Literalmente."

@@ -104,6 +104,8 @@ private const val LETRAS_DAS_COLUNAS = "abcdefgh"
  * @param aoSoltar fim do arrasto: casa de origem e casa onde o dedo saiu (`null` fora do tabuleiro).
  * @param movimento último lance a animar (passo 22): as peças deslizam e a capturada cai.
  * @param animacoesReduzidas sem deslize, queda nem pulinho (configuração do jogador).
+ * @param promocao peão esperando a escolha da promoção: mostra o balão com as 4 peças (passo 23).
+ * @param aoEscolherPromocao peça escolhida no balão.
  */
 @Composable
 fun Tabuleiro(
@@ -116,6 +118,8 @@ fun Tabuleiro(
     aoSoltar: (origem: CasaTabuleiro, destino: CasaTabuleiro?) -> Unit = { _, _ -> },
     movimento: MovimentoTabuleiro? = null,
     animacoesReduzidas: Boolean = false,
+    promocao: PromocaoPendente? = null,
+    aoEscolherPromocao: (FiguraPeca) -> Unit = {},
 ) {
     val (desenhos, capturada, sustos) = lembrarDesenhos(pecas, movimento)
     val animacoes = lembrarAnimacoes(movimento, destaques.selecionada, animacoesReduzidas)
@@ -148,6 +152,7 @@ fun Tabuleiro(
                 }.toqueEArrasto(gestos)
                 .pintarTabuleiro(pintura, camadas, animacoes) { arrasto },
         )
+        promocao?.let { BalaoDePromocaoSobreACasa(geometria, it, aoEscolherPromocao) }
     }
 }
 
