@@ -15,6 +15,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Deslocamento
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.DestaquesTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.MovimentoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.PecaNaCasa
+import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.PromocaoPendente
 
 /*
  * Ponte entre as regras (`:core:regras`, via `:core:dominio`) e o desenho (`:core:ui`), que não
@@ -121,6 +122,26 @@ private const val COLUNA_A = 0
 private const val COLUNA_D = 3
 private const val COLUNA_F = 5
 private const val COLUNA_H = 7
+
+/** Balão de promoção aberto, se o peão selecionado chegou à última fileira (passo 23). */
+internal fun promocaoDe(
+    selecao: SelecaoDeLance,
+    posicao: Posicao,
+): PromocaoPendente? =
+    selecao.promocaoPendente?.let { casa ->
+        PromocaoPendente(casa.paraTabuleiro(), if (posicao.vez == Cor.BRANCA) LadoPeca.BRANCO else LadoPeca.PRETO)
+    }
+
+/** Tipo das regras para a figura do desenho (a escolha feita no balão de promoção). */
+internal fun FiguraPeca.paraTipo(): TipoPeca =
+    when (this) {
+        FiguraPeca.PEAO -> TipoPeca.PEAO
+        FiguraPeca.CAVALO -> TipoPeca.CAVALO
+        FiguraPeca.BISPO -> TipoPeca.BISPO
+        FiguraPeca.TORRE -> TipoPeca.TORRE
+        FiguraPeca.DAMA -> TipoPeca.DAMA
+        FiguraPeca.REI -> TipoPeca.REI
+    }
 
 private fun figura(tipo: TipoPeca): FiguraPeca =
     when (tipo) {

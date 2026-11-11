@@ -26,12 +26,18 @@ data class ResultadoDoGesto(
  * Arrastar é pegar a peça na origem e soltar no destino; soltar fora de um destino devolve a peça
  * para a casa e mantém a seleção. A legalidade vem das regras ([GeradorLegal]): aqui só se escolhe.
  *
+ * Promoção (passo 23): o peão que chega à última fileira deixa a promoção pendente em
+ * [promocaoPendente], e o lance só sai quando o jogador escolhe a peça ([escolherPromocao]).
+ * Tocar no tabuleiro enquanto o balão está aberto fecha o balão e mantém o peão selecionado.
+ *
  * @property origem casa da peça selecionada, ou `null`.
  * @property lances lances legais da peça selecionada.
+ * @property promocaoPendente casa de promoção esperando a escolha da peça, ou `null`.
  */
 data class SelecaoDeLance(
     val origem: Casa? = null,
     val lances: List<Lance> = emptyList(),
+    val promocaoPendente: Casa? = null,
 ) {
     /** Destinos sem captura, para as bolinhas. */
     val destinos: Set<Casa>
@@ -47,6 +53,7 @@ data class SelecaoDeLance(
         casa: Casa,
     ): ResultadoDoGesto =
         when {
+            promocaoPendente != null -> ResultadoDoGesto(copy(promocaoPendente = null))
             lances.any { it.destino == casa } -> concluir(casa)
             casa == origem -> ResultadoDoGesto(SelecaoDeLance())
             ehDeQuemJoga(posicao, casa) -> ResultadoDoGesto(selecionar(posicao, casa))
@@ -63,11 +70,23 @@ data class SelecaoDeLance(
     fun soltar(destino: Casa?): ResultadoDoGesto =
         if (destino != null && lances.any { it.destino == destino }) concluir(destino) else ResultadoDoGesto(this)
 
+    /**
+     * Escolha da peça da promoção pendente. Sem promoção pendente, ou com um tipo que o peão não
+     * pode virar, nada acontece.
+     */
+    fun escolherPromocao(tipo: TipoPeca): ResultadoDoGesto {
+        val lance = lances.firstOrNull { it.destino == promocaoPendente && it.promocao == tipo }
+        return if (lance != null) ResultadoDoGesto(SelecaoDeLance(), lance) else ResultadoDoGesto(this)
+    }
+
+    // Vários lances para o mesmo destino só acontecem na promoção (um por peça): aí o jogador escolhe
     private fun concluir(destino: Casa): ResultadoDoGesto {
         val candidatos = lances.filter { it.destino == destino }
-        // TODO(passo-23): perguntar a peça da promoção no seletor; até lá o peão vira dama
-        val lance = candidatos.firstOrNull { it.promocao == TipoPeca.DAMA } ?: candidatos.first()
-        return ResultadoDoGesto(SelecaoDeLance(), lance)
+        return if (candidatos.size > 1) {
+            ResultadoDoGesto(copy(promocaoPendente = destino))
+        } else {
+            ResultadoDoGesto(SelecaoDeLance(), candidatos.single())
+        }
     }
 
     private fun selecionar(
