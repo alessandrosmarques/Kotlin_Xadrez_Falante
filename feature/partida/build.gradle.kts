@@ -12,6 +12,8 @@ dependencies {
     implementation(project(":core:dominio"))
     implementation(project(":core:ui"))
 
-    // Exemplo de teste de ViewModel (passo 8); vira implementation com o PartidaViewModel (passo 20)
-    testImplementation(libs.androidx.lifecycle.viewmodel)
+    // PartidaViewModel (passo 24): ViewModel, viewModel() no Compose e coleta do StateFlow
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
 }
