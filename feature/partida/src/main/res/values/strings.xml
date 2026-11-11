@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="partida_titulo">Partida</string>
+    <string name="partida_desfazer">Desfazer</string>
     <string name="partida_voltar">Voltar ao menu</string>
 </resources>

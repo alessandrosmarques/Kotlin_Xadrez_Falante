@@ -78,6 +78,8 @@ sequenceDiagram
 - `EstadoPartida` (imutável): posição (FEN), histórico de lances, semente, relógio, estado de personalidade da partida, eventos pendentes.
 - A cada lance o domínio grava a partida e os deltas de personagens numa **transação Room** (RNF-10).
 - Desfazer = recalcular a partir do histórico (determinismo, RNF-12), não “subtrair deltas”.
+- Implementado no passo 24 em `core/dominio/.../dominio/partida/`: `EstadoPartida` (posição inicial, lances, semente, resultado; posições, xeque e empates disponíveis derivados), `ResultadoPartida`/`MotivoEmpate` e os casos de uso `JogarLance` (legalidade e fim automático pelo `Arbitro`; aceita também UCI), `DesfazerLance` (recalcula do histórico e reabre a partida) e `EncerrarPartida` (abandono, empate combinado, empate pedido só quando a regra permite). Erros esperados em `ErroPartida`.
+- Na tela, `PartidaViewModel` (`:feature:partida`) recebe `PartidaIntent`, chama os casos de uso e expõe `StateFlow<PartidaUiState>`; não tem regra de xadrez. Até o passo 27 (Room) a partida sobrevive à rotação e ao processo recriado pelo `SavedStateHandle` (lances em UCI e encerramento).
 
 ## Concorrência
 - Motor: um único processo, acessado por um `Mutex`/fila de comandos; análises de dica são canceláveis (`stop` UCI) quando o jogador toca outra peça.
