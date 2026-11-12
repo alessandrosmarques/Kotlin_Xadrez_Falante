@@ -37,8 +37,41 @@ sealed interface ResultadoPartida {
 
     private fun pontos(vencedor: Cor) = if (vencedor == Cor.BRANCA) "1-0" else "0-1"
 
-    /** Conversão dos fins automáticos das regras. */
+    /**
+     * Código estável para gravar no banco (`mate:PRETA`, `abandono:BRANCA`, `tempo:BRANCA`,
+     * `empate:AFOGAMENTO`). Mudar um código exige migração dos dados gravados (doc 08).
+     */
+    val codigo: String
+        get() =
+            when (this) {
+                is XequeMate -> "$CODIGO_MATE:${vencedor.name}"
+                is Abandono -> "$CODIGO_ABANDONO:${perdedor.name}"
+                is TempoEsgotado -> "$CODIGO_TEMPO:${perdedor.name}"
+                is Empate -> "$CODIGO_EMPATE:${motivo.name}"
+            }
+
+    /** Conversão dos fins automáticos das regras e do [codigo] gravado. */
     companion object {
+        private const val CODIGO_MATE = "mate"
+        private const val CODIGO_ABANDONO = "abandono"
+        private const val CODIGO_TEMPO = "tempo"
+        private const val CODIGO_EMPATE = "empate"
+
+        /** Resultado gravado com [codigo], ou `null` se o código for desconhecido. */
+        fun doCodigo(codigo: String): ResultadoPartida? {
+            val tipo = codigo.substringBefore(':')
+            val valor = codigo.substringAfter(':', missingDelimiterValue = "")
+            val cor = Cor.entries.firstOrNull { it.name == valor }
+            val motivo = MotivoEmpate.entries.firstOrNull { it.name == valor }
+            return when (tipo) {
+                CODIGO_MATE -> cor?.let(::XequeMate)
+                CODIGO_ABANDONO -> cor?.let(::Abandono)
+                CODIGO_TEMPO -> cor?.let(::TempoEsgotado)
+                CODIGO_EMPATE -> motivo?.let(::Empate)
+                else -> null
+            }
+        }
+
         /** Resultado do fim que as regras detectaram sozinhas. */
         fun de(fim: FimDePartida): ResultadoPartida =
             when (fim) {

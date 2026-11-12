@@ -4,7 +4,8 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
 /**
- * Módulo de teste Android à parte (`:benchmark`): instala junto com o app e o mede no aparelho.
+ * Módulo de teste Android à parte (`:benchmark`, `:e2e`): instala junto com o app e o controla
+ * de fora, no aparelho.
  * Mesmos SDKs, bytecode e qualidade dos outros módulos.
  */
 class ConvencaoAndroidTeste : Plugin<Project> {

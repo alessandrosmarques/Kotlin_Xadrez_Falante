@@ -8,6 +8,7 @@
 | Captura de tela | Roborazzi (Apache-2.0) sobre o Robolectric | arte das peças e telas contra referências versionadas em `src/test/screenshots/` (`verifyRoborazziDebug` no CI, 1 % de tolerância); regravar com `recordRoborazziDebug` só depois de aprovar a mudança |
 | Contrato | JUnit + binário Stockfish do host | cliente UCI contra um motor real (no CI Linux, Stockfish compilado para x86_64) |
 | Instrumentado | AndroidX Test, Compose UI Test | fluxos: nova partida, lance, recusa, fim de partida; Room (migrações); TTS com motor falso |
+| Ponta a ponta | UiAutomator (módulo `:e2e`, fora do CI) | matar o processo no meio da partida e retomar (passo 27) |
 | Desempenho | Macrobenchmark (módulo `:benchmark`, fora do CI) | quadros das animações do tabuleiro (passo 22); depois inicialização e resposta da IA |
 | Conteúdo | script de validação | JSON das falas contra o esquema (doc 06) |
 
@@ -47,6 +48,18 @@ Módulo `:benchmark` (`com.android.test`, Macrobenchmark 1.5.0 e UiAutomator 2.4
 .\gradlew.bat :benchmark:connectedBenchmarkAndroidTest
 ```
 O resultado fica em `benchmark/build/outputs/connected_android_test_additional_output/`.
+
+## Testes de ponta a ponta (passo 27)
+Módulo `:e2e` (`com.android.test` que se instrumenta sozinho, UiAutomator 2.4.1 e `androidx.test:runner` 1.7.0, Apache-2.0), fora do CI porque precisa de emulador. Roda num processo separado do app, por isso consegue matá-lo e abri-lo de novo. `RetomarPartidaTest`:
+- **processo morto em segundo plano:** joga 1.e4 e5 2.Cf3, vai para a tela inicial, mata o processo com `am kill` (como o sistema faz por falta de memória), abre o app de novo e confere a faixa de lances e o próximo lance;
+- **app fechado de vez:** `am force-stop`, abre o app, toca em "Continuar partida" e confere o mesmo.
+
+Cada teste começa com `pm clear` (sem partida gravada).
+```powershell
+# com o emulador Pixel_7 ligado
+.\gradlew.bat :e2e:connectedDebugAndroidTest
+```
+O resultado fica em `e2e/build/outputs/androidTest-results/connected/debug/`. Confira o XML: se a instrumentação nem começa (por exemplo, falta do executor), o Gradle pode terminar com "BUILD SUCCESSFUL" e um único caso `testRunFailed`.
 
 Resultado em 11/11/2026, emulador `Pixel_7` (Android 16, x86_64, GPU do host), 5 repetições, 1.588 quadros:
 

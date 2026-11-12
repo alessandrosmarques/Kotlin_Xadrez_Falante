@@ -3,6 +3,8 @@
     <string name="menu_titulo">XadrezBruxo</string>
     <string name="menu_subtitulo">as peças têm opinião</string>
     <string name="menu_nova_partida">Nova partida</string>
+    <!-- Partida em andamento gravada no aparelho (passo 27) -->
+    <string name="menu_continuar">Continuar partida</string>
     <!-- Partida de 2 jogadores (passo 25) -->
     <string name="menu_relogio">Relógio</string>
     <string name="menu_relogio_sem">Sem relógio</string>

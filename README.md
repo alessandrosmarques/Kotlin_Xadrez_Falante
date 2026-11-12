@@ -83,6 +83,7 @@ feature/              telas: menu, partida, exercito
 core/                 ui, dominio, regras, personalidade, motor, dialogo, dados, testes (doc 04)
 ferramentas/          scripts de apoio ao desenvolvimento (perft-divide.py: divide pelo oráculo Python)
 benchmark/            Macrobenchmark no aparelho ou emulador (quadros das animações; fora do CI, ver doc 09)
+e2e/                  testes de ponta a ponta com UiAutomator (matar o processo e retomar; fora do CI, ver doc 09)
 build-logic/          plugins de convenção do Gradle
 gradle/               catálogo de versões (libs.versions.toml) e wrapper
 LICENSE               GPLv3

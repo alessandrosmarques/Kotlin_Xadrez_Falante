@@ -22,7 +22,8 @@
 ├── :core:dialogo        ← Android: banco de frases, seleção de fala, TextToSpeech
 ├── :core:dados          ← Android: Room (perfis, personagens, partidas), DataStore (configurações)
 ├── :core:testes         ← Kotlin/JVM puro, só em testImplementation: semente fixa, posições por FEN, dispatcher de teste
-└── :benchmark           ← com.android.test: Macrobenchmark no aparelho (quadros das animações), fora do CI
+├── :benchmark           ← com.android.test: Macrobenchmark no aparelho (quadros das animações), fora do CI
+└── :e2e                 ← com.android.test: testes de ponta a ponta com UiAutomator (matar o processo e retomar), fora do CI
 ```
 
 Regras de dependência (verificadas no CI):
@@ -33,7 +34,7 @@ Regras de dependência (verificadas no CI):
 
 A tarefa Gradle `verificarArquitetura` (em `build-logic/convention/src/main/kotlin/Arquitetura.kt`, aplicada a todo módulo pelos plugins de convenção e ligada ao `check`) falha o build quando:
 - uma `:feature:*` depende de módulo fora de `:core:dominio` e `:core:ui`;
-- um `:core:*` depende de uma `feature`, ou qualquer módulo depende de `:app` (exceto a configuração `testedApks` do `:benchmark`, que instala o app para medir sem usar código dele);
+- um `:core:*` depende de uma `feature`, ou qualquer módulo depende de `:app` (exceto a configuração `testedApks` do `:benchmark` e do `:e2e`, que instalam o app para controlá-lo sem usar código dele);
 - `:core:testes` aparece numa configuração que não é de teste (ele entra em qualquer módulo, mas só em `testImplementation` e afins);
 - um módulo puro (`:core:regras`, `:core:personalidade`, `:core:dominio`, `:core:testes`) aplica plugin Android, depende de módulo não puro ou de biblioteca dos grupos `androidx`, `android`, `com.android` ou `com.google.android`.
 
@@ -79,9 +80,10 @@ sequenceDiagram
 - A cada lance o domínio grava a partida e os deltas de personagens numa **transação Room** (RNF-10).
 - Desfazer = recalcular a partir do histórico (determinismo, RNF-12), não “subtrair deltas”.
 - Implementado no passo 24 em `core/dominio/.../dominio/partida/`: `EstadoPartida` (posição inicial, lances, semente, resultado; posições, xeque e empates disponíveis derivados), `ResultadoPartida`/`MotivoEmpate` e os casos de uso `JogarLance` (legalidade e fim automático pelo `Arbitro`; aceita também UCI), `DesfazerLance` (recalcula do histórico e reabre a partida) e `EncerrarPartida` (abandono, empate combinado, empate pedido só quando a regra permite). Erros esperados em `ErroPartida`.
-- Na tela, `PartidaViewModel` (`:feature:partida`) recebe `PartidaIntent`, chama os casos de uso e expõe `StateFlow<PartidaUiState>`; não tem regra de xadrez. Até o passo 27 (Room) a partida sobrevive à rotação e ao processo recriado pelo `SavedStateHandle` (lances em UCI e encerramento).
+- Na tela, `PartidaViewModel` (`:feature:partida`) recebe `PartidaIntent`, chama os casos de uso e expõe `StateFlow<PartidaUiState>`; não tem regra de xadrez. O ViewModel é `@HiltViewModel` e recebe `RepositorioDePartidas` e `RelogioMonotonico` por injeção.
 - Relógio (passo 25, RF-06): `ControleDeTempo` (sem relógio, 5+3, 10+5, 15+10) e `Relogio` imutável no domínio. O relógio não lê a hora: cada operação recebe o instante, e o `PartidaViewModel` passa um relógio monotônico (`SystemClock.elapsedRealtime`, trocado pelo tempo virtual nos testes). Só corre com a tela visível e a partida em andamento; desfazer não devolve tempo. Queda da bandeira: `EncerrarPartida` com `Encerramento.TempoEsgotado`, que vira empate quando o outro lado não pode dar mate (`Arbitro.podeDarMate`, FIDE 6.9).
-- Argumentos da rota da partida (`RotaPartida` no `:app`): `controleDeTempo` e `girarACadaLance`, lidos pelo ViewModel no `SavedStateHandle` pelas constantes `ARGUMENTO_*` do `:feature:partida` (um teste no `:app` confere os nomes).
+- Salvar e retomar (passo 27, RF-07): a partida vem do `RepositorioDePartidas` (interface no domínio, Room em `:core:dados`) e é gravada a cada lance, fim e pausa, em segundo plano e em ordem (um `Mutex`). O `SavedStateHandle` guarda só o id da partida: se o sistema mata o processo, a tela recriada relê a mesma partida do banco. `RetomarPartida` refaz o `EstadoPartida` jogando os lances gravados pelo `JogarLance` (confere a legalidade e recalcula o fim); desistência, empate combinado ou pedido e tempo vêm do resultado gravado (`ResultadoPartida.codigo`). O menu observa `existeEmAndamento()` (Flow do Room) para mostrar "Continuar partida".
+- Argumentos da rota da partida (`RotaPartida` no `:app`): `controleDeTempo`, `girarACadaLance` e `continuar`, lidos pelo ViewModel no `SavedStateHandle` pelas constantes `ARGUMENTO_*` do `:feature:partida` (um teste no `:app` confere os nomes).
 
 ## Concorrência
 - Motor: um único processo, acessado por um `Mutex`/fila de comandos; análises de dica são canceláveis (`stop` UCI) quando o jogador toca outra peça.

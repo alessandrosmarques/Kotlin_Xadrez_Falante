@@ -6,4 +6,6 @@ plugins {
 dependencies {
     api(project(":core:regras"))
     api(project(":core:personalidade"))
+    // Flow nas interfaces de repositório (o menu observa a partida em andamento, passo 27)
+    api(libs.kotlinx.coroutines.core)
 }

@@ -24,9 +24,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EstadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaUiState
@@ -35,6 +35,7 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraUiSta
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.CartaoDeResultado
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.DialogoDesistir
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.DialogoEmpate
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.FaixaDeLances
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.IconeMenu
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.PainelJogador
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.TabuleiroDaPartida
@@ -61,7 +62,7 @@ private val RespiroDaFaixa = 12.dp
 fun TelaPartida(
     onVoltar: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PartidaViewModel = viewModel(),
+    viewModel: PartidaViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
@@ -108,6 +109,7 @@ fun ConteudoDaPartida(
             IconeMenu(stringResource(R.string.partida_abrir_menu), aoTocar = onVoltar)
             Painel(estado, embaixo.oposta, Modifier.weight(1f))
         }
+        FaixaDeLances(estado.lancesSan)
         Tabuleiro(estado, onIntent)
         estado.resultado?.let { FaixaDeAviso(textoDoResultado(it)) }
         Painel(estado, embaixo)

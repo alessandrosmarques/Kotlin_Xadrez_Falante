@@ -25,21 +25,43 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BotaoXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
 
 /**
- * Tela inicial com a partida de 2 jogadores no mesmo aparelho (passo 25): escolha do relógio
- * (RF-06) e do giro do tabuleiro (RF-12). Modo contra a IA, cor e nível, e a primeira partida
- * guiada, entram no passo 52.
+ * Tela inicial, ligada ao [MenuViewModel]: mostra "Continuar partida" quando há uma em andamento
+ * gravada no aparelho (passo 27, RF-07).
  *
  * @param onNovaPartida recebe o ritmo escolhido e se o tabuleiro gira a cada lance.
+ * @param onContinuar abre a partida em andamento.
  */
 @Composable
 fun TelaMenu(
     onNovaPartida: (controle: ControleDeTempo, girar: Boolean) -> Unit,
+    onContinuar: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: MenuViewModel = hiltViewModel(),
+) {
+    val podeContinuar by viewModel.podeContinuar.collectAsStateWithLifecycle()
+    ConteudoDoMenu(podeContinuar, onNovaPartida, onContinuar, modifier)
+}
+
+/**
+ * Conteúdo sem estado do menu, com a partida de 2 jogadores no mesmo aparelho (passo 25): escolha
+ * do relógio (RF-06) e do giro do tabuleiro (RF-12). Modo contra a IA, cor e nível, e a primeira
+ * partida guiada, entram no passo 52.
+ *
+ * @param podeContinuar há partida em andamento: "Continuar partida" aparece em destaque.
+ */
+@Composable
+fun ConteudoDoMenu(
+    podeContinuar: Boolean,
+    onNovaPartida: (controle: ControleDeTempo, girar: Boolean) -> Unit,
+    onContinuar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var controle by rememberSaveable { mutableStateOf(ControleDeTempo.SEM_RELOGIO) }
@@ -65,14 +87,19 @@ fun TelaMenu(
             color = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.height(Medidas.espacoBloco))
+        if (podeContinuar) {
+            BotaoXadrezBruxo(stringResource(R.string.menu_continuar), onContinuar, destaque = true)
+            Spacer(modifier = Modifier.height(Medidas.espacoBloco))
+        }
         EscolhaDoRelogio(controle, aoEscolher = { controle = it })
         Spacer(modifier = Modifier.height(Medidas.espacoItem))
         OpcaoDeGirar(girar, aoMudar = { girar = it })
         Spacer(modifier = Modifier.height(Medidas.espacoBloco))
+        // Com partida para continuar, a nova deixa de ser a ação principal
         BotaoXadrezBruxo(
             texto = stringResource(R.string.menu_nova_partida),
             onClick = { onNovaPartida(controle, girar) },
-            destaque = true,
+            destaque = !podeContinuar,
         )
     }
 }
@@ -134,6 +161,6 @@ private fun OpcaoDeGirar(
 @Composable
 private fun PreviaTelaMenu() {
     XadrezBruxoTheme {
-        TelaMenu(onNovaPartida = { _, _ -> })
+        ConteudoDoMenu(podeContinuar = true, onNovaPartida = { _, _ -> }, onContinuar = {})
     }
 }

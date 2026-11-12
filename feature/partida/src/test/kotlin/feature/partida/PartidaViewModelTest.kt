@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonico
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
 import io.github.alessandrosmarques.xadrezbruxo.regras.fim.Reivindicacao
@@ -17,6 +18,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -26,12 +28,23 @@ import org.junit.jupiter.api.extension.RegisterExtension
 
 /**
  * `PartidaViewModel` (passo 24) com Turbine: cada intenção produz o estado de tela esperado. As
- * regras ficam no domínio; aqui só se confere o fluxo intenção → caso de uso → estado.
+ * regras ficam no domínio; aqui só se confere o fluxo intenção → caso de uso → estado, e a
+ * gravação no repositório (passo 27). `UnconfinedTestDispatcher`, `testScheduler` e o avanço do
+ * tempo virtual ainda são experimentais no kotlinx-coroutines-test.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class PartidaViewModelTest {
+    // Imediato: a carga da partida (repositório em memória) termina dentro do construtor
     @JvmField
     @RegisterExtension
-    val principal = ExtensaoDispatcherPrincipal()
+    val principal = ExtensaoDispatcherPrincipal(UnconfinedTestDispatcher())
+
+    private val repositorio = RepositorioEmMemoria()
+
+    private fun novoViewModel(
+        salvo: SavedStateHandle = SavedStateHandle(),
+        agora: () -> Long = { 0L },
+    ) = PartidaViewModel(salvo, repositorio, RelogioMonotonico { agora() })
 
     private fun lance(
         posicao: Posicao,
@@ -45,7 +58,7 @@ class PartidaViewModelTest {
 
     @Test
     fun `deve comecar na posicao inicial sem nada para desfazer`() {
-        val estado = PartidaViewModel(SavedStateHandle()).uiState.value
+        val estado = novoViewModel().uiState.value
 
         estado.posicao shouldBe Posicao.inicial()
         estado.vez shouldBe Cor.BRANCA
@@ -57,7 +70,7 @@ class PartidaViewModelTest {
     fun `deve emitir o novo estado a cada lance`() =
         runTest(principal.dispatcher) {
             // Dado
-            val viewModel = PartidaViewModel(SavedStateHandle())
+            val viewModel = novoViewModel()
 
             viewModel.uiState.test {
                 awaitItem().vez shouldBe Cor.BRANCA
@@ -76,7 +89,7 @@ class PartidaViewModelTest {
     @Test
     fun `nao deve mudar nada com lance ilegal`() =
         runTest(principal.dispatcher) {
-            val viewModel = PartidaViewModel(SavedStateHandle())
+            val viewModel = novoViewModel()
             val ilegal = Lance(requireNotNull(Casa.doNome("e2")), requireNotNull(Casa.doNome("e5")))
 
             viewModel.uiState.test {
@@ -93,7 +106,7 @@ class PartidaViewModelTest {
     @Test
     fun `deve desfazer voltando ao estado anterior`() =
         runTest(principal.dispatcher) {
-            val viewModel = PartidaViewModel(SavedStateHandle())
+            val viewModel = novoViewModel()
             viewModel.jogar("e2e4")
 
             viewModel.uiState.test {
@@ -109,7 +122,7 @@ class PartidaViewModelTest {
 
     @Test
     fun `deve mostrar o mate e recusar lances depois`() {
-        val viewModel = PartidaViewModel(SavedStateHandle())
+        val viewModel = novoViewModel()
 
         viewModel.jogar("f2f3", "e7e5", "g2g4", "d8h4")
 
@@ -121,7 +134,7 @@ class PartidaViewModelTest {
 
     @Test
     fun `deve abandonar pela cor escolhida e comecar de novo`() {
-        val viewModel = PartidaViewModel(SavedStateHandle())
+        val viewModel = novoViewModel()
         viewModel.jogar("e2e4")
 
         viewModel.processar(PartidaIntent.Abandonar(Cor.PRETA))
@@ -135,7 +148,7 @@ class PartidaViewModelTest {
 
     @Test
     fun `deve oferecer e aceitar o empate por tripla repeticao`() {
-        val viewModel = PartidaViewModel(SavedStateHandle())
+        val viewModel = novoViewModel()
 
         viewModel.jogar("g1f3", "g8f6", "f3g1", "f6g8", "g1f3", "g8f6", "f3g1", "f6g8")
         viewModel.uiState.value.empatesDisponiveis shouldBe setOf(Reivindicacao.REPETICAO_TRIPLA)
@@ -148,27 +161,88 @@ class PartidaViewModelTest {
     fun `deve restaurar a partida e o encerramento quando o processo e recriado`() {
         // Dado: uma partida jogada e abandonada, com o estado salvo
         val salvo = SavedStateHandle()
-        val original = PartidaViewModel(salvo)
+        val original = novoViewModel(salvo)
         original.jogar("e2e4", "e7e5")
         original.processar(PartidaIntent.CombinarEmpate)
 
         // Quando: o ViewModel é recriado com o mesmo SavedStateHandle
-        val restaurado = PartidaViewModel(salvo)
+        val restaurado = novoViewModel(salvo)
 
         // Então
         restaurado.uiState.value shouldBe original.uiState.value
         restaurado.uiState.value.resultado shouldBe ResultadoPartida.Empate(MotivoEmpate.ACORDO)
     }
 
-    // testScheduler e o avanço do tempo virtual ainda são experimentais no kotlinx-coroutines-test
-    @OptIn(ExperimentalCoroutinesApi::class)
+    @Nested
+    inner class SalvarERetomar {
+        @Test
+        fun `deve gravar a partida nova e cada lance`() {
+            val viewModel = novoViewModel()
+
+            viewModel.jogar("e2e4", "c7c5")
+
+            val gravada = requireNotNull(repositorio.gravadas.single())
+            gravada.lances shouldBe listOf("e2e4", "c7c5")
+            gravada.resultado.shouldBeNull()
+            viewModel.uiState.value.lancesSan shouldBe listOf("e4", "c5")
+        }
+
+        @Test
+        fun `deve continuar a partida em andamento com o ritmo e o giro dela`() {
+            // Dado: uma partida 10+5 girando, com dois lances, gravada
+            val anterior =
+                novoViewModel(
+                    SavedStateHandle(
+                        mapOf(
+                            ARGUMENTO_CONTROLE_DE_TEMPO to ControleDeTempo.DEZ_MAIS_CINCO.name,
+                            ARGUMENTO_GIRAR to true,
+                        ),
+                    ),
+                )
+            anterior.jogar("d2d4", "d7d5")
+
+            // Quando: "Continuar partida" abre outra tela, sem argumentos de ritmo
+            val continuada = novoViewModel(SavedStateHandle(mapOf(ARGUMENTO_CONTINUAR to true)))
+
+            // Então
+            continuada.uiState.value.lancesSan shouldBe listOf("d4", "d5")
+            continuada.uiState.value.tempo
+                ?.brancasMs shouldBe 600_000L + 5_000
+            continuada.uiState.value.girado shouldBe false
+            continuada.jogar("c2c4")
+            continuada.uiState.value.girado shouldBe true
+        }
+
+        @Test
+        fun `deve comecar outra partida e deixar a anterior no historico`() {
+            val viewModel = novoViewModel()
+            viewModel.jogar("e2e4")
+
+            viewModel.processar(PartidaIntent.NovaPartida)
+            viewModel.jogar("d2d4")
+
+            repositorio.gravadas.map { it.lances } shouldBe listOf(listOf("e2e4"), listOf("d2d4"))
+            novoViewModel(SavedStateHandle(mapOf(ARGUMENTO_CONTINUAR to true))).uiState.value.lancesSan shouldBe
+                listOf("d4")
+        }
+
+        @Test
+        fun `deve comecar uma partida nova se nao ha nada para continuar`() {
+            val viewModel = novoViewModel(SavedStateHandle(mapOf(ARGUMENTO_CONTINUAR to true)))
+
+            viewModel.uiState.value.posicao shouldBe Posicao.inicial()
+            viewModel.uiState.value.carregada shouldBe true
+            repositorio.gravadas.size shouldBe 1
+        }
+    }
+
     @Nested
     inner class DoisJogadores {
         private fun comRelogio(
             controle: ControleDeTempo,
             agora: () -> Long,
             girar: Boolean = false,
-        ) = PartidaViewModel(
+        ) = novoViewModel(
             SavedStateHandle(mapOf(ARGUMENTO_CONTROLE_DE_TEMPO to controle.name, ARGUMENTO_GIRAR to girar)),
             agora,
         )
@@ -176,7 +250,7 @@ class PartidaViewModelTest {
         @Test
         fun `deve girar o tabuleiro para quem joga so quando pedido`() {
             val girando = comRelogio(ControleDeTempo.SEM_RELOGIO, agora = { 0L }, girar = true)
-            val fixo = PartidaViewModel(SavedStateHandle())
+            val fixo = novoViewModel()
 
             girando.uiState.value.girado shouldBe false
             girando.jogar("e2e4")
@@ -249,13 +323,13 @@ class PartidaViewModelTest {
             runTest(principal.dispatcher) {
                 val salvo =
                     SavedStateHandle(mapOf(ARGUMENTO_CONTROLE_DE_TEMPO to ControleDeTempo.DEZ_MAIS_CINCO.name))
-                val original = PartidaViewModel(salvo) { testScheduler.currentTime }
+                val original = novoViewModel(salvo) { testScheduler.currentTime }
                 original.processar(PartidaIntent.Retomar)
                 advanceTimeBy(7_000)
                 original.jogar("d2d4")
                 original.processar(PartidaIntent.Pausar)
 
-                val restaurado = PartidaViewModel(salvo) { testScheduler.currentTime }
+                val restaurado = novoViewModel(salvo) { testScheduler.currentTime }
 
                 restaurado.uiState.value.tempo shouldBe original.uiState.value.tempo
                 restaurado.uiState.value.tempo

@@ -36,3 +36,4 @@ include(
 include(":core:testes")
 // Macrobenchmark no aparelho (passo 22): roda à mão, fora do CI
 include(":benchmark")
+include(":e2e")

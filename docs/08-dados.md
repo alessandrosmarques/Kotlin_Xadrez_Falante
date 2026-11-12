@@ -17,6 +17,9 @@ EventoPersonagem(id PK, partidaId FK, personagemId FK, ply, tipo, deltaConfianca
 - `Personagem.confianca/xp` são o valor consolidado; ao fim de cada lance a transação grava a partida, os eventos e os novos valores juntos (RNF-10).
 - Partida em andamento: no máximo uma por perfil/modo (`emAndamento = 1`).
 
+### Implementado (passo 27)
+Banco `xadrezbruxo.db` (`BancoXadrezBruxo`, versão 1) com a tabela `partida` (`PartidaEntidade`): as colunas acima, mais `controleTempo`, `girarTabuleiro`, `tempoBrancasMs` e `tempoPretasMs` (relógio, passo 25). Os lances ficam em UCI separados por espaço; `resultado` é o placar do PGN e `motivoFim` o código estável do `ResultadoPartida` (`mate:PRETA`, `abandono:BRANCA`, `tempo:BRANCA`, `empate:AFOGAMENTO`). As colunas de perfil e de nível da IA já existem, vazias no modo local. O `PartidaDao.iniciar` interrompe a partida em andamento e grava a nova na mesma `@Transaction`; o `atualizar` grava lances, tempo e fim numa única instrução. A ligação com o domínio é o `RepositorioDePartidasRoom`, injetado pelo Hilt (`ModuloBanco`, `ModuloRepositorios`). Esquema exportado em `core/dados/schemas/`. Testes: `RepositorioDePartidasRoomTest` (Room em memória com Robolectric, no CI) e `RetomarPartidaTest` do `:e2e` (no emulador, ver doc 09).
+
 ## Configurações (DataStore)
 `vozAtiva`, `volumeVoz`, `frequenciaFalas`, `recusasAtivas`, `desfazerPermitido`, `temaTabuleiro`, `girarTabuleiro`, `idioma`, `perfilAtivo`, `vozEstrangeiraOpcional`.
 
