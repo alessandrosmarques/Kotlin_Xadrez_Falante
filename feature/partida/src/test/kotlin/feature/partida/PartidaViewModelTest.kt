@@ -2,6 +2,7 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
@@ -15,7 +16,11 @@ import io.github.alessandrosmarques.xadrezbruxo.testes.ExtensaoDispatcherPrincip
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 
@@ -153,5 +158,109 @@ class PartidaViewModelTest {
         // Então
         restaurado.uiState.value shouldBe original.uiState.value
         restaurado.uiState.value.resultado shouldBe ResultadoPartida.Empate(MotivoEmpate.ACORDO)
+    }
+
+    // testScheduler e o avanço do tempo virtual ainda são experimentais no kotlinx-coroutines-test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Nested
+    inner class DoisJogadores {
+        private fun comRelogio(
+            controle: ControleDeTempo,
+            agora: () -> Long,
+            girar: Boolean = false,
+        ) = PartidaViewModel(
+            SavedStateHandle(mapOf(ARGUMENTO_CONTROLE_DE_TEMPO to controle.name, ARGUMENTO_GIRAR to girar)),
+            agora,
+        )
+
+        @Test
+        fun `deve girar o tabuleiro para quem joga so quando pedido`() {
+            val girando = comRelogio(ControleDeTempo.SEM_RELOGIO, agora = { 0L }, girar = true)
+            val fixo = PartidaViewModel(SavedStateHandle())
+
+            girando.uiState.value.girado shouldBe false
+            girando.jogar("e2e4")
+            fixo.jogar("e2e4")
+
+            girando.uiState.value.girado shouldBe true
+            fixo.uiState.value.girado shouldBe false
+            fixo.uiState.value.tempo
+                .shouldBeNull()
+        }
+
+        @Test
+        fun `deve contar o tempo de quem joga e somar o incremento`() =
+            runTest(principal.dispatcher) {
+                // Dado: 5 min + 3 s, com a tela visível
+                val viewModel = comRelogio(ControleDeTempo.CINCO_MAIS_TRES, agora = { testScheduler.currentTime })
+                viewModel.processar(PartidaIntent.Retomar)
+
+                // Quando: as brancas pensam 10 s e jogam
+                advanceTimeBy(10_000)
+                viewModel.jogar("e2e4")
+                advanceTimeBy(2_000)
+                runCurrent()
+
+                // Então
+                val tempo = requireNotNull(viewModel.uiState.value.tempo)
+                tempo.brancasMs shouldBe 300_000L - 10_000 + 3_000
+                tempo.pretasMs shouldBe 300_000L - 2_000
+                tempo.correndo shouldBe true
+                viewModel.processar(PartidaIntent.Pausar)
+            }
+
+        @Test
+        fun `deve parar o relogio quando a tela sai de vista`() =
+            runTest(principal.dispatcher) {
+                val viewModel = comRelogio(ControleDeTempo.CINCO_MAIS_TRES, agora = { testScheduler.currentTime })
+                viewModel.processar(PartidaIntent.Retomar)
+                advanceTimeBy(4_000)
+
+                viewModel.processar(PartidaIntent.Pausar)
+                advanceTimeBy(60_000)
+
+                val tempo = requireNotNull(viewModel.uiState.value.tempo)
+                tempo.brancasMs shouldBe 296_000L
+                tempo.correndo shouldBe false
+            }
+
+        @Test
+        fun `deve encerrar a partida quando o tempo acaba`() =
+            runTest(principal.dispatcher) {
+                // Dado: as pretas jogam rápido e as brancas deixam o tempo acabar
+                val viewModel = comRelogio(ControleDeTempo.CINCO_MAIS_TRES, agora = { testScheduler.currentTime })
+                viewModel.processar(PartidaIntent.Retomar)
+                viewModel.jogar("e2e4", "e7e5")
+
+                // Quando
+                advanceTimeBy(300_000 + 3_000 + 1)
+                runCurrent()
+
+                // Então: as pretas ainda têm material, logo vencem; desfazer não ressuscita o relógio
+                viewModel.uiState.value.resultado shouldBe ResultadoPartida.TempoEsgotado(Cor.BRANCA)
+                viewModel.uiState.value.tempo
+                    ?.brancasMs shouldBe 0L
+                viewModel.processar(PartidaIntent.Desfazer)
+                viewModel.uiState.value.resultado shouldBe ResultadoPartida.TempoEsgotado(Cor.BRANCA)
+            }
+
+        @Test
+        fun `deve guardar o tempo restante quando o processo e recriado`() =
+            runTest(principal.dispatcher) {
+                val salvo =
+                    SavedStateHandle(mapOf(ARGUMENTO_CONTROLE_DE_TEMPO to ControleDeTempo.DEZ_MAIS_CINCO.name))
+                val original = PartidaViewModel(salvo) { testScheduler.currentTime }
+                original.processar(PartidaIntent.Retomar)
+                advanceTimeBy(7_000)
+                original.jogar("d2d4")
+                original.processar(PartidaIntent.Pausar)
+
+                val restaurado = PartidaViewModel(salvo) { testScheduler.currentTime }
+
+                restaurado.uiState.value.tempo shouldBe original.uiState.value.tempo
+                restaurado.uiState.value.tempo
+                    ?.brancasMs shouldBe 600_000L - 7_000 + 5_000
+                restaurado.uiState.value.vez shouldBe Cor.PRETA
+            }
     }
 }

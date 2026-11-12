@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **24. Estado e ViewModel da partida** (11/11/2026) |
-| Próximo | **25. Modo 2 jogadores local** |
+| Último concluído | **25. Modo 2 jogadores local** (12/11/2026) |
+| Próximo | **26. Fim de partida** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -44,6 +44,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 11/11/2026 | 22. Animações | Deslize de 220 ms, roque com a torre, queda da capturada com `Expressao.SUSTO`, pulinho de 180 ms na seleção, `animacoesReduzidas` (configuração no passo 55). `MovimentoTabuleiro`/`Deslocamento` no `:core:ui`, `movimentoDe` no `:feature:partida`. Desempenho: camadas na GPU (`CamadasDoTabuleiro`) para casas, moldura e cada desenho de peça, regravadas só quando mudam, e sustos preparados de antemão. Módulo `:benchmark` (Macrobenchmark 1.5.0, UiAutomator 2.4.1, Apache-2.0, escolhido pelo responsável), tipo de build `benchmark` no app. No emulador `Pixel_7`: CPU P50 3,7 ms, P99 6,7 ms, máximo 13,3 ms; 6 de 1.588 quadros (0,4 %) até 1,1 ms além do prazo (antes: P50 já atrasado, P99 +28 ms). Testes: funções de animação, `movimentoDe` (lance, captura, en passant, roques, arrasto), captura `tabuleiro-lance-no-meio.png`. |
 | 11/11/2026 | 23. Promoção | `:core:ui`: `SeletorPromocao` (balão com as 4 peças na cor de quem promove, nomes acessíveis em `strings.xml`) e `PromocaoPendente`; o `Tabuleiro` posiciona o balão sobre a casa, com rabicho. `:feature:partida`: `SelecaoDeLance.promocaoPendente` e `escolherPromocao` (resolve o `TODO(passo-23)`; tocar fora fecha sem jogar). Testes de domínio: promoção pendente, cada uma das 4 peças (parametrizado), por arrasto, cancelamento, rei recusado. Teste de UI (Robolectric): promove a dama, torre, bispo e cavalo tocando no balão pelo nome acessível, e fecha o balão tocando fora. Captura `tabuleiro-promocao.png`. |
 | 11/11/2026 | 24. Estado e ViewModel | `:core:dominio`: `EstadoPartida` imutável (posições derivadas do histórico), `ResultadoPartida`, `MotivoEmpate`, `ErroPartida` e os casos de uso `JogarLance`, `DesfazerLance` (recalcula do histórico) e `EncerrarPartida`; 13 testes (jogar, lance ilegal, mate, afogamento, desfazer e refazer igual, desfazer mate e abandono, abandono, acordo, empate pedido só quando vale). `:feature:partida`: `PartidaUiState`, `PartidaIntent`, `PartidaViewModel` (UDF, sem regra de xadrez; `SavedStateHandle` com lances em UCI até o passo 27), `TelaPartida` ligada ao ViewModel com botão Desfazer. `PartidaViewModelTest` com Turbine: 8 testes (estado inicial, lance, ilegal sem efeito, desfazer, mate, abandono e nova partida, tripla repetição, restauração). |
+| 12/11/2026 | 25. Modo 2 jogadores | Menu com relógio (sem, 5+3, 10+5, 15+10; Q9) e “girar o tabuleiro a cada lance”; painéis das brancas e das pretas com “sua vez”/“xeque!” e relógio (amarelo enquanto corre); faixa com o fim da partida; tabuleiro trava depois do fim; botão Nova partida. Domínio: `ControleDeTempo`, `Relogio` (8 testes), `Encerramento.TempoEsgotado` e `Arbitro.podeDarMate` (FIDE 6.9). ViewModel: relógio pausa fora de vista, restauração do tempo, 5 testes novos com tempo virtual. `TelaPartidaTest` (Robolectric) joga o mate do louco tocando na tela com o tabuleiro girando. No emulador `Pixel_7`, a mesma partida até o mate pelo `adb`: capturas `docs/visual/capturas/passo25-menu.png`, `passo25-girado.png`, `passo25-mate.png`. |
 
 ---
 

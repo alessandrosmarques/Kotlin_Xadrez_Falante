@@ -3,6 +3,7 @@ package io.github.alessandrosmarques.xadrezbruxo.regras.fim
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.Ataques
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Posicao
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
 
@@ -51,6 +52,22 @@ object Arbitro {
         if (outras.size <= 1) return true
         val soBispos = outras.all { (_, peca) -> peca.tipo == TipoPeca.BISPO }
         return soBispos && outras.map { (casa, _) -> corDaCasa(casa) }.toSet().size == 1
+    }
+
+    /**
+     * Se o lado [cor] ainda pode dar mate por alguma sequência de lances legais, usado quando o
+     * tempo do outro lado acaba (FIDE 6.9): sem isso, a queda da bandeira é empate.
+     *
+     * Aproximação conservadora, como nos servidores de xadrez: só responde `false` quando é certo
+     * (o lado só tem o rei, ou nenhum dos dois lados tem material, [materialInsuficiente]). Posições
+     * mortas mais raras (peões travados, por exemplo) contam como mate possível.
+     */
+    fun podeDarMate(
+        posicao: Posicao,
+        cor: Cor,
+    ): Boolean {
+        val soRei = posicao.pecas.none { (_, peca) -> peca.cor == cor && peca.tipo != TipoPeca.REI }
+        return !soRei && !materialInsuficiente(posicao)
     }
 
     /** Quantas vezes a posição atual já apareceu no [historico], contando ela mesma. */

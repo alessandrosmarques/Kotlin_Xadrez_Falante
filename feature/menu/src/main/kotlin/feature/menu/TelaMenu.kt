@@ -3,31 +3,47 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.menu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BotaoXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
 
 /**
- * Tela inicial. Por enquanto só leva à partida; nova partida com modo, cor e nível,
- * e a primeira partida guiada, entram no passo 52.
+ * Tela inicial com a partida de 2 jogadores no mesmo aparelho (passo 25): escolha do relógio
+ * (RF-06) e do giro do tabuleiro (RF-12). Modo contra a IA, cor e nível, e a primeira partida
+ * guiada, entram no passo 52.
+ *
+ * @param onNovaPartida recebe o ritmo escolhido e se o tabuleiro gira a cada lance.
  */
 @Composable
 fun TelaMenu(
-    onNovaPartida: () -> Unit,
+    onNovaPartida: (controle: ControleDeTempo, girar: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var controle by rememberSaveable { mutableStateOf(ControleDeTempo.SEM_RELOGIO) }
+    var girar by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier =
             modifier
@@ -49,10 +65,67 @@ fun TelaMenu(
             color = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.height(Medidas.espacoBloco))
+        EscolhaDoRelogio(controle, aoEscolher = { controle = it })
+        Spacer(modifier = Modifier.height(Medidas.espacoItem))
+        OpcaoDeGirar(girar, aoMudar = { girar = it })
+        Spacer(modifier = Modifier.height(Medidas.espacoBloco))
         BotaoXadrezBruxo(
             texto = stringResource(R.string.menu_nova_partida),
-            onClick = onNovaPartida,
+            onClick = { onNovaPartida(controle, girar) },
             destaque = true,
+        )
+    }
+}
+
+@Composable
+private fun EscolhaDoRelogio(
+    escolhido: ControleDeTempo,
+    aoEscolher: (ControleDeTempo) -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = stringResource(R.string.menu_relogio),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem / 2, Alignment.CenterHorizontally),
+        ) {
+            ControleDeTempo.entries.forEach { controle ->
+                FilterChip(
+                    selected = controle == escolhido,
+                    onClick = { aoEscolher(controle) },
+                    label = { Text(nomeDo(controle)) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun nomeDo(controle: ControleDeTempo): String =
+    if (controle.temRelogio) {
+        stringResource(R.string.menu_relogio_ritmo, controle.minutos, controle.incrementoSegundos)
+    } else {
+        stringResource(R.string.menu_relogio_sem)
+    }
+
+@Composable
+private fun OpcaoDeGirar(
+    girar: Boolean,
+    aoMudar: (Boolean) -> Unit,
+) {
+    Row(
+        // A linha inteira é o alvo de toque, não só o interruptor (doc 15 §13)
+        modifier = Modifier.toggleable(value = girar, role = Role.Switch, onValueChange = aoMudar),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem),
+    ) {
+        Switch(checked = girar, onCheckedChange = null)
+        Text(
+            text = stringResource(R.string.menu_girar),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground,
         )
     }
 }
@@ -61,6 +134,6 @@ fun TelaMenu(
 @Composable
 private fun PreviaTelaMenu() {
     XadrezBruxoTheme {
-        TelaMenu(onNovaPartida = {})
+        TelaMenu(onNovaPartida = { _, _ -> })
     }
 }

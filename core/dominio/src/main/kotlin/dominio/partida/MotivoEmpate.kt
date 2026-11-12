@@ -22,4 +22,7 @@ enum class MotivoEmpate {
 
     /** Os dois jogadores combinaram o empate (FIDE 9.1, modo local). */
     ACORDO,
+
+    /** O tempo acabou, mas o outro lado não tinha como dar mate (FIDE 6.9). */
+    TEMPO_SEM_MATERIAL,
 }

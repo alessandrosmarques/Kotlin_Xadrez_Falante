@@ -1,6 +1,7 @@
 package io.github.alessandrosmarques.xadrezbruxo.dominio.partida
 
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
+import io.github.alessandrosmarques.xadrezbruxo.regras.fim.Arbitro
 import io.github.alessandrosmarques.xadrezbruxo.regras.fim.Reivindicacao
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 
@@ -14,9 +15,12 @@ sealed interface Encerramento {
 
     /** Quem joga pede o empate por 50 lances ou tripla repetição (FIDE 9.2, 9.3). */
     data class Reivindicar(val reivindicacao: Reivindicacao) : Encerramento
+
+    /** O relógio do lado [cor] chegou a zero (FIDE 6.9). */
+    data class TempoEsgotado(val cor: Cor) : Encerramento
 }
 
-/** Encerra a partida por abandono, empate combinado ou empate pedido. */
+/** Encerra a partida por abandono, empate combinado, empate pedido ou tempo esgotado. */
 class EncerrarPartida {
     /** Estado com o resultado, ou erro se a partida já acabou ou o empate pedido não vale agora. */
     operator fun invoke(
@@ -32,6 +36,15 @@ class EncerrarPartida {
 
                 Encerramento.EmpateCombinado -> {
                     ResultadoPartida.Empate(MotivoEmpate.ACORDO)
+                }
+
+                is Encerramento.TempoEsgotado -> {
+                    val outro = encerramento.cor.oposta
+                    if (Arbitro.podeDarMate(estado.posicao, outro)) {
+                        ResultadoPartida.TempoEsgotado(encerramento.cor)
+                    } else {
+                        ResultadoPartida.Empate(MotivoEmpate.TEMPO_SEM_MATERIAL)
+                    }
                 }
 
                 is Encerramento.Reivindicar -> {

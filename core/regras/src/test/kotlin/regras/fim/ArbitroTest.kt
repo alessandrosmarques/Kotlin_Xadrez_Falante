@@ -87,6 +87,21 @@ class ArbitroTest {
                 "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
             ).forEach { fen -> Arbitro.materialInsuficiente(posicaoDe(fen)) shouldBe false }
         }
+
+        @Test
+        fun `deve dizer quem ainda pode dar mate quando o tempo do outro acaba`() {
+            // Só o rei nunca dá mate; dama dá
+            val damaContraRei = posicaoDe("8/8/8/4k3/8/8/8/3QK3 w - - 0 1")
+            Arbitro.podeDarMate(damaContraRei, Cor.BRANCA) shouldBe true
+            Arbitro.podeDarMate(damaContraRei, Cor.PRETA) shouldBe false
+
+            // Cavalo contra peão: o mate de ajuda existe, então a queda da bandeira perde
+            val cavaloContraPeao = posicaoDe("8/8/8/4k3/4p3/8/8/1N2K3 w - - 0 1")
+            Arbitro.podeDarMate(cavaloContraPeao, Cor.BRANCA) shouldBe true
+
+            // Rei e bispo contra rei: ninguém dá mate
+            Arbitro.podeDarMate(posicaoDe("8/8/8/4k3/8/8/8/2B1K3 w - - 0 1"), Cor.BRANCA) shouldBe false
+        }
     }
 
     @Nested

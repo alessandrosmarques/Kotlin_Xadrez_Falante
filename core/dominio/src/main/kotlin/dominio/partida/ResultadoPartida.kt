@@ -15,6 +15,13 @@ sealed interface ResultadoPartida {
             get() = perdedor.oposta
     }
 
+    /** O tempo do lado [perdedor] acabou e o outro ainda podia dar mate (FIDE 6.9). */
+    data class TempoEsgotado(val perdedor: Cor) : ResultadoPartida {
+        /** Quem ganhou no tempo. */
+        val vencedor: Cor
+            get() = perdedor.oposta
+    }
+
     /** Empate pelo [motivo]. */
     data class Empate(val motivo: MotivoEmpate) : ResultadoPartida
 
@@ -24,6 +31,7 @@ sealed interface ResultadoPartida {
             when (this) {
                 is XequeMate -> pontos(vencedor)
                 is Abandono -> pontos(vencedor)
+                is TempoEsgotado -> pontos(vencedor)
                 is Empate -> "1/2-1/2"
             }
 
