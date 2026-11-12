@@ -22,4 +22,10 @@ sealed interface PartidaIntent {
 
     /** Começar outra partida da posição inicial. */
     data object NovaPartida : PartidaIntent
+
+    /** A tela saiu de vista (app em segundo plano): o relógio para. */
+    data object Pausar : PartidaIntent
+
+    /** A tela voltou a ficar visível: o relógio volta a correr se a partida continua. */
+    data object Retomar : PartidaIntent
 }

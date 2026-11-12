@@ -12,7 +12,7 @@ A coluna *Módulo* aponta para [04-arquitetura.md](04-arquitetura.md).
 | RF-03 | Mover por toque (origem → destino) e por arrastar; destacar lances legais da peça selecionada e o último lance. | M | `:feature:partida` |
 | RF-04 | Desfazer lance (contra a IA: desfaz o par de lances) — configurável; desfazer também reverte os efeitos de confiança/XP do lance. | D | `:feature:partida`, `:core:personalidade` |
 | RF-05 | Abandonar partida e oferecer empate. | M | `:feature:partida` |
-| RF-06 | Relógio opcional (sem relógio por padrão; 5, 10, 15 min, com incremento). Decidido para a v1 (Q9). | M | `:feature:partida` |
+| RF-06 | Relógio opcional (sem relógio por padrão; 5, 10, 15 min, com incremento: 5+3, 10+5, 15+10 s). Decidido para a v1 (Q9). | M | `:feature:partida` |
 | RF-07 | Salvar partida em andamento automaticamente e retomar ao reabrir o app. | M | `:core:dados` |
 | RF-08 | Histórico de partidas com exportação PGN (compartilhar via Android Sharesheet). | D | `:core:dados`, `:core:regras` |
 

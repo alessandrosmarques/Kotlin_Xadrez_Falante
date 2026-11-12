@@ -2,5 +2,29 @@
 <resources>
     <string name="partida_titulo">Partida</string>
     <string name="partida_desfazer">Desfazer</string>
-    <string name="partida_voltar">Voltar ao menu</string>
+    <string name="partida_nova">Nova partida</string>
+    <string name="partida_voltar">Menu</string>
+
+    <!-- Painéis dos jogadores (modo 2 jogadores, passo 25) -->
+    <string name="partida_brancas">Brancas</string>
+    <string name="partida_pretas">Pretas</string>
+    <string name="partida_sua_vez">sua vez</string>
+    <string name="partida_xeque">xeque!</string>
+    <!-- Leitor de tela: "Relógio das Brancas: 4:12" -->
+    <string name="partida_relogio_de">Relógio das %1$s: %2$s</string>
+
+    <!-- Fim da partida (faixa sob o tabuleiro) -->
+    <string name="partida_lado_brancas">as brancas</string>
+    <string name="partida_lado_pretas">as pretas</string>
+    <string name="partida_fim_mate">Xeque-mate! Venceram %1$s.</string>
+    <string name="partida_fim_abandono">Abandono: venceram %1$s.</string>
+    <string name="partida_fim_tempo">Acabou o tempo: venceram %1$s.</string>
+    <string name="partida_empate_afogamento">Afogamento: empate.</string>
+    <string name="partida_empate_material">Ninguém tem peças para dar mate: empate.</string>
+    <string name="partida_empate_75_lances">75 lances sem captura nem peão: empate.</string>
+    <string name="partida_empate_quintupla">A posição se repetiu cinco vezes: empate.</string>
+    <string name="partida_empate_50_lances">Empate pela regra dos 50 lances.</string>
+    <string name="partida_empate_tripla">Empate por repetição de posição.</string>
+    <string name="partida_empate_acordo">Empate combinado.</string>
+    <string name="partida_empate_tempo">Acabou o tempo, mas não havia como dar mate: empate.</string>
 </resources>

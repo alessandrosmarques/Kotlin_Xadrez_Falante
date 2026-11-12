@@ -23,6 +23,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Tabuleiro
  * A seleção é estado só da tela (some se a posição mudar); a posição e o histórico são de quem
  * chama, que recebe cada lance em [aoJogar].
  *
+ * @param interativo `false` com a partida encerrada: o tabuleiro só mostra a posição.
  * @param animacoesReduzidas sem deslize, queda nem pulinho. TODO(passo-55): vem das configurações.
  */
 @Composable
@@ -32,9 +33,10 @@ fun TabuleiroDaPartida(
     modifier: Modifier = Modifier,
     ultimoLance: Lance? = null,
     girado: Boolean = false,
+    interativo: Boolean = true,
     animacoesReduzidas: Boolean = false,
 ) {
-    var selecao by remember(posicao) { mutableStateOf(SelecaoDeLance()) }
+    var selecao by remember(posicao, interativo) { mutableStateOf(SelecaoDeLance()) }
     // Fica fora do remember(posicao): o lance muda a posição, e a animação precisa sobreviver a isso
     var movimento by remember { mutableStateOf<MovimentoTabuleiro?>(null) }
     val vibracao = LocalHapticFeedback.current
@@ -58,9 +60,9 @@ fun TabuleiroDaPartida(
         modifier = modifier,
         girado = girado,
         destaques = destaquesDe(selecao, ultimoLance),
-        aoTocar = { casa -> aplicar(selecao.tocar(posicao, casa.paraCasa()), porArrasto = false) },
-        aoPegar = { casa -> selecao = selecao.pegar(posicao, casa.paraCasa()) },
-        aoSoltar = { _, destino -> aplicar(selecao.soltar(destino?.paraCasa()), porArrasto = true) },
+        aoTocar = { casa -> if (interativo) aplicar(selecao.tocar(posicao, casa.paraCasa()), porArrasto = false) },
+        aoPegar = { casa -> if (interativo) selecao = selecao.pegar(posicao, casa.paraCasa()) },
+        aoSoltar = { _, destino -> if (interativo) aplicar(selecao.soltar(destino?.paraCasa()), porArrasto = true) },
         movimento = movimento,
         animacoesReduzidas = animacoesReduzidas,
         promocao = promocaoDe(selecao, posicao),
