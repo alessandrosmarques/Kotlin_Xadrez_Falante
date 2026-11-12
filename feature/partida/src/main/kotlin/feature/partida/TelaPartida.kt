@@ -11,17 +11,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,6 +32,10 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIn
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaUiState
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.TempoNaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraUiState
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.CartaoDeResultado
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.DialogoDesistir
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.DialogoEmpate
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.IconeMenu
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.PainelJogador
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.TabuleiroDaPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.textoDoResultado
@@ -65,10 +71,14 @@ fun TelaPartida(
     ConteudoDaPartida(estado, onIntent = viewModel::processar, onVoltar = onVoltar, modifier = modifier)
 }
 
+/** Diálogo aberto sobre a partida. */
+private enum class DialogoAberto { DESISTIR, EMPATE }
+
 /**
- * Conteúdo sem estado da tela da partida, no modo 2 jogadores (passo 25): painel de cada lado com
- * a vez e o relógio, tabuleiro (girado para as pretas quando pedido) e as ações. Recebe o [estado]
- * e devolve as ações em [onIntent].
+ * Conteúdo sem estado da tela da partida, no modo 2 jogadores: painel de cada lado com a vez e o
+ * relógio (passo 25), tabuleiro (girado para as pretas quando pedido) e as ações Desfazer, Empate
+ * e Desistir. No fim da partida abre o cartão de resultado (passo 26); "Ver tabuleiro" o fecha e
+ * deixa a posição final à vista. Recebe o [estado] e devolve as ações em [onIntent].
  */
 @Composable
 fun ConteudoDaPartida(
@@ -79,6 +89,9 @@ fun ConteudoDaPartida(
 ) {
     // Embaixo fica o lado de quem está com o aparelho: brancas, ou quem joga se o tabuleiro gira
     val embaixo = if (estado.girado) Cor.PRETA else Cor.BRANCA
+    var dialogo by rememberSaveable { mutableStateOf<DialogoAberto?>(null) }
+    // Cada fim de partida abre o cartão de novo; a chave volta a false na partida seguinte
+    var mostrarCartao by rememberSaveable(estado.resultado != null) { mutableStateOf(true) }
     Column(
         modifier =
             modifier
@@ -91,18 +104,80 @@ fun ConteudoDaPartida(
         verticalArrangement = Arrangement.spacedBy(Medidas.espacoItem, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Painel(estado, embaixo.oposta)
-        TabuleiroDaPartida(
-            modifier = Modifier.testTag(TAG_TABULEIRO),
-            posicao = estado.posicao,
-            ultimoLance = estado.ultimoLance,
-            girado = estado.girado,
-            interativo = estado.resultado == null,
-            aoJogar = { lance -> onIntent(PartidaIntent.Jogar(lance)) },
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconeMenu(stringResource(R.string.partida_abrir_menu), aoTocar = onVoltar)
+            Painel(estado, embaixo.oposta, Modifier.weight(1f))
+        }
+        Tabuleiro(estado, onIntent)
         estado.resultado?.let { FaixaDeAviso(textoDoResultado(it)) }
         Painel(estado, embaixo)
-        Acoes(estado, onIntent, onVoltar)
+        Acoes(
+            estado = estado,
+            aoDesfazer = { onIntent(PartidaIntent.Desfazer) },
+            aoAbrir = { dialogo = it },
+            aoNovaPartida = { onIntent(PartidaIntent.NovaPartida) },
+            aoVerResultado = { mostrarCartao = true },
+        )
+    }
+    if (mostrarCartao) DialogoDeResultado(estado, onIntent, onVoltar, aoFechar = { mostrarCartao = false })
+    Dialogos(dialogo.takeIf { estado.resultado == null }, estado, onIntent, aoFechar = { dialogo = null })
+}
+
+/** Cartão de resultado sobre a tela; fechar (ou "Ver tabuleiro") deixa a posição final à vista. */
+@Composable
+private fun DialogoDeResultado(
+    estado: PartidaUiState,
+    onIntent: (PartidaIntent) -> Unit,
+    onVoltar: () -> Unit,
+    aoFechar: () -> Unit,
+) {
+    val resultado = estado.resultado ?: return
+    Dialog(onDismissRequest = aoFechar) {
+        CartaoDeResultado(
+            resultado = resultado,
+            lances = estado.lancesCompletos,
+            aoNovaPartida = { onIntent(PartidaIntent.NovaPartida) },
+            aoVerTabuleiro = aoFechar,
+            aoMenu = onVoltar,
+        )
+    }
+}
+
+@Composable
+private fun Dialogos(
+    dialogo: DialogoAberto?,
+    estado: PartidaUiState,
+    onIntent: (PartidaIntent) -> Unit,
+    aoFechar: () -> Unit,
+) {
+    when (dialogo) {
+        DialogoAberto.DESISTIR -> {
+            DialogoDesistir(
+                aoDesistir = { cor ->
+                    aoFechar()
+                    onIntent(PartidaIntent.Abandonar(cor))
+                },
+                aoFechar = aoFechar,
+            )
+        }
+
+        DialogoAberto.EMPATE -> {
+            DialogoEmpate(
+                quemOferece = estado.vez,
+                pedidos = estado.empatesDisponiveis,
+                aoAceitar = {
+                    aoFechar()
+                    onIntent(PartidaIntent.CombinarEmpate)
+                },
+                aoPedir = { pedido ->
+                    aoFechar()
+                    onIntent(PartidaIntent.PedirEmpate(pedido))
+                },
+                aoFechar = aoFechar,
+            )
+        }
+
+        null -> {}
     }
 }
 
@@ -110,6 +185,7 @@ fun ConteudoDaPartida(
 private fun Painel(
     estado: PartidaUiState,
     cor: Cor,
+    modifier: Modifier = Modifier,
 ) {
     val daVez = estado.resultado == null && estado.vez == cor
     PainelJogador(
@@ -118,6 +194,22 @@ private fun Painel(
         emXeque = daVez && estado.emXeque,
         tempoMs = estado.tempo?.de(cor),
         correndo = daVez && estado.tempo?.correndo == true,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun Tabuleiro(
+    estado: PartidaUiState,
+    onIntent: (PartidaIntent) -> Unit,
+) {
+    TabuleiroDaPartida(
+        modifier = Modifier.testTag(TAG_TABULEIRO),
+        posicao = estado.posicao,
+        ultimoLance = estado.ultimoLance,
+        girado = estado.girado,
+        interativo = estado.resultado == null,
+        aoJogar = { lance -> onIntent(PartidaIntent.Jogar(lance)) },
     )
 }
 
@@ -130,38 +222,45 @@ private fun FaixaDeAviso(texto: String) {
             Modifier
                 .background(MaterialTheme.colorScheme.onBackground, MaterialTheme.shapes.medium)
                 .padding(horizontal = Medidas.margemTela, vertical = RespiroDaFaixa)
-                .testTag(TAG_RESULTADO)
-                // O leitor de tela anuncia o fim da partida assim que ele aparece
-                .semantics { liveRegion = LiveRegionMode.Polite },
+                .testTag(TAG_RESULTADO),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.surface,
         textAlign = TextAlign.Center,
     )
 }
 
+/** Fileira de ações do wireframe: Desfazer, Empate e Desistir; no fim, Nova partida e Resultado. */
 @Composable
 private fun Acoes(
     estado: PartidaUiState,
-    onIntent: (PartidaIntent) -> Unit,
-    onVoltar: () -> Unit,
+    aoDesfazer: () -> Unit,
+    aoAbrir: (DialogoAberto) -> Unit,
+    aoNovaPartida: () -> Unit,
+    aoVerResultado: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem)) {
+        val largura = Modifier.weight(1f)
         if (estado.resultado == null) {
+            BotaoXadrezBruxo(stringResource(R.string.partida_desfazer), aoDesfazer, largura, compacto = true)
             BotaoXadrezBruxo(
-                texto = stringResource(R.string.partida_desfazer),
-                onClick = { onIntent(PartidaIntent.Desfazer) },
+                stringResource(R.string.partida_empate),
+                { aoAbrir(DialogoAberto.EMPATE) },
+                largura,
+                compacto = true,
             )
+            BotaoXadrezBruxo(stringResource(R.string.partida_desistir), {
+                aoAbrir(DialogoAberto.DESISTIR)
+            }, largura, compacto = true)
         } else {
             BotaoXadrezBruxo(
-                texto = stringResource(R.string.partida_nova),
-                onClick = { onIntent(PartidaIntent.NovaPartida) },
+                stringResource(R.string.partida_nova),
+                aoNovaPartida,
+                largura,
                 destaque = true,
+                compacto = true,
             )
+            BotaoXadrezBruxo(stringResource(R.string.partida_ver_resultado), aoVerResultado, largura, compacto = true)
         }
-        BotaoXadrezBruxo(
-            texto = stringResource(R.string.partida_voltar),
-            onClick = onVoltar,
-        )
     }
 }
 

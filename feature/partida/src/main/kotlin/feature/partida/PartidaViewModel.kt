@@ -84,7 +84,7 @@ class PartidaViewModel
             when (intent) {
                 is PartidaIntent.Jogar -> aplicar(jogarLance(estado, intent.lance)) { it.aposLance(agora()) }
                 PartidaIntent.Desfazer -> desfazer()
-                PartidaIntent.Abandonar -> encerrar(Encerramento.Abandonar(estado.posicao.vez))
+                is PartidaIntent.Abandonar -> encerrar(Encerramento.Abandonar(intent.cor))
                 PartidaIntent.CombinarEmpate -> encerrar(Encerramento.EmpateCombinado)
                 is PartidaIntent.PedirEmpate -> encerrar(Encerramento.Reivindicar(intent.reivindicacao))
                 PartidaIntent.NovaPartida -> novaPartida()

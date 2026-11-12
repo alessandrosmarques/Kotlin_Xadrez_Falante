@@ -27,4 +27,55 @@
     <string name="partida_empate_tripla">Empate por repetição de posição.</string>
     <string name="partida_empate_acordo">Empate combinado.</string>
     <string name="partida_empate_tempo">Acabou o tempo, mas não havia como dar mate: empate.</string>
+
+    <!-- Ações da partida (passo 26) -->
+    <string name="partida_empate">Empate</string>
+    <string name="partida_desistir">Desistir</string>
+    <string name="partida_ver_resultado">Resultado</string>
+    <string name="partida_abrir_menu">Abrir o menu</string>
+    <string name="dialogo_continuar">Continuar jogando</string>
+
+    <!-- Diálogo de desistência: no modo local, qualquer lado pode desistir -->
+    <string name="desistir_titulo">Desistir?</string>
+    <string name="desistir_texto">Quem desiste perde a partida.</string>
+    <string name="desistir_brancas">As brancas desistem</string>
+    <string name="desistir_pretas">As pretas desistem</string>
+
+    <!-- Diálogo de empate: quem tem a vez oferece, o outro aceita no mesmo aparelho -->
+    <string name="empate_titulo">Empate?</string>
+    <string name="empate_brancas_oferecem">As brancas oferecem empate. As pretas aceitam?</string>
+    <string name="empate_pretas_oferecem">As pretas oferecem empate. As brancas aceitam?</string>
+    <string name="empate_aceitar">Aceitar o empate</string>
+    <string name="empate_recusar">Recusar</string>
+    <string name="empate_pedido_texto">A regra já permite pedir o empate, sem precisar do outro lado:</string>
+    <string name="empate_pedir_50_lances">Pedir: 50 lances</string>
+    <string name="empate_pedir_repeticao">Pedir: repetição</string>
+
+    <!-- Cartão de resultado (passo 26) -->
+    <string name="resultado_titulo_mate">Xeque-mate!</string>
+    <string name="resultado_titulo_abandono">Desistência</string>
+    <string name="resultado_titulo_tempo">Acabou o tempo</string>
+    <string name="resultado_titulo_empate">Empate</string>
+    <string name="resultado_cor_brancas">brancas</string>
+    <string name="resultado_cor_pretas">pretas</string>
+    <!-- %1$s: "as brancas" ou "as pretas" -->
+    <string name="resultado_vitoria">Venceram %1$s.</string>
+    <!-- %1$s: "brancas"/"pretas" (quem perdeu); %2$s: "as pretas"/"as brancas" (quem venceu) -->
+    <string name="resultado_detalhe_abandono">As %1$s desistiram. Venceram %2$s.</string>
+    <string name="resultado_detalhe_tempo">O relógio das %1$s chegou a zero. Venceram %2$s.</string>
+    <string name="resultado_empate_afogamento">Afogamento: quem joga não está em xeque e não tem lance.</string>
+    <string name="resultado_empate_material">Nenhum lado tem peças para dar mate.</string>
+    <string name="resultado_empate_75_lances">75 lances de cada lado sem captura nem lance de peão.</string>
+    <string name="resultado_empate_quintupla">A mesma posição apareceu cinco vezes.</string>
+    <string name="resultado_empate_50_lances">Pedido pela regra dos 50 lances.</string>
+    <string name="resultado_empate_tripla">Pedido pela repetição da posição.</string>
+    <string name="resultado_empate_acordo">Os dois lados combinaram o empate.</string>
+    <string name="resultado_empate_tempo">O tempo acabou, mas o outro lado não tinha como dar mate.</string>
+    <!-- Placar do PGN e duração: "0-1 · 2 lances" -->
+    <string name="resultado_placar">%1$s · %2$s</string>
+    <plurals name="resultado_lances">
+        <item quantity="one">%d lance</item>
+        <item quantity="other">%d lances</item>
+    </plurals>
+    <string name="resultado_ver_tabuleiro">Ver tabuleiro</string>
 </resources>

@@ -15,8 +15,8 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 
 | Situação | Passo |
 |---|---|
-| Último concluído | **25. Modo 2 jogadores local** (12/11/2026) |
-| Próximo | **26. Fim de partida** |
+| Último concluído | **26. Fim de partida** (12/11/2026) |
+| Próximo | **27. Salvar e retomar** |
 
 | Data | Passo | Evidência |
 |---|---|---|
@@ -45,6 +45,7 @@ Atualize esta seção ao concluir cada passo (data, passo, evidência).
 | 11/11/2026 | 23. Promoção | `:core:ui`: `SeletorPromocao` (balão com as 4 peças na cor de quem promove, nomes acessíveis em `strings.xml`) e `PromocaoPendente`; o `Tabuleiro` posiciona o balão sobre a casa, com rabicho. `:feature:partida`: `SelecaoDeLance.promocaoPendente` e `escolherPromocao` (resolve o `TODO(passo-23)`; tocar fora fecha sem jogar). Testes de domínio: promoção pendente, cada uma das 4 peças (parametrizado), por arrasto, cancelamento, rei recusado. Teste de UI (Robolectric): promove a dama, torre, bispo e cavalo tocando no balão pelo nome acessível, e fecha o balão tocando fora. Captura `tabuleiro-promocao.png`. |
 | 11/11/2026 | 24. Estado e ViewModel | `:core:dominio`: `EstadoPartida` imutável (posições derivadas do histórico), `ResultadoPartida`, `MotivoEmpate`, `ErroPartida` e os casos de uso `JogarLance`, `DesfazerLance` (recalcula do histórico) e `EncerrarPartida`; 13 testes (jogar, lance ilegal, mate, afogamento, desfazer e refazer igual, desfazer mate e abandono, abandono, acordo, empate pedido só quando vale). `:feature:partida`: `PartidaUiState`, `PartidaIntent`, `PartidaViewModel` (UDF, sem regra de xadrez; `SavedStateHandle` com lances em UCI até o passo 27), `TelaPartida` ligada ao ViewModel com botão Desfazer. `PartidaViewModelTest` com Turbine: 8 testes (estado inicial, lance, ilegal sem efeito, desfazer, mate, abandono e nova partida, tripla repetição, restauração). |
 | 12/11/2026 | 25. Modo 2 jogadores | Menu com relógio (sem, 5+3, 10+5, 15+10; Q9) e “girar o tabuleiro a cada lance”; painéis das brancas e das pretas com “sua vez”/“xeque!” e relógio (amarelo enquanto corre); faixa com o fim da partida; tabuleiro trava depois do fim; botão Nova partida. Domínio: `ControleDeTempo`, `Relogio` (8 testes), `Encerramento.TempoEsgotado` e `Arbitro.podeDarMate` (FIDE 6.9). ViewModel: relógio pausa fora de vista, restauração do tempo, 5 testes novos com tempo virtual. `TelaPartidaTest` (Robolectric) joga o mate do louco tocando na tela com o tabuleiro girando. No emulador `Pixel_7`, a mesma partida até o mate pelo `adb`: capturas `docs/visual/capturas/passo25-menu.png`, `passo25-girado.png`, `passo25-mate.png`. |
+| 12/11/2026 | 26. Fim de partida | Ações Desfazer, Empate e Desistir (fileira do wireframe) e ícone de menu em nanquim. Desistir pergunta o lado (modo local: qualquer um desiste) com "Continuar jogando" em destaque; Empate: quem tem a vez oferece e o outro aceita no aparelho, e o pedido por 50 lances ou repetição aparece quando a regra permite. Cartão de resultado (`CartaoDeResultado`): os dois reis reagem (vitória, derrota, empate), título do tipo de fim, motivo, placar do PGN e lances; "Ver tabuleiro" deixa a posição final à vista e "Resultado" reabre o cartão. `DialogoXadrezBruxo` e `CartaoXadrezBruxo` em `:core:ui`. `CartaoDeResultadoTest` percorre os 12 fins possíveis (mate de cada lado, desistência, tempo, 8 motivos de empate) e captura `resultado-mate.png` e `resultado-empate.png`; `TelaPartidaTest` cobre mate, desistência, empate combinado e pedido por repetição pela tela. No emulador: `docs/visual/capturas/passo26-resultado.png`, `passo26-empate.png`, `passo26-desistencia.png`. |
 
 ---
 

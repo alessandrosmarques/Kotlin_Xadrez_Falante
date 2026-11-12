@@ -120,11 +120,11 @@ class PartidaViewModelTest {
     }
 
     @Test
-    fun `deve abandonar pela cor de quem joga e comecar de novo`() {
+    fun `deve abandonar pela cor escolhida e comecar de novo`() {
         val viewModel = PartidaViewModel(SavedStateHandle())
         viewModel.jogar("e2e4")
 
-        viewModel.processar(PartidaIntent.Abandonar)
+        viewModel.processar(PartidaIntent.Abandonar(Cor.PRETA))
         viewModel.uiState.value.resultado shouldBe ResultadoPartida.Abandono(Cor.PRETA)
 
         viewModel.processar(PartidaIntent.NovaPartida)
