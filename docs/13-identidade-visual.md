@@ -48,6 +48,9 @@ Cores de apoio, usadas só na interface e com moderação: amarelo `#D4A63A` (se
 
 Os nomes ("Galopante", "Arquimago") e os números são só exemplos. Os textos reais vão para `strings.xml` e para o banco de falas.
 
+## Fim de partida (passo 26)
+O resultado aparece num cartão claro com contorno de nanquim, sobre a tela escurecida: os dois reis lado a lado reagem ao fim (quem venceu ergue os braços e sorri, quem perdeu fica cabisbaixo, no empate os dois ficam de mãos na cintura, sem graça), título em Kalam, motivo em azul caneta e placar em Shantell Sans. Diálogos de desistir e de empate usam o mesmo cartão (`DialogoXadrezBruxo`), nunca o `AlertDialog` padrão. Referências: `feature/partida/src/test/screenshots/resultado-*.png`.
+
 ## Inspiração
 
 Vídeo curto "A peça mais importante é a mais inútil" (YouTube Shorts, canal @RafaellaTuma, 62 s), analisado em 02/11/2026 por quadros capturados. **Usamos o estilo como inspiração; não copiar personagens, cenas, piadas nem a assinatura da autora.**

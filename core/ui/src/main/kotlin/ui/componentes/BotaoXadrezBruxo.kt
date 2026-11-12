@@ -1,6 +1,7 @@
 package io.github.alessandrosmarques.xadrezbruxo.ui.componentes
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +17,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
  * Botão no estilo dos cartões do wireframe: fundo claro, contorno de nanquim e cantos redondos.
  *
  * @param destaque `true` para a ação principal da tela (fundo amarelo, como o botão Dica).
+ * @param compacto menos espaço lateral, para caber uma fileira de ações (Desfazer, Empate, Desistir).
  */
 @Composable
 fun BotaoXadrezBruxo(
@@ -23,11 +25,18 @@ fun BotaoXadrezBruxo(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     destaque: Boolean = false,
+    compacto: Boolean = false,
 ) {
     val cores = MaterialTheme.colorScheme
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.defaultMinSize(minHeight = Medidas.alvoToque),
+        contentPadding =
+            if (compacto) {
+                PaddingValues(horizontal = Medidas.espacoItem / 2, vertical = Medidas.espacoItem / 2)
+            } else {
+                ButtonDefaults.ContentPadding
+            },
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(Medidas.contorno, cores.outline),
         colors =
@@ -36,7 +45,7 @@ fun BotaoXadrezBruxo(
                 contentColor = cores.onSurface,
             ),
     ) {
-        Text(text = texto, style = MaterialTheme.typography.labelLarge)
+        Text(text = texto, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
 

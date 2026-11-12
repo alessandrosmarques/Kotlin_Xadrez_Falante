@@ -1,6 +1,7 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado
 
 import io.github.alessandrosmarques.xadrezbruxo.regras.fim.Reivindicacao
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
 
 /** O que o jogador pede na tela da partida (fluxo unidirecional, doc 04). */
@@ -11,8 +12,8 @@ sealed interface PartidaIntent {
     /** Desfazer o último lance. */
     data object Desfazer : PartidaIntent
 
-    /** Quem joga desiste da partida. */
-    data object Abandonar : PartidaIntent
+    /** O lado [cor] desiste; no modo local qualquer um dos dois pode desistir. */
+    data class Abandonar(val cor: Cor) : PartidaIntent
 
     /** Os dois jogadores combinam o empate (modo local). */
     data object CombinarEmpate : PartidaIntent

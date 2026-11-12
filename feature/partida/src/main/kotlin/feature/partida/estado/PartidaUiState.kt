@@ -29,6 +29,7 @@ data class TempoNaTela(
  * @property empatesDisponiveis empates que quem joga pode pedir agora (50 lances, tripla repetição).
  * @property tempo relógio dos dois lados, ou `null` numa partida sem relógio.
  * @property girado tabuleiro visto pelo lado das pretas (pretas embaixo).
+ * @property meiosLances lances jogados, contando os dois lados separadamente.
  */
 data class PartidaUiState(
     val posicao: Posicao,
@@ -40,7 +41,12 @@ data class PartidaUiState(
     val empatesDisponiveis: Set<Reivindicacao>,
     val tempo: TempoNaTela? = null,
     val girado: Boolean = false,
-)
+    val meiosLances: Int = 0,
+) {
+    /** Lances completos, como no placar (um de cada lado conta como um). */
+    val lancesCompletos: Int
+        get() = (meiosLances + 1) / 2
+}
 
 /** Estado de tela do [EstadoPartida]. */
 internal fun EstadoPartida.paraUiState(
@@ -57,4 +63,5 @@ internal fun EstadoPartida.paraUiState(
         empatesDisponiveis = if (acabou) emptySet() else situacao.reivindicacoes,
         tempo = tempo,
         girado = girado,
+        meiosLances = lances.size,
     )
