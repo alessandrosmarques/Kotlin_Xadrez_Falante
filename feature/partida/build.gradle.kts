@@ -2,6 +2,8 @@
 plugins {
     alias(libs.plugins.xadrezbruxo.android.library)
     alias(libs.plugins.xadrezbruxo.android.compose)
+    // ViewModel com o repositório injetado (passo 27)
+    alias(libs.plugins.xadrezbruxo.android.hilt)
     // Capturas do cartão de resultado (passo 26), como no :core:ui
     alias(libs.plugins.roborazzi)
 }
@@ -18,6 +20,7 @@ roborazzi {
 dependencies {
     implementation(project(":core:dominio"))
     implementation(project(":core:ui"))
+    implementation(libs.androidx.hilt.navigation.compose)
 
     // PartidaViewModel (passo 24): ViewModel, viewModel() no Compose e coleta do StateFlow
     implementation(libs.androidx.lifecycle.viewmodel)

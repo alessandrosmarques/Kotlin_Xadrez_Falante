@@ -126,7 +126,7 @@ internal fun violacoesDeArquitetura(
             alvo == MODULO_DE_TESTES && !ehConfiguracaoDeTeste(configuracao) ->
                 violacoes += "$MODULO_DE_TESTES só entra nos testes ($configuracao → $alvo)"
             alvo == MODULO_DE_TESTES -> Unit
-            // O módulo de teste instrumentado (:benchmark) instala e mede o app; não usa código dele
+            // Os módulos de teste instrumentado (:benchmark, :e2e) instalam e controlam o app; não usam código dele
             alvo == ":app" && configuracao == CONFIGURACAO_APP_TESTADO -> Unit
             alvo == ":app" ->
                 violacoes += "nenhum módulo pode depender de :app ($configuracao → $alvo)"

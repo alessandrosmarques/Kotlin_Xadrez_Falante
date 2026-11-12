@@ -1,0 +1,50 @@
+package io.github.alessandrosmarques.xadrezbruxo.dominio.partida
+
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * Partida como fica gravada no aparelho (RF-07, doc 08): o suficiente para refazer o estado
+ * exatamente como estava. A posição não é gravada, é refeita dos lances (doc 04, RNF-12).
+ *
+ * @property id identificador no banco; 0 antes de gravar.
+ * @property fenInicial posição de partida em FEN.
+ * @property lances lances em UCI (`e2e4`, `e7e8q`), na ordem.
+ * @property resultado como acabou, ou `null` se continua.
+ * @property tempoBrancasMs tempo restante das brancas, ou `null` sem relógio.
+ * @property tempoPretasMs idem para as pretas.
+ */
+data class PartidaSalva(
+    val id: Long = 0,
+    val controle: ControleDeTempo,
+    val girar: Boolean,
+    val semente: Long,
+    val fenInicial: String,
+    val lances: List<String> = emptyList(),
+    val resultado: ResultadoPartida? = null,
+    val tempoBrancasMs: Long? = null,
+    val tempoPretasMs: Long? = null,
+)
+
+/**
+ * Onde as partidas ficam guardadas. O domínio só conhece esta interface; a implementação com Room
+ * fica em `:core:dados` (doc 04).
+ */
+interface RepositorioDePartidas {
+    /**
+     * Grava uma partida nova e devolve o id. Na mesma transação, a partida que estava em andamento
+     * (se houver) passa a interrompida: há no máximo uma em andamento (doc 08).
+     */
+    suspend fun iniciar(partida: PartidaSalva): Long
+
+    /** Grava o estado atual da partida [partida] (lances, tempo, resultado). */
+    suspend fun salvar(partida: PartidaSalva)
+
+    /** A partida de id [id], ou `null` se não existe. */
+    suspend fun buscar(id: Long): PartidaSalva?
+
+    /** A partida em andamento (sem resultado e não interrompida), se houver. */
+    suspend fun emAndamento(): PartidaSalva?
+
+    /** Se há partida em andamento, atualizado a cada gravação (o menu mostra "Continuar"). */
+    fun existeEmAndamento(): Flow<Boolean>
+}

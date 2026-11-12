@@ -1,6 +1,9 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.menu
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -32,7 +35,12 @@ class TelaMenuTest {
         var escolha: Pair<ControleDeTempo, Boolean>? = null
         compose.setContent {
             XadrezBruxoTheme {
-                TelaMenu(onNovaPartida = { controle, girar -> escolha = controle to girar })
+                ConteudoDoMenu(podeContinuar = false, onNovaPartida = {
+                    controle,
+                    girar,
+                    ->
+                    escolha = controle to girar
+                }, onContinuar = {})
             }
         }
         compose.onNodeWithText(contexto.getString(R.string.menu_titulo)).assertIsDisplayed()
@@ -49,7 +57,12 @@ class TelaMenuTest {
         var escolha: Pair<ControleDeTempo, Boolean>? = null
         compose.setContent {
             XadrezBruxoTheme {
-                TelaMenu(onNovaPartida = { controle, girar -> escolha = controle to girar })
+                ConteudoDoMenu(podeContinuar = false, onNovaPartida = {
+                    controle,
+                    girar,
+                    ->
+                    escolha = controle to girar
+                }, onContinuar = {})
             }
         }
 
@@ -58,5 +71,22 @@ class TelaMenuTest {
         compose.onNodeWithText(contexto.getString(R.string.menu_nova_partida)).performClick()
 
         escolha shouldBe (ControleDeTempo.DEZ_MAIS_CINCO to true)
+    }
+
+    @Test
+    fun `deve mostrar continuar so quando ha partida em andamento`() {
+        var continuou = 0
+        var podeContinuar by mutableStateOf(false)
+        compose.setContent {
+            XadrezBruxoTheme {
+                ConteudoDoMenu(podeContinuar, onNovaPartida = { _, _ -> }, onContinuar = { continuou++ })
+            }
+        }
+        compose.onNodeWithText(contexto.getString(R.string.menu_continuar)).assertDoesNotExist()
+
+        podeContinuar = true
+        compose.onNodeWithText(contexto.getString(R.string.menu_continuar)).performClick()
+
+        continuou shouldBe 1
     }
 }

@@ -16,6 +16,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonico
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.TAG_CARTAO_RESULTADO
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
@@ -42,7 +43,12 @@ class TelaPartidaTest {
     val compose = createComposeRule()
 
     private val contexto = ApplicationProvider.getApplicationContext<Context>()
-    private val viewModel = PartidaViewModel(SavedStateHandle(mapOf(ARGUMENTO_GIRAR to true))) { 0L }
+    private val viewModel =
+        PartidaViewModel(
+            SavedStateHandle(mapOf(ARGUMENTO_GIRAR to true)),
+            RepositorioEmMemoria(),
+            RelogioMonotonico { 0L },
+        )
 
     @Before
     fun abrirTela() {

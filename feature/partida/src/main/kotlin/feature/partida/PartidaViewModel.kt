@@ -1,9 +1,9 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 
-import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.DesfazerLance
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.Encerramento
@@ -11,21 +11,29 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EncerrarPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ErroPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EstadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.JogarLance
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.PartidaSalva
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.Relogio
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonico
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RetomarPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaUiState
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.TempoNaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraUiState
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
-import io.github.alessandrosmarques.xadrezbruxo.regras.fim.Reivindicacao
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
+import io.github.alessandrosmarques.xadrezbruxo.regras.notacao.Fen
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import javax.inject.Inject
+import kotlin.random.Random
 
 /**
  * Argumento da rota da partida com o nome do [ControleDeTempo]. O `:app` declara a rota com uma
@@ -36,11 +44,13 @@ const val ARGUMENTO_CONTROLE_DE_TEMPO = "controleDeTempo"
 /** Argumento da rota: girar o tabuleiro para quem joga a cada lance (RF-12). */
 const val ARGUMENTO_GIRAR = "girarACadaLance"
 
-private const val CHAVE_LANCES = "lances"
-private const val CHAVE_ENCERRAMENTO = "encerramento"
-private const val CHAVE_RELOGIO = "relogio"
+/** Argumento da rota: continuar a partida em andamento em vez de começar outra (RF-07). */
+const val ARGUMENTO_CONTINUAR = "continuar"
 
-/** De quanto em quanto tempo o relógio na tela é atualizado (décimos aparecem no fim do tempo). */
+/** Id da partida aberta nesta tela, guardado para o processo recriado reabrir a mesma. */
+private const val CHAVE_PARTIDA = "partidaId"
+
+/** De quanto em quanto tempo o relógio na tela é atualizado. */
 private const val INTERVALO_DO_RELOGIO_MS = 100L
 
 /**
@@ -48,39 +58,61 @@ private const val INTERVALO_DO_RELOGIO_MS = 100L
  * domínio e expõe [uiState]. Não tem regra de xadrez: legalidade, fim e empates vêm do domínio.
  *
  * Modo 2 jogadores no mesmo aparelho (passo 25): opcionalmente gira o tabuleiro para quem joga e
- * usa um [Relogio] com o ritmo escolhido. O relógio só corre com a tela visível ([PartidaIntent.Retomar])
- * e a partida em andamento; o tempo vem de [agora], um relógio monotônico trocado nos testes.
+ * usa um [Relogio] com o ritmo escolhido. O relógio só corre com a tela visível
+ * ([PartidaIntent.Retomar]) e a partida em andamento.
  *
- * Os lances (em UCI), o encerramento e o tempo restante ficam no [SavedStateHandle] para a partida
- * sobreviver à rotação e ao processo recriado; a gravação em banco de dados entra no passo 27.
+ * Salvar e retomar (passo 27, RF-07): a partida vem do [repositorio] (a em andamento, a deste id
+ * depois de o processo ser recriado, ou uma nova) e é gravada a cada lance, fim e pausa. As
+ * gravações passam por um [Mutex], na ordem em que aconteceram. Até a partida carregar, as ações
+ * do jogador são ignoradas.
  *
  * Erros esperados (lance ilegal, nada para desfazer) não mudam nada nem mostram mensagem: o
  * jogador nunca é punido por um toque errado (doc 15 §13).
  */
+@HiltViewModel
 class PartidaViewModel
-    @JvmOverloads
+    @Inject
     constructor(
         private val estadoSalvo: SavedStateHandle,
-        private val agora: () -> Long = SystemClock::elapsedRealtime,
+        private val repositorio: RepositorioDePartidas,
+        private val relogioMonotonico: RelogioMonotonico,
     ) : ViewModel() {
         private val jogarLance = JogarLance()
         private val desfazerLance = DesfazerLance()
         private val encerrarPartida = EncerrarPartida()
+        private val retomarPartida = RetomarPartida(jogarLance)
 
-        private val controle = ControleDeTempo.doNome(estadoSalvo[ARGUMENTO_CONTROLE_DE_TEMPO])
-        private val girar: Boolean = estadoSalvo[ARGUMENTO_GIRAR] ?: false
-
-        private var estado: EstadoPartida = restaurar()
-        private var relogio: Relogio? = restaurarRelogio()
+        private var controle = ControleDeTempo.doNome(estadoSalvo[ARGUMENTO_CONTROLE_DE_TEMPO])
+        private var girar: Boolean = estadoSalvo[ARGUMENTO_GIRAR] ?: false
+        private var partidaId: Long? = estadoSalvo[CHAVE_PARTIDA]
+        private var estado: EstadoPartida = EstadoPartida.doHistorico()
+        private var relogio: Relogio? = null
+        private var carregada = false
         private var visivel = false
         private var contagem: Job? = null
+        private val gravacoes = Mutex()
         private val estadoDaTela = MutableStateFlow(montarUiState())
 
         /** Estado atual da tela. */
         val uiState: StateFlow<PartidaUiState> = estadoDaTela.asStateFlow()
 
+        init {
+            viewModelScope.launch { carregar() }
+        }
+
         /** Trata uma ação do jogador. */
         fun processar(intent: PartidaIntent) {
+            when (intent) {
+                PartidaIntent.Pausar -> visivel = false
+                PartidaIntent.Retomar -> visivel = true
+                else -> if (carregada) aplicarIntent(intent) else return
+            }
+            sincronizarRelogio()
+            if (intent != PartidaIntent.Retomar) gravar()
+            publicar()
+        }
+
+        private fun aplicarIntent(intent: PartidaIntent) {
             when (intent) {
                 is PartidaIntent.Jogar -> aplicar(jogarLance(estado, intent.lance)) { it.aposLance(agora()) }
                 PartidaIntent.Desfazer -> desfazer()
@@ -88,23 +120,16 @@ class PartidaViewModel
                 PartidaIntent.CombinarEmpate -> encerrar(Encerramento.EmpateCombinado)
                 is PartidaIntent.PedirEmpate -> encerrar(Encerramento.Reivindicar(intent.reivindicacao))
                 PartidaIntent.NovaPartida -> novaPartida()
-                PartidaIntent.Pausar -> visivel = false
-                PartidaIntent.Retomar -> visivel = true
+                PartidaIntent.Pausar, PartidaIntent.Retomar -> Unit
             }
-            sincronizarRelogio()
-            publicar()
         }
+
+        private fun agora(): Long = relogioMonotonico.agora()
 
         private fun desfazer() {
             // Desfazer a queda da bandeira traria de volta um relógio zerado, que cairia de novo
             if (estado.resultado is ResultadoPartida.TempoEsgotado) return
             aplicar(desfazerLance(estado)) { it.passarPara(it.vez.oposta, agora()) }
-        }
-
-        private fun novaPartida() {
-            estadoSalvo.remove<String>(CHAVE_ENCERRAMENTO)
-            relogio = if (controle.temRelogio) Relogio.novo(controle) else null
-            atualizar(EstadoPartida.doHistorico())
         }
 
         /** Aplica o [resultado] de um caso de uso e, se deu certo, ajusta o relógio com [noRelogio]. */
@@ -113,31 +138,103 @@ class PartidaViewModel
             noRelogio: (Relogio) -> Relogio,
         ) {
             val novo = resultado.valorOuNull() ?: return
-            // Jogar ou desfazer reabre a partida: o encerramento salvo deixa de valer
-            if (!novo.acabou) estadoSalvo.remove<String>(CHAVE_ENCERRAMENTO)
             relogio = relogio?.let(noRelogio)
-            atualizar(novo)
+            estado = novo
         }
 
         private fun encerrar(encerramento: Encerramento) {
-            val novo = encerrarPartida(estado, encerramento).valorOuNull() ?: return
-            estadoSalvo[CHAVE_ENCERRAMENTO] = gravar(encerramento)
-            atualizar(novo)
+            estado = encerrarPartida(estado, encerramento).valorOuNull() ?: return
         }
 
-        private fun atualizar(novo: EstadoPartida) {
-            estado = novo
-            estadoSalvo[CHAVE_LANCES] = ArrayList(novo.lances.map { it.uci })
+        /** Começa outra partida com o mesmo ritmo e o mesmo giro; a gravada fica no histórico. */
+        private fun novaPartida() {
+            prepararNova()
+            val dados = paraGravar()
+            viewModelScope.launch { gravacoes.withLock { guardarId(repositorio.iniciar(dados)) } }
         }
 
-        /** Põe o relógio para correr ou parar conforme a tela e a partida, e grava o tempo restante. */
+        private fun prepararNova() {
+            estado = EstadoPartida.doHistorico(semente = Random.nextLong())
+            relogio = if (controle.temRelogio) Relogio.novo(controle) else null
+        }
+
+        /**
+         * Abre a partida desta tela: a do id guardado (processo recriado), a em andamento
+         * ("Continuar") ou uma nova, gravada antes de qualquer lance.
+         */
+        private suspend fun carregar() {
+            val continuar: Boolean = estadoSalvo[ARGUMENTO_CONTINUAR] ?: false
+            val salva = partidaId?.let { repositorio.buscar(it) } ?: if (continuar) repositorio.emAndamento() else null
+            val retomada = salva?.let { retomarPartida(it).valorOuNull() }
+            if (salva != null && retomada != null) {
+                adotar(salva, retomada)
+            } else {
+                // Sem partida para continuar (ou registro corrompido): começa outra
+                prepararNova()
+                gravacoes.withLock { guardarId(repositorio.iniciar(paraGravar())) }
+            }
+            carregada = true
+            sincronizarRelogio()
+            publicar()
+        }
+
+        private fun adotar(
+            salva: PartidaSalva,
+            retomada: EstadoPartida,
+        ) {
+            controle = salva.controle
+            girar = salva.girar
+            estado = retomada
+            guardarId(salva.id)
+            relogio =
+                if (controle.temRelogio) {
+                    Relogio(
+                        controle = controle,
+                        restanteBrancasMs = salva.tempoBrancasMs ?: controle.inicialMs,
+                        restantePretasMs = salva.tempoPretasMs ?: controle.inicialMs,
+                        vez = retomada.posicao.vez,
+                    )
+                } else {
+                    null
+                }
+        }
+
+        private fun guardarId(id: Long) {
+            partidaId = id
+            estadoSalvo[CHAVE_PARTIDA] = id
+        }
+
+        /** Grava o estado atual em segundo plano, depois das gravações anteriores. */
+        private fun gravar() {
+            val dados = paraGravar()
+            viewModelScope.launch {
+                gravacoes.withLock {
+                    // O id lido aqui já é o da partida nova, se uma acabou de ser iniciada
+                    val id = partidaId ?: return@withLock
+                    repositorio.salvar(dados.copy(id = id))
+                }
+            }
+        }
+
+        private fun paraGravar(): PartidaSalva {
+            val instante = relogio?.let { agora() }
+            return PartidaSalva(
+                controle = controle,
+                girar = girar,
+                semente = estado.semente,
+                fenInicial = Fen.escrever(estado.inicial),
+                lances = estado.lances.map { it.uci },
+                resultado = estado.resultado,
+                tempoBrancasMs = instante?.let { relogio?.restante(Cor.BRANCA, it) },
+                tempoPretasMs = instante?.let { relogio?.restante(Cor.PRETA, it) },
+            )
+        }
+
+        /** Põe o relógio para correr ou parar conforme a tela e a partida. */
         private fun sincronizarRelogio() {
             val atual = relogio ?: return
-            val instante = agora()
-            val deveCorrer = visivel && !estado.acabou
-            relogio = if (deveCorrer) atual.iniciar(instante) else atual.pausar(instante)
-            estadoSalvo[CHAVE_RELOGIO] =
-                longArrayOf(atual.restante(Cor.BRANCA, instante), atual.restante(Cor.PRETA, instante))
+            val deveCorrer = carregada && visivel && !estado.acabou
+            relogio = if (deveCorrer) atual.iniciar(agora()) else atual.pausar(agora())
             if (deveCorrer && contagem?.isActive != true) {
                 contagem = viewModelScope.launch { contar() }
             } else if (!deveCorrer) {
@@ -155,6 +252,7 @@ class PartidaViewModel
                 if (semTempo != null) {
                     encerrar(Encerramento.TempoEsgotado(semTempo))
                     sincronizarRelogio()
+                    gravar()
                 }
                 publicar()
                 if (semTempo != null) return
@@ -165,58 +263,25 @@ class PartidaViewModel
             estadoDaTela.value = montarUiState()
         }
 
+        /** Parte do estado de tela que só muda com a partida (não a cada décimo do relógio). */
+        private var baseDaTela: Pair<EstadoPartida, PartidaUiState>? = null
+
         private fun montarUiState(): PartidaUiState {
-            val instante = relogio?.let { agora() }
+            // Notação, xeque e empates disponíveis custam geração de lances: só refaz se a partida mudou
+            val base =
+                baseDaTela?.takeIf { it.first === estado }?.second
+                    ?: estado.paraUiState().also { baseDaTela = estado to it }
             val tempo =
                 relogio?.let { r ->
-                    val t = requireNotNull(instante)
-                    TempoNaTela(r.restante(Cor.BRANCA, t), r.restante(Cor.PRETA, t), correndo = r.correndo)
+                    val instante = agora()
+                    TempoNaTela(
+                        r.restante(Cor.BRANCA, instante),
+                        r.restante(Cor.PRETA, instante),
+                        correndo = r.correndo,
+                    )
                 }
             // Sem girar, as brancas ficam embaixo; girando, quem tem a vez fica embaixo
             val girado = girar && estado.posicao.vez == Cor.PRETA
-            return estado.paraUiState(tempo = tempo, girado = girado)
-        }
-
-        /** Partida salva (lances em UCI e encerramento), refeita pelos mesmos casos de uso. */
-        private fun restaurar(): EstadoPartida {
-            val lances = estadoSalvo.get<ArrayList<String>>(CHAVE_LANCES).orEmpty()
-            val jogada =
-                lances.fold(EstadoPartida.doHistorico()) { atual, uci ->
-                    jogarLance(atual, uci).valorOuNull() ?: atual
-                }
-            val encerramento = estadoSalvo.get<String>(CHAVE_ENCERRAMENTO)?.let(::ler) ?: return jogada
-            return encerrarPartida(jogada, encerramento).valorOuNull() ?: jogada
-        }
-
-        /** Relógio parado com o tempo salvo, ou cheio numa partida nova; `null` sem relógio. */
-        private fun restaurarRelogio(): Relogio? {
-            if (!controle.temRelogio) return null
-            val salvo = estadoSalvo.get<LongArray>(CHAVE_RELOGIO)
-            val novo = Relogio.novo(controle)
-            return novo.copy(
-                restanteBrancasMs = salvo?.getOrNull(0) ?: novo.restanteBrancasMs,
-                restantePretasMs = salvo?.getOrNull(1) ?: novo.restantePretasMs,
-                vez = estado.posicao.vez,
-            )
-        }
-
-        // O encerramento vai para o SavedStateHandle como texto simples ("abandono:BRANCA")
-        private fun gravar(encerramento: Encerramento): String =
-            when (encerramento) {
-                is Encerramento.Abandonar -> "abandono:${encerramento.cor.name}"
-                Encerramento.EmpateCombinado -> "acordo"
-                is Encerramento.Reivindicar -> "empate:${encerramento.reivindicacao.name}"
-                is Encerramento.TempoEsgotado -> "tempo:${encerramento.cor.name}"
-            }
-
-        private fun ler(texto: String): Encerramento? {
-            val (tipo, valor) = texto.split(':', limit = 2).let { it[0] to it.getOrNull(1) }
-            return when (tipo) {
-                "abandono" -> valor?.let { Encerramento.Abandonar(Cor.valueOf(it)) }
-                "acordo" -> Encerramento.EmpateCombinado
-                "empate" -> valor?.let { Encerramento.Reivindicar(Reivindicacao.valueOf(it)) }
-                "tempo" -> valor?.let { Encerramento.TempoEsgotado(Cor.valueOf(it)) }
-                else -> null
-            }
+            return base.copy(tempo = tempo, girado = girado, carregada = carregada)
         }
     }

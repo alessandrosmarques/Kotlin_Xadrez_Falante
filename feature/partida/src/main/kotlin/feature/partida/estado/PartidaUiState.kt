@@ -6,6 +6,7 @@ import io.github.alessandrosmarques.xadrezbruxo.regras.fim.Reivindicacao
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Posicao
+import io.github.alessandrosmarques.xadrezbruxo.regras.notacao.San
 
 /**
  * Tempo de cada lado no relógio, em milissegundos, no instante em que o estado foi montado.
@@ -30,6 +31,8 @@ data class TempoNaTela(
  * @property tempo relógio dos dois lados, ou `null` numa partida sem relógio.
  * @property girado tabuleiro visto pelo lado das pretas (pretas embaixo).
  * @property meiosLances lances jogados, contando os dois lados separadamente.
+ * @property lancesSan os lances em notação algébrica em português (`e4`, `Cf3`, `O-O`), na ordem.
+ * @property carregada `false` enquanto a partida gravada ainda está sendo lida (passo 27).
  */
 data class PartidaUiState(
     val posicao: Posicao,
@@ -42,6 +45,8 @@ data class PartidaUiState(
     val tempo: TempoNaTela? = null,
     val girado: Boolean = false,
     val meiosLances: Int = 0,
+    val lancesSan: List<String> = emptyList(),
+    val carregada: Boolean = true,
 ) {
     /** Lances completos, como no placar (um de cada lado conta como um). */
     val lancesCompletos: Int
@@ -52,6 +57,7 @@ data class PartidaUiState(
 internal fun EstadoPartida.paraUiState(
     tempo: TempoNaTela? = null,
     girado: Boolean = false,
+    carregada: Boolean = true,
 ): PartidaUiState =
     PartidaUiState(
         posicao = posicao,
@@ -64,4 +70,7 @@ internal fun EstadoPartida.paraUiState(
         tempo = tempo,
         girado = girado,
         meiosLances = lances.size,
+        // Cada lance é escrito na posição de antes dele (desambiguação, xeque e mate)
+        lancesSan = lances.mapIndexed { i, lance -> San.escrever(posicoes[i], lance) },
+        carregada = carregada,
     )

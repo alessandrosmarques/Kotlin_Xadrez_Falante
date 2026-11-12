@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Módulo de teste: não declara permissões; só controla o app instalado (passo 27). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Desde o Android 11 um app só enxerga outro que declare aqui: o teste abre o jogo pelo ícone -->
+    <queries>
+        <package android:name="io.github.alessandrosmarques.xadrezbruxo" />
+    </queries>
+</manifest>

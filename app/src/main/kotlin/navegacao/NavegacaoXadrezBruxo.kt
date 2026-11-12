@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.TelaMenu
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_CONTINUAR
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_CONTROLE_DE_TEMPO
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_GIRAR
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.TelaPartida
@@ -18,14 +19,17 @@ data object RotaMenu
 
 /**
  * Destino: tela da partida. Os nomes das propriedades são as chaves que o `PartidaViewModel` lê no
- * `SavedStateHandle` ([ARGUMENTO_CONTROLE_DE_TEMPO], [ARGUMENTO_GIRAR]): mudar um exige mudar o outro.
+ * `SavedStateHandle` ([ARGUMENTO_CONTROLE_DE_TEMPO], [ARGUMENTO_GIRAR], [ARGUMENTO_CONTINUAR]):
+ * mudar um exige mudar o outro.
  *
  * @property controleDeTempo nome do [ControleDeTempo] (texto, para a rota não precisar de NavType próprio).
+ * @property continuar abrir a partida em andamento gravada em vez de começar outra (passo 27).
  */
 @Serializable
 data class RotaPartida(
     val controleDeTempo: String = ControleDeTempo.SEM_RELOGIO.name,
     val girarACadaLance: Boolean = false,
+    val continuar: Boolean = false,
 )
 
 /**
@@ -37,7 +41,10 @@ fun NavegacaoXadrezBruxo(modifier: Modifier = Modifier) {
     val navegador = rememberNavController()
     NavHost(navController = navegador, startDestination = RotaMenu, modifier = modifier) {
         composable<RotaMenu> {
-            TelaMenu(onNovaPartida = { controle, girar -> navegador.navigate(RotaPartida(controle.name, girar)) })
+            TelaMenu(
+                onNovaPartida = { controle, girar -> navegador.navigate(RotaPartida(controle.name, girar)) },
+                onContinuar = { navegador.navigate(RotaPartida(continuar = true)) },
+            )
         }
         composable<RotaPartida> {
             TelaPartida(onVoltar = { navegador.popBackStack() })
