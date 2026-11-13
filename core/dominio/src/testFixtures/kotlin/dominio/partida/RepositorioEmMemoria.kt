@@ -1,16 +1,19 @@
-package io.github.alessandrosmarques.xadrezbruxo.feature.partida
+package io.github.alessandrosmarques.xadrezbruxo.dominio.partida
 
-import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.PartidaSalva
-import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 /**
- * Repositório de partidas em memória para os testes da tela e do ViewModel: mesmo contrato do
- * Room (uma em andamento, a anterior vira interrompida), sem banco.
+ * Repositório de partidas em memória para os testes das telas e dos ViewModels (test fixtures do
+ * `:core:dominio`): mesmo contrato do Room (uma em andamento, a anterior vira interrompida, lista da
+ * mais recente para a mais antiga), sem banco.
+ *
+ * @param agora hora de início de cada partida, em milissegundos.
  */
-class RepositorioEmMemoria : RepositorioDePartidas {
+class RepositorioEmMemoria(private val agora: () -> Long = { 0L }) : RepositorioDePartidas {
+    private val inicios = mutableMapOf<Long, Long>()
+
     /** Partidas gravadas, por id, e se cada uma está em andamento. */
     private val partidas = MutableStateFlow<Map<Long, Pair<PartidaSalva, Boolean>>>(emptyMap())
 
@@ -20,6 +23,7 @@ class RepositorioEmMemoria : RepositorioDePartidas {
 
     override suspend fun iniciar(partida: PartidaSalva): Long {
         val id = (partidas.value.keys.maxOrNull() ?: 0L) + 1
+        inicios[id] = agora()
         val interrompidas = partidas.value.mapValues { (_, par) -> par.first to false }
         partidas.value = interrompidas + (id to (partida.copy(id = id) to (partida.resultado == null)))
         return id
@@ -38,4 +42,19 @@ class RepositorioEmMemoria : RepositorioDePartidas {
             ?.first
 
     override fun existeEmAndamento(): Flow<Boolean> = partidas.map { mapa -> mapa.values.any { it.second } }
+
+    override fun listar(): Flow<List<ResumoDePartida>> =
+        partidas.map { mapa ->
+            mapa.values
+                .map { (partida, emAndamento) ->
+                    ResumoDePartida(
+                        id = partida.id,
+                        iniciadaEm = inicios[partida.id] ?: 0L,
+                        controle = partida.controle,
+                        meiosLances = partida.lances.size,
+                        resultado = partida.resultado,
+                        emAndamento = emAndamento,
+                    )
+                }.sortedWith(compareByDescending<ResumoDePartida> { it.iniciadaEm }.thenByDescending { it.id })
+        }
 }

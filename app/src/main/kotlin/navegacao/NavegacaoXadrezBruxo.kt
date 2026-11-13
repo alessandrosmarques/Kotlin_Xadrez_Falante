@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.TelaMenu
+import io.github.alessandrosmarques.xadrezbruxo.feature.menu.historico.TelaHistorico
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_CONTINUAR
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_CONTROLE_DE_TEMPO
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_GIRAR
@@ -16,6 +17,10 @@ import kotlinx.serialization.Serializable
 /** Destino: menu inicial. */
 @Serializable
 data object RotaMenu
+
+/** Destino: partidas jogadas e exportação PGN (passo 28). */
+@Serializable
+data object RotaHistorico
 
 /**
  * Destino: tela da partida. Os nomes das propriedades são as chaves que o `PartidaViewModel` lê no
@@ -44,7 +49,11 @@ fun NavegacaoXadrezBruxo(modifier: Modifier = Modifier) {
             TelaMenu(
                 onNovaPartida = { controle, girar -> navegador.navigate(RotaPartida(controle.name, girar)) },
                 onContinuar = { navegador.navigate(RotaPartida(continuar = true)) },
+                onHistorico = { navegador.navigate(RotaHistorico) },
             )
+        }
+        composable<RotaHistorico> {
+            TelaHistorico(onVoltar = { navegador.popBackStack() })
         }
         composable<RotaPartida> {
             TelaPartida(onVoltar = { navegador.popBackStack() })

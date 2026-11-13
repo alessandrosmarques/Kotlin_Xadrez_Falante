@@ -49,10 +49,11 @@ Módulo `:benchmark` (`com.android.test`, Macrobenchmark 1.5.0 e UiAutomator 2.4
 ```
 O resultado fica em `benchmark/build/outputs/connected_android_test_additional_output/`.
 
-## Testes de ponta a ponta (passo 27)
-Módulo `:e2e` (`com.android.test` que se instrumenta sozinho, UiAutomator 2.4.1 e `androidx.test:runner` 1.7.0, Apache-2.0), fora do CI porque precisa de emulador. Roda num processo separado do app, por isso consegue matá-lo e abri-lo de novo. `RetomarPartidaTest`:
+## Testes de ponta a ponta (passos 27 e 28)
+Módulo `:e2e` (`com.android.test` que se instrumenta sozinho, UiAutomator 2.4.1 e `androidx.test:runner` 1.7.0, Apache-2.0), fora do CI porque precisa de emulador. Roda num processo separado do app, por isso consegue matá-lo e abri-lo de novo. `FluxosDaPartidaTest`:
 - **processo morto em segundo plano:** joga 1.e4 e5 2.Cf3, vai para a tela inicial, mata o processo com `am kill` (como o sistema faz por falta de memória), abre o app de novo e confere a faixa de lances e o próximo lance;
-- **app fechado de vez:** `am force-stop`, abre o app, toca em "Continuar partida" e confere o mesmo.
+- **app fechado de vez:** `am force-stop`, abre o app, toca em "Continuar partida" e confere o mesmo;
+- **exportar PGN (passo 28):** do histórico, "Compartilhar PGN" abre o Sharesheet com o arquivo `.pgn`, o app continua vivo e o arquivo tem os lances. Esse teste pegou um regex do `Pgn.kt` que a JVM aceita e o Android (ICU) recusa: o app fechava ao exportar.
 
 Cada teste começa com `pm clear` (sem partida gravada).
 ```powershell
@@ -60,6 +61,9 @@ Cada teste começa com `pm clear` (sem partida gravada).
 .\gradlew.bat :e2e:connectedDebugAndroidTest
 ```
 O resultado fica em `e2e/build/outputs/androidTest-results/connected/debug/`. Confira o XML: se a instrumentação nem começa (por exemplo, falta do executor), o Gradle pode terminar com "BUILD SUCCESSFUL" e um único caso `testRunFailed`.
+
+## PGN em outro programa (passo 28)
+O PGN exportado é conferido por um leitor independente do nosso: o gerador de lances em Python da habilidade do Copilot (`copilot-studio/narrador-xadrez-bruxo/scripts/xadrez.py`, validado por perft), que aplica cada SAN num tabuleiro próprio. O `ExportarPgnTest` grava exemplos em `core/dominio/build/pgn-exportado/` (en passant, promoção, os dois roques, várias partidas num arquivo), e o arquivo que o app gravou no emulador está em `docs/visual/capturas/passo28-exportado.pgn`. Os três passaram, com os lances legais e o resultado certo. Para conferir num programa comum, abra o arquivo no Lichess (Ferramentas → Importar partida) ou no SCID.
 
 Resultado em 11/11/2026, emulador `Pixel_7` (Android 16, x86_64, GPU do host), 5 repetições, 1.588 quadros:
 

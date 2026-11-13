@@ -63,6 +63,10 @@ interface PartidaDao {
     @Query("SELECT * FROM partida WHERE emAndamento = 1 ORDER BY id DESC LIMIT 1")
     suspend fun emAndamento(): PartidaEntidade?
 
+    /** Todas as partidas, da mais recente para a mais antiga; reemite a cada mudança. */
+    @Query("SELECT * FROM partida ORDER BY iniciadaEm DESC, id DESC")
+    fun listar(): Flow<List<PartidaEntidade>>
+
     /** Se há partida em andamento; o Room reemite a cada mudança na tabela. */
     @Query("SELECT EXISTS(SELECT 1 FROM partida WHERE emAndamento = 1)")
     fun existeEmAndamento(): Flow<Boolean>

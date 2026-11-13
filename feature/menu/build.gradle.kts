@@ -12,8 +12,11 @@ android {
 
 dependencies {
     implementation(project(":core:dominio"))
+    testImplementation(testFixtures(project(":core:dominio")))
     implementation(project(":core:ui"))
     implementation(libs.androidx.hilt.navigation.compose)
+    // FileProvider do compartilhamento do PGN (passo 28)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
 }

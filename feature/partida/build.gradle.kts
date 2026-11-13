@@ -19,6 +19,7 @@ roborazzi {
 
 dependencies {
     implementation(project(":core:dominio"))
+    testImplementation(testFixtures(project(":core:dominio")))
     implementation(project(":core:ui"))
     implementation(libs.androidx.hilt.navigation.compose)
 
