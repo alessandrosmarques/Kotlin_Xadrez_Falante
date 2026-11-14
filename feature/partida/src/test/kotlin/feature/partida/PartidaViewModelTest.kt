@@ -195,7 +195,7 @@ class PartidaViewModelTest {
                 novoViewModel(
                     SavedStateHandle(
                         mapOf(
-                            ARGUMENTO_CONTROLE_DE_TEMPO to ControleDeTempo.DEZ_MAIS_CINCO.name,
+                            ARGUMENTO_CONTROLE_DE_TEMPO to ControleDeTempo.DEZ_MAIS_CINCO.codigo,
                             ARGUMENTO_GIRAR to true,
                         ),
                     ),
@@ -244,7 +244,7 @@ class PartidaViewModelTest {
             agora: () -> Long,
             girar: Boolean = false,
         ) = novoViewModel(
-            SavedStateHandle(mapOf(ARGUMENTO_CONTROLE_DE_TEMPO to controle.name, ARGUMENTO_GIRAR to girar)),
+            SavedStateHandle(mapOf(ARGUMENTO_CONTROLE_DE_TEMPO to controle.codigo, ARGUMENTO_GIRAR to girar)),
             agora,
         )
 
@@ -323,7 +323,7 @@ class PartidaViewModelTest {
         fun `deve guardar o tempo restante quando o processo e recriado`() =
             runTest(principal.dispatcher) {
                 val salvo =
-                    SavedStateHandle(mapOf(ARGUMENTO_CONTROLE_DE_TEMPO to ControleDeTempo.DEZ_MAIS_CINCO.name))
+                    SavedStateHandle(mapOf(ARGUMENTO_CONTROLE_DE_TEMPO to ControleDeTempo.DEZ_MAIS_CINCO.codigo))
                 val original = novoViewModel(salvo) { testScheduler.currentTime }
                 original.processar(PartidaIntent.Retomar)
                 advanceTimeBy(7_000)

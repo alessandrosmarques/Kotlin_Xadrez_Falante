@@ -68,8 +68,8 @@ class RelogioTest {
     @Test
     fun `nao deve existir relogio sem controle de tempo`() {
         assertThrows<IllegalArgumentException> { Relogio.novo(ControleDeTempo.SEM_RELOGIO) }
-        ControleDeTempo.doNome("inexistente") shouldBe ControleDeTempo.SEM_RELOGIO
-        ControleDeTempo.doNome("DEZ_MAIS_CINCO").incrementoMs shouldBe 5_000L
+        ControleDeTempo.doCodigo("inexistente") shouldBe ControleDeTempo.SEM_RELOGIO
+        ControleDeTempo.doCodigo("600+5").incrementoMs shouldBe 5_000L
     }
 
     @Test

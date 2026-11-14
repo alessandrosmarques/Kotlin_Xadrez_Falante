@@ -14,7 +14,7 @@ import androidx.room.PrimaryKey
  * @property lancesUci lances em UCI separados por espaço (`e2e4 e7e5`).
  * @property resultado placar do PGN (`1-0`, `0-1`, `1/2-1/2`), ou `null` sem fim.
  * @property motivoFim código estável do `ResultadoPartida`, ou `null` sem fim.
- * @property controleTempo nome do `ControleDeTempo`.
+ * @property controleTempo código estável do `ControleDeTempo` (`TimeControl` do PGN: `600+5`, `-`).
  * @property iniciadaEm e [encerradaEm] em milissegundos desde 1970 (hora do aparelho).
  * @property emAndamento no máximo uma partida tem 1 (doc 08); a anterior passa a 0 ao começar outra.
  */
