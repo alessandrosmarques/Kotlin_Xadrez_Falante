@@ -36,7 +36,7 @@ Projeto Gradle multi-módulo criado no passo 4 (Gradle 9.8.2, AGP 9.5, Kotlin 2.
 .\gradlew.bat verificarArquitetura ktlintCheck detekt detektMain lint test verifyRoborazziDebug koverVerify assembleDebug
 ```
 O CI (`.github/workflows/ci.yml`, JDK 21) roda o mesmo comando em todo PR e push na `main`. Rode o Gradle com JDK 21: o detekt 1.23 não funciona no JDK 25.
-Stockfish 15.1 sem NNUE (ADR-010): `.\third_party\stockfish\build.ps1` compila as três ABIs com o NDK.
+Stockfish 15.1 sem NNUE (ADR-010): `.\third_party\stockfish\build.ps1 -Instalar` compila as três ABIs com o NDK e instala em `core/motor/src/main/jniLibs` (versionado, com `third_party/stockfish/SHA256SUMS` conferido no build). O motor só executa do `nativeLibraryDir`; teste no emulador: `.\gradlew.bat :core:motor:connectedDebugAndroidTest`.
 Mais comandos na skill [`android-build-teste`](.claude/skills/android-build-teste/SKILL.md).
 Testes: utilitários em `:core:testes` (só `testImplementation`), telas Compose com Robolectric na JVM; modelos por camada no doc 15 §11. Macrobenchmark no módulo `:benchmark` e testes de ponta a ponta no `:e2e` (UiAutomator), à mão com o emulador ligado (`.\gradlew.bat :benchmark:connectedBenchmarkAndroidTest`, `.\gradlew.bat :e2e:connectedDebugAndroidTest`), fora do CI. Partidas gravadas com Room em `:core:dados` (esquema em `core/dados/schemas/`, doc 08). Mudou o esquema? Suba `VERSAO_DO_BANCO`, crie a migração em `Migracoes.kt` e o teste no `MigracoesTest` (nunca migração destrutiva); enum gravado usa código fixo, não o nome da constante; dublês do domínio nos test fixtures do `:core:dominio`.
 

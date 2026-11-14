@@ -16,14 +16,20 @@
 .PARAMETER Limpar
     Apaga fonte\, construcao\ e saida\ antes de começar (simula a máquina limpa).
 
+.PARAMETER Instalar
+    Depois de compilar, copia cada binário para core\motor\src\main\jniLibs\<abi>\libstockfish.so
+    (versionado no Git, passo 30) e regrava o SHA256SUMS, que o build do app confere.
+
 .EXAMPLE
     .\third_party\stockfish\build.ps1
     .\third_party\stockfish\build.ps1 -Abis x86_64 -Limpar
+    .\third_party\stockfish\build.ps1 -Instalar
 #>
 [CmdletBinding()]
 param(
     [string[]] $Abis = @('arm64-v8a', 'armeabi-v7a', 'x86_64'),
-    [switch] $Limpar
+    [switch] $Limpar,
+    [switch] $Instalar
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,6 +44,8 @@ $Raiz = $PSScriptRoot
 $PastaFonte = Join-Path $Raiz 'fonte'
 $PastaConstrucao = Join-Path $Raiz 'construcao'
 $PastaSaida = Join-Path $Raiz 'saida'
+$PastaJniLibs = Join-Path $Raiz '..\..\core\motor\src\main\jniLibs'
+$ArquivoSomas = Join-Path $Raiz 'SHA256SUMS'
 
 function Ler-Versao {
     $valores = @{}
@@ -121,6 +129,24 @@ function Compilar($abi, $src, $ferramentas) {
     return Get-Item $binario
 }
 
+# Copia para o app com nome de biblioteca: só assim o Android o extrai para o nativeLibraryDir,
+# o único lugar de onde o app pode executá-lo (doc 07). O SHA256SUMS cobre as ABIs instaladas
+function Instalar-Binarios($binarios) {
+    foreach ($binario in $binarios) {
+        $destino = Join-Path $PastaJniLibs $binario.Directory.Name
+        New-Item -ItemType Directory -Force $destino | Out-Null
+        Copy-Item $binario.FullName (Join-Path $destino 'libstockfish.so') -Force
+    }
+    $instalados = Get-ChildItem $PastaJniLibs -Recurse -Filter 'libstockfish.so' | Sort-Object { $_.Directory.Name }
+    $linhas = foreach ($so in $instalados) {
+        $hash = (Get-FileHash $so.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        "$hash  $($so.Directory.Name)/libstockfish.so"
+    }
+    # LF e sem BOM: o Gradle lê o arquivo em qualquer sistema
+    [IO.File]::WriteAllText($ArquivoSomas, (($linhas -join "`n") + "`n"))
+    Write-Host "Instalado em $((Resolve-Path $PastaJniLibs).Path); somas em $ArquivoSomas"
+}
+
 if ($Limpar) {
     foreach ($pasta in $PastaFonte, $PastaConstrucao, $PastaSaida) {
         if (Test-Path $pasta) { Remove-Item -Recurse -Force $pasta }
@@ -138,3 +164,5 @@ foreach ($binario in $resultados) {
     $hash = (Get-FileHash $binario.FullName -Algorithm SHA256).Hash.Substring(0, 16).ToLowerInvariant()
     '{0,-12} {1,9:N0} bytes  sha256 {2}...' -f $binario.Directory.Name, $binario.Length, $hash
 }
+
+if ($Instalar) { Instalar-Binarios $resultados }

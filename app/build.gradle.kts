@@ -15,6 +15,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+    // O Stockfish (libstockfish.so, de :core:motor) é um executável: o Android precisa extraí-lo
+    // para o nativeLibraryDir na instalação, o único lugar de onde o app pode executá-lo (passo 30)
+    packaging.jniLibs.useLegacyPackaging = true
     buildTypes {
         // Para o Macrobenchmark (passo 22): igual ao release, mas assinado com a chave de debug
         // e "profileable" (manifesto em src/benchmark), sem mexer no release de verdade

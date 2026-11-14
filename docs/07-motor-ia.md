@@ -8,8 +8,10 @@
 ## 2. Compilação
 - NDK 30.0.16248370 + CMake 4.1.2 (com Ninja), pelo `third_party/stockfish/CMakeLists.txt`, que reproduz as opções do Makefile do Stockfish para o NDK (passo 29). Binários sem símbolos: 0,47 a 0,68 MB por ABI.
 - Saídas por ABI: `arm64-v8a` (com `dotprod`/`neon` quando suportado), `armeabi-v7a` (neon), `x86_64` (emulador).
-- O binário é renomeado para `libstockfish.so` e colocado em `core/motor/src/main/jniLibs/<abi>/`. Com `packaging.jniLibs.useLegacyPackaging = true` o Android o extrai para `applicationInfo.nativeLibraryDir`, de onde pode ser executado (Android 10+ proíbe executar arquivos da área de dados do app).
-- Script reprodutível em `third_party/stockfish/build.ps1` (baixa a tag, confere o SHA-256, aplica a mudança, compila e tira os símbolos; `-Limpar` começa do zero). Saída em `third_party/stockfish/saida/<abi>/stockfish`; a cópia para `jniLibs` e o job no CI ficam para o passo 30. Detalhes no `LEIA-ME.md` da pasta.
+- O binário é renomeado para `libstockfish.so` e colocado em `core/motor/src/main/jniLibs/<abi>/`. Com `packaging.jniLibs.useLegacyPackaging = true` (em `app/` e em `core/motor/`, para o APK de teste) o Android o extrai para `applicationInfo.nativeLibraryDir`, de onde pode ser executado (Android 10+ proíbe executar arquivos da área de dados do app).
+- **Segurança:** o motor só é executado do `nativeLibraryDir` (só leitura para o app). Nunca é copiado para uma pasta gravável e executado de lá, porque outro código poderia trocá-lo. `ExecutavelStockfish` (passo 30) localiza e inicia o processo; o cliente UCI é o passo 31.
+- **Binários versionados no Git** (decisão do responsável no passo 30): os três `.so` (1,8 MB no total) ficam em `core/motor/src/main/jniLibs/`, e o CI e qualquer clone compilam sem NDK. O `third_party/stockfish/SHA256SUMS` guarda a soma de cada um. A tarefa `:core:motor:verificarStockfish` (`VerificarBinariosNativosTask`, em `build-logic`) roda antes de todo build do módulo e falha se um `.so` não bater, faltar ou sobrar.
+- Script reprodutível em `third_party/stockfish/build.ps1` (baixa a tag, confere o SHA-256, aplica a mudança, compila e tira os símbolos; `-Limpar` começa do zero). Saída em `third_party/stockfish/saida/<abi>/stockfish`; `build.ps1 -Instalar` copia para `jniLibs` e regrava o `SHA256SUMS` (passo 30). Detalhes no `LEIA-ME.md` da pasta.
 
 ## 3. Cliente UCI (`:core:motor`)
 ```kotlin

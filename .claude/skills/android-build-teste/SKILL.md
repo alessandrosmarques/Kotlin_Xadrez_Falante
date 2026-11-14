@@ -62,8 +62,11 @@ python ferramentas\perft-divide.py "<FEN>" 3       # divide do oráculo, para co
 ```powershell
 .\third_party\stockfish\build.ps1          # Stockfish 15.1 sem NNUE para as três ABIs (saida\<abi>\stockfish)
 .\third_party\stockfish\build.ps1 -Limpar  # do zero: baixa a tag, confere o SHA-256 e compila
+.\third_party\stockfish\build.ps1 -Instalar # copia para core\motor\src\main\jniLibs\<abi>\libstockfish.so e regrava o SHA256SUMS
+.\gradlew.bat :core:motor:verificarStockfish  # confere os .so versionados (roda sozinho antes do build)
+.\gradlew.bat :core:motor:connectedDebugAndroidTest # o motor no emulador: uciok, bestmove, quit
 ```
-Detalhes, mudança na fonte e teste no emulador: `third_party/stockfish/LEIA-ME.md` (ADR-010). A cópia para `core\motor\src\main\jniLibs` como `libstockfish.so` (com `packaging.jniLibs.useLegacyPackaging = true`) entra no passo 30.
+Detalhes, mudança na fonte e teste no emulador: `third_party/stockfish/LEIA-ME.md` (ADR-010). Os `.so` são versionados; `packaging.jniLibs.useLegacyPackaging = true` no `app` e no `core/motor`. Falha no `verificarStockfish`? Alguém trocou um binário sem o `-Instalar`.
 
 ## Regras
 - Rode `test` e `ktlintCheck detekt lint` antes de dizer que algo está pronto; relate falhas com a saída.
