@@ -8,7 +8,7 @@
 | RNF-04 | Desempenho | Lance da IA ≤ 2 s no nível máximo e ≤ 0,5 s nos níveis baixos; dica ≤ 1 s. | Teste instrumentado com relógio |
 | RNF-05 | Desempenho | Partida em andamento nunca bloqueia a thread principal; o motor roda em processo próprio. | StrictMode em debug |
 | RNF-06 | Desempenho | Inicialização a frio ≤ 1,5 s até o menu. | Macrobenchmark `StartupTimingMetric` |
-| RNF-07 | Tamanho | Download pela Play ≤ 30 MB por ABI (rede neural NNUE do Stockfish é o maior item). | Play Console / `bundletool` |
+| RNF-07 | Tamanho | Download pela Play ≤ 30 MB por ABI. O motor (Stockfish 15.1 sem NNUE, ADR-010) ocupa menos de 1 MB por ABI. | Play Console / `bundletool` |
 | RNF-08 | Offline | 100% das funções do MVP sem internet. O app **não** pede a permissão `INTERNET`. | Manifest mesclado |
 | RNF-09 | Privacidade | Nenhum dado pessoal coletado, nenhum SDK de analytics/anúncios. Dados ficam só no aparelho. | Data Safety da Play: “nenhum dado coletado” |
 | RNF-10 | Confiabilidade | Estado salvo a cada lance; matar o app no meio da partida não perde lances nem XP. | Teste instrumentado |

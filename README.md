@@ -84,6 +84,7 @@ core/                 ui, dominio, regras, personalidade, motor, dialogo, dados,
 ferramentas/          scripts de apoio ao desenvolvimento (perft-divide.py: divide pelo oráculo Python)
 benchmark/            Macrobenchmark no aparelho ou emulador (quadros das animações; fora do CI, ver doc 09)
 e2e/                  testes de ponta a ponta com UiAutomator (matar o processo e retomar; fora do CI, ver doc 09)
+third_party/stockfish/ Stockfish 15.1 sem NNUE: versão fixada, build.ps1 (NDK + CMake), licença (ADR-010)
 build-logic/          plugins de convenção do Gradle
 gradle/               catálogo de versões (libs.versions.toml) e wrapper
 LICENSE               GPLv3
