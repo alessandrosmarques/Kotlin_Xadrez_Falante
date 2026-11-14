@@ -1,15 +1,15 @@
 # 07 — Motor e IA
 
 ## 1. Stockfish
-- Fonte oficial: `github.com/official-stockfish/Stockfish`, versão estável fixada (tag) e registrada em `third_party/stockfish/VERSION`.
+- Fonte oficial: `github.com/official-stockfish/Stockfish`. Versão fixada em `third_party/stockfish/VERSION`: **Stockfish 15.1** (tag `sf_15.1`, com o SHA-256 do pacote).
 - Licença **GPLv3** → todo o app é GPLv3 (ADR-002).
-- Rede NNUE: embutida no binário (padrão do Stockfish) ou carregada de `assets` — decidir no M2 com base no tamanho (RNF-07).
+- **Sem rede NNUE** ([ADR-010](adr/ADR-010-stockfish-15-sem-nnue.md)). A rede da versão 19 tem 98,5 MB e não cabe no RNF-07; a 15.1 é a última versão com avaliação clássica e roda sem rede. O padrão de `Use NNUE` vem `false` no binário (única mudança na fonte, feita pelo `build.ps1`).
 
 ## 2. Compilação
-- NDK (instalar pelo SDK Manager) + CMake ou o `Makefile` do Stockfish com o *toolchain* do NDK.
+- NDK 30.0.16248370 + CMake 4.1.2 (com Ninja), pelo `third_party/stockfish/CMakeLists.txt`, que reproduz as opções do Makefile do Stockfish para o NDK (passo 29). Binários sem símbolos: 0,47 a 0,68 MB por ABI.
 - Saídas por ABI: `arm64-v8a` (com `dotprod`/`neon` quando suportado), `armeabi-v7a` (neon), `x86_64` (emulador).
 - O binário é renomeado para `libstockfish.so` e colocado em `core/motor/src/main/jniLibs/<abi>/`. Com `packaging.jniLibs.useLegacyPackaging = true` o Android o extrai para `applicationInfo.nativeLibraryDir`, de onde pode ser executado (Android 10+ proíbe executar arquivos da área de dados do app).
-- Script reprodutível em `third_party/stockfish/build.ps1` e job no CI.
+- Script reprodutível em `third_party/stockfish/build.ps1` (baixa a tag, confere o SHA-256, aplica a mudança, compila e tira os símbolos; `-Limpar` começa do zero). Saída em `third_party/stockfish/saida/<abi>/stockfish`; a cópia para `jniLibs` e o job no CI ficam para o passo 30. Detalhes no `LEIA-ME.md` da pasta.
 
 ## 3. Cliente UCI (`:core:motor`)
 ```kotlin
@@ -37,7 +37,7 @@ interface Motor {
 | 6 | Grão-Mago | `UCI_Elo 2400` | `movetime 1200` |
 | 7 | Arquimago | força total | `movetime 1800` |
 
-O `UCI_Elo` mínimo aceito depende da versão do Stockfish (≈1320); por isso os níveis mais fracos usam `Skill Level`. Validar os valores ao fixar a versão.
+Na 15.1, `UCI_Elo` vai de 1350 a 2850 e `Skill Level` de 0 a 20 (conferido no emulador em 14/11/2026); por isso os níveis mais fracos usam `Skill Level`. A calibração fina fica para o passo 31.
 
 ## 5. Análises para a personalidade
 - **Dica**: `go depth <d> searchmoves <lances>` conforme o nível de sabedoria (doc [05](05-modelo-personalidade.md) §3.2); nível 5 usa `MultiPV 3`.

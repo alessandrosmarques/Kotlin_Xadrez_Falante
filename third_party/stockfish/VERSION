@@ -1,0 +1,5 @@
+# Stockfish usado pelo XadrezBruxo (passo 29, doc 07). Mudar a versão = mudar as três linhas,
+# rodar build.ps1 e revalidar os níveis da IA (doc 07 §4).
+tag=sf_15.1
+url=https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_15.1.tar.gz
+sha256=d4272657905319328294355973faee40a8c28e3eecb0e7b266ed34ff33383b76

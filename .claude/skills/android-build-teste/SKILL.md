@@ -60,9 +60,10 @@ python ferramentas\perft-divide.py "<FEN>" 3       # divide do oráculo, para co
 
 ## Stockfish
 ```powershell
-.\third_party\stockfish\build.ps1   # compila as ABIs e copia para core\motor\src\main\jniLibs
+.\third_party\stockfish\build.ps1          # Stockfish 15.1 sem NNUE para as três ABIs (saida\<abi>\stockfish)
+.\third_party\stockfish\build.ps1 -Limpar  # do zero: baixa a tag, confere o SHA-256 e compila
 ```
-Conferir que `libstockfish.so` existe em cada ABI e que `packaging.jniLibs.useLegacyPackaging = true`.
+Detalhes, mudança na fonte e teste no emulador: `third_party/stockfish/LEIA-ME.md` (ADR-010). A cópia para `core\motor\src\main\jniLibs` como `libstockfish.so` (com `packaging.jniLibs.useLegacyPackaging = true`) entra no passo 30.
 
 ## Regras
 - Rode `test` e `ktlintCheck detekt lint` antes de dizer que algo está pronto; relate falhas com a saída.
