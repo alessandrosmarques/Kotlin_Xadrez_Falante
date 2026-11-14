@@ -1,6 +1,8 @@
 // Casos de uso e interfaces de repositório. Kotlin/JVM puro.
 plugins {
     alias(libs.plugins.xadrezbruxo.jvm.library)
+    // Dublês de teste (repositório em memória) que as features usam nos testes delas (passo 28)
+    `java-test-fixtures`
 }
 
 dependencies {

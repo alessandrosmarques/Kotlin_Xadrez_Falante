@@ -4,7 +4,9 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.PartidaSalva
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResumoDePartida
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /** Modo gravado das partidas de 2 jogadores no mesmo aparelho. */
@@ -58,7 +60,20 @@ class RepositorioDePartidasRoom(
     override suspend fun emAndamento(): PartidaSalva? = dao.emAndamento()?.paraDominio()
 
     override fun existeEmAndamento(): Flow<Boolean> = dao.existeEmAndamento()
+
+    override fun listar(): Flow<List<ResumoDePartida>> = dao.listar().map { linhas -> linhas.map { it.paraResumo() } }
 }
+
+/** Linha da tabela como [ResumoDePartida]. */
+internal fun PartidaEntidade.paraResumo(): ResumoDePartida =
+    ResumoDePartida(
+        id = id,
+        iniciadaEm = iniciadaEm,
+        controle = ControleDeTempo.doNome(controleTempo),
+        meiosLances = lancesUci.split(' ').count { it.isNotEmpty() },
+        resultado = motivoFim?.let(ResultadoPartida::doCodigo),
+        emAndamento = emAndamento,
+    )
 
 /** Linha da tabela como [PartidaSalva]. */
 internal fun PartidaEntidade.paraDominio(): PartidaSalva =

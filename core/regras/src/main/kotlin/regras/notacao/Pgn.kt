@@ -21,8 +21,10 @@ private val SETE_CABECALHOS =
 /** Largura máxima das linhas de lances: o padrão PGN pede no máximo 80 caracteres. */
 private const val LARGURA_MAXIMA = 80
 
-private val CABECALHO = Regex("""^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"]\s*$""")
-private val COMENTARIO_ENTRE_CHAVES = Regex("""\{[^}]*}""")
+// "]" e "}" sempre escapados: o regex do Android (ICU) recusa a chave solta que a JVM aceita, e o
+// app fechava ao exportar PGN no aparelho (passo 28) sem nenhum teste na JVM perceber
+private val CABECALHO = Regex("""^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]\s*$""")
+private val COMENTARIO_ENTRE_CHAVES = Regex("""\{[^}]*\}""")
 private val NUMERO_DO_LANCE = Regex("""^\d+\.+""")
 private val NAG = Regex("""^\$\d+$""")
 private val SO_ANOTACAO = Regex("""^[!?]+$""")

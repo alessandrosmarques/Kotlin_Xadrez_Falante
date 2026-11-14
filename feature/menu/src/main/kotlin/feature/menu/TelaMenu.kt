@@ -38,16 +38,18 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
  *
  * @param onNovaPartida recebe o ritmo escolhido e se o tabuleiro gira a cada lance.
  * @param onContinuar abre a partida em andamento.
+ * @param onHistorico abre a lista de partidas jogadas (passo 28).
  */
 @Composable
 fun TelaMenu(
     onNovaPartida: (controle: ControleDeTempo, girar: Boolean) -> Unit,
     onContinuar: () -> Unit,
+    onHistorico: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MenuViewModel = hiltViewModel(),
 ) {
     val podeContinuar by viewModel.podeContinuar.collectAsStateWithLifecycle()
-    ConteudoDoMenu(podeContinuar, onNovaPartida, onContinuar, modifier)
+    ConteudoDoMenu(podeContinuar, onNovaPartida, onContinuar, onHistorico, modifier)
 }
 
 /**
@@ -62,6 +64,7 @@ fun ConteudoDoMenu(
     podeContinuar: Boolean,
     onNovaPartida: (controle: ControleDeTempo, girar: Boolean) -> Unit,
     onContinuar: () -> Unit,
+    onHistorico: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var controle by rememberSaveable { mutableStateOf(ControleDeTempo.SEM_RELOGIO) }
@@ -76,16 +79,7 @@ fun ConteudoDoMenu(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = stringResource(R.string.menu_titulo),
-            style = MaterialTheme.typography.displayLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Text(
-            text = stringResource(R.string.menu_subtitulo),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Titulo()
         Spacer(modifier = Modifier.height(Medidas.espacoBloco))
         if (podeContinuar) {
             BotaoXadrezBruxo(stringResource(R.string.menu_continuar), onContinuar, destaque = true)
@@ -101,7 +95,24 @@ fun ConteudoDoMenu(
             onClick = { onNovaPartida(controle, girar) },
             destaque = !podeContinuar,
         )
+        Spacer(modifier = Modifier.height(Medidas.espacoItem))
+        BotaoXadrezBruxo(stringResource(R.string.menu_historico), onHistorico)
     }
+}
+
+/** Nome do jogo e o subtítulo, em Kalam. */
+@Composable
+private fun Titulo() {
+    Text(
+        text = stringResource(R.string.menu_titulo),
+        style = MaterialTheme.typography.displayLarge,
+        color = MaterialTheme.colorScheme.onBackground,
+    )
+    Text(
+        text = stringResource(R.string.menu_subtitulo),
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
 }
 
 @Composable
@@ -161,6 +172,6 @@ private fun OpcaoDeGirar(
 @Composable
 private fun PreviaTelaMenu() {
     XadrezBruxoTheme {
-        ConteudoDoMenu(podeContinuar = true, onNovaPartida = { _, _ -> }, onContinuar = {})
+        ConteudoDoMenu(podeContinuar = true, onNovaPartida = { _, _ -> }, onContinuar = {}, onHistorico = {})
     }
 }

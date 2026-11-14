@@ -26,6 +26,22 @@ data class PartidaSalva(
 )
 
 /**
+ * Linha do histórico de partidas (passo 28): o que a lista mostra, sem os lances.
+ *
+ * @property iniciadaEm milissegundos desde 1970 (hora do aparelho).
+ * @property meiosLances lances jogados, contando os dois lados separadamente.
+ * @property emAndamento ainda pode ser continuada; sem resultado e não em andamento = interrompida.
+ */
+data class ResumoDePartida(
+    val id: Long,
+    val iniciadaEm: Long,
+    val controle: ControleDeTempo,
+    val meiosLances: Int,
+    val resultado: ResultadoPartida?,
+    val emAndamento: Boolean,
+)
+
+/**
  * Onde as partidas ficam guardadas. O domínio só conhece esta interface; a implementação com Room
  * fica em `:core:dados` (doc 04).
  */
@@ -47,4 +63,7 @@ interface RepositorioDePartidas {
 
     /** Se há partida em andamento, atualizado a cada gravação (o menu mostra "Continuar"). */
     fun existeEmAndamento(): Flow<Boolean>
+
+    /** Todas as partidas, da mais recente para a mais antiga, atualizado a cada gravação. */
+    fun listar(): Flow<List<ResumoDePartida>>
 }

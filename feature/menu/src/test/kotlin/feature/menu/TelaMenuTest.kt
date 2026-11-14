@@ -40,7 +40,7 @@ class TelaMenuTest {
                     girar,
                     ->
                     escolha = controle to girar
-                }, onContinuar = {})
+                }, onContinuar = {}, onHistorico = {})
             }
         }
         compose.onNodeWithText(contexto.getString(R.string.menu_titulo)).assertIsDisplayed()
@@ -62,7 +62,7 @@ class TelaMenuTest {
                     girar,
                     ->
                     escolha = controle to girar
-                }, onContinuar = {})
+                }, onContinuar = {}, onHistorico = {})
             }
         }
 
@@ -79,7 +79,11 @@ class TelaMenuTest {
         var podeContinuar by mutableStateOf(false)
         compose.setContent {
             XadrezBruxoTheme {
-                ConteudoDoMenu(podeContinuar, onNovaPartida = { _, _ -> }, onContinuar = { continuou++ })
+                ConteudoDoMenu(podeContinuar, onNovaPartida = {
+                    _,
+                    _,
+                    ->
+                }, onContinuar = { continuou++ }, onHistorico = {})
             }
         }
         compose.onNodeWithText(contexto.getString(R.string.menu_continuar)).assertDoesNotExist()

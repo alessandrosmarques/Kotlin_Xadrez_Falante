@@ -11,4 +11,43 @@
     <!-- Ritmo: minutos de cada lado + segundos somados por lance, ex.: "5 min + 3 s" -->
     <string name="menu_relogio_ritmo">%1$d min + %2$d s</string>
     <string name="menu_girar">Girar o tabuleiro a cada lance</string>
+
+    <!-- Histórico e PGN (passo 28) -->
+    <string name="menu_historico">Partidas jogadas</string>
+    <string name="historico_titulo">Partidas jogadas</string>
+    <string name="historico_voltar">Menu</string>
+    <string name="historico_vazio">Nenhuma partida ainda. Que tal começar uma?</string>
+    <string name="historico_compartilhar">Compartilhar PGN</string>
+    <string name="historico_compartilhar_todas">Compartilhar todas (PGN)</string>
+    <string name="historico_compartilhar_titulo">Enviar a partida para…</string>
+    <string name="historico_em_andamento">Em andamento</string>
+    <string name="historico_interrompida">Interrompida</string>
+    <string name="historico_brancas">brancas</string>
+    <string name="historico_pretas">pretas</string>
+    <!-- %1$s: "brancas"/"pretas"; %2$s: o motivo ("xeque-mate") -->
+    <string name="historico_vitoria">Vitória das %1$s · %2$s</string>
+    <string name="historico_motivo_mate">xeque-mate</string>
+    <string name="historico_motivo_desistencia">desistência</string>
+    <string name="historico_motivo_tempo">tempo</string>
+    <!-- %1$s: o motivo do empate ("afogamento") -->
+    <string name="historico_empate">Empate · %1$s</string>
+    <string name="historico_empate_afogamento">afogamento</string>
+    <string name="historico_empate_material">material insuficiente</string>
+    <string name="historico_empate_75_lances">75 lances</string>
+    <string name="historico_empate_quintupla">posição repetida 5 vezes</string>
+    <string name="historico_empate_50_lances">50 lances</string>
+    <string name="historico_empate_tripla">repetição</string>
+    <string name="historico_empate_acordo">acordo</string>
+    <string name="historico_empate_tempo">tempo sem material para mate</string>
+    <!-- "12 lances · 5 min + 3 s" -->
+    <string name="historico_detalhes">%1$s · %2$s</string>
+    <plurals name="historico_lances">
+        <item quantity="one">%d lance</item>
+        <item quantity="other">%d lances</item>
+    </plurals>
+
+    <!-- Cabeçalhos do PGN exportado (Event, White, Black); Site é o nome do app -->
+    <string name="pgn_evento_local">Partida local</string>
+    <string name="pgn_brancas">Brancas</string>
+    <string name="pgn_pretas">Pretas</string>
 </resources>

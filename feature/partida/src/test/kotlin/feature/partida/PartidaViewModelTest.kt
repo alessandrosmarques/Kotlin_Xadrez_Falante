@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonico
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
 import io.github.alessandrosmarques.xadrezbruxo.regras.fim.Reivindicacao

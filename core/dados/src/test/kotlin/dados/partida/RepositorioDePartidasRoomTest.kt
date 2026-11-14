@@ -125,4 +125,28 @@ class RepositorioDePartidasRoomTest {
 
             repositorio.buscar(id) shouldBe empatada
         }
+
+    @Test
+    fun `deve listar o historico da mais recente para a mais antiga`() =
+        runTest {
+            val primeira = repositorio.iniciar(nova)
+            repositorio.salvar(
+                nova.copy(
+                    id = primeira,
+                    lances = listOf("e2e4", "e7e5", "g1f3"),
+                    resultado = ResultadoPartida.Abandono(Cor.BRANCA),
+                ),
+            )
+            relogio = 9_000L
+            val segunda = repositorio.iniciar(nova)
+
+            val lista = repositorio.listar().first()
+
+            lista.map { it.id } shouldBe listOf(segunda, primeira)
+            lista.last().meiosLances shouldBe 3
+            lista.last().resultado shouldBe ResultadoPartida.Abandono(Cor.BRANCA)
+            lista.last().iniciadaEm shouldBe 1_000L
+            lista.first().emAndamento shouldBe true
+            lista.first().controle shouldBe ControleDeTempo.DEZ_MAIS_CINCO
+        }
 }

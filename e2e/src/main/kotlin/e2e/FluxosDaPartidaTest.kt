@@ -42,14 +42,16 @@ private val ABERTURA = listOf("e2e4", "e7e5", "g1f3")
 private const val ABERTURA_NA_FAIXA = "1. e4 e5 2. Cf3"
 
 /**
- * Passo 27, "matar o processo no meio da partida e retomar" (RF-07): joga uma abertura, mata o
- * processo do app e confere que a partida volta exatamente onde parou, lida do banco Room.
+ * Fluxos de ponta a ponta da partida, controlando o app de fora como um jogador:
+ * - passo 27, "matar o processo no meio da partida e retomar" (RF-07): joga uma abertura, mata o
+ *   processo do app e confere que a partida volta exatamente onde parou, lida do banco Room;
+ * - passo 28: o PGN sai pelo Sharesheet sem o app fechar.
  *
  * Roda no próprio processo (módulo `com.android.test` que se instrumenta sozinho), por isso pode
  * matar o app sem morrer junto. Com o emulador ligado: `.\gradlew.bat :e2e:connectedDebugAndroidTest`.
  */
 @RunWith(AndroidJUnit4::class)
-class RetomarPartidaTest {
+class FluxosDaPartidaTest {
     private val dispositivo = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private val contexto = ApplicationProvider.getApplicationContext<Context>()
 
@@ -91,6 +93,39 @@ class RetomarPartidaTest {
         // Então
         assertEquals(ABERTURA_NA_FAIXA, textoDosLances())
         jogarEConferir("b8c6", "$ABERTURA_NA_FAIXA Cc6")
+    }
+
+    /**
+     * Passo 28: o PGN da partida sai pelo Sharesheet sem o app fechar, e o arquivo entregue tem os
+     * lances. Pegou um regex que a JVM aceitava e o Android recusava.
+     */
+    @Test
+    fun deveCompartilharOPgnPeloHistorico() {
+        // Dado
+        comecarPartidaEJogarAbertura()
+        dispositivo.pressBack()
+        clicarNoTexto("Partidas jogadas")
+
+        // Quando
+        clicarNoTexto("Compartilhar PGN")
+
+        // Então: o Sharesheet abre mostrando o arquivo (o Android 10+ não mostra o título do envio),
+        // o app continua vivo e o arquivo tem o PGN
+        assertNotNull(
+            "o Sharesheet não abriu",
+            dispositivo.wait(Until.findObject(By.textEndsWith(".pgn")), ESPERA_MS),
+        )
+        assertTrue("o app fechou ao compartilhar", processoDoApp().isNotBlank())
+        // O executeShellCommand não passa por um shell (sem curinga): lista a pasta e lê pelo nome
+        val arquivo =
+            dispositivo
+                .executeShellCommand("run-as $PACOTE ls cache/pgn")
+                .trim()
+                .lines()
+                .first()
+        val pgn = dispositivo.executeShellCommand("run-as $PACOTE cat cache/pgn/$arquivo")
+        assertTrue("PGN sem os lances: $pgn", pgn.contains("1. e4 e5 2. Nf3 *"))
+        dispositivo.pressBack()
     }
 
     private fun comecarPartidaEJogarAbertura() {
