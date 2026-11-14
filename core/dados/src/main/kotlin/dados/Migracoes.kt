@@ -1,0 +1,51 @@
+package io.github.alessandrosmarques.xadrezbruxo.dados
+
+import androidx.room.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.execSQL
+
+/**
+ * Migração feita só de comandos SQL. Implementa as duas APIs do Room: a do banco (`SupportSQLite`,
+ * usada pelo app) e a de conexão (`SQLiteDriver`, usada pelo teste na JVM), com o mesmo SQL.
+ */
+private class MigracaoSql(
+    deVersao: Int,
+    paraVersao: Int,
+    private val comandos: List<String>,
+) : Migration(deVersao, paraVersao) {
+    override fun migrate(db: SupportSQLiteDatabase) = comandos.forEach(db::execSQL)
+
+    override fun migrate(connection: SQLiteConnection) = comandos.forEach(connection::execSQL)
+}
+
+/**
+ * Versão 1 → 2 (passo 29.1): `partida.controleTempo` deixa de guardar o nome da constante do
+ * `ControleDeTempo` e passa a guardar o código estável (`TimeControl` do PGN).
+ *
+ * Os valores ficam escritos aqui, sem usar o enum: a migração é uma foto do banco naquela versão e
+ * não pode mudar quando o código mudar. Nome desconhecido vira `-` (sem relógio), como antes.
+ */
+val MIGRACAO_1_2: Migration =
+    MigracaoSql(
+        deVersao = 1,
+        paraVersao = 2,
+        comandos =
+            listOf(
+                """
+                UPDATE partida SET controleTempo = CASE controleTempo
+                    WHEN 'CINCO_MAIS_TRES' THEN '300+3'
+                    WHEN 'DEZ_MAIS_CINCO' THEN '600+5'
+                    WHEN 'QUINZE_MAIS_DEZ' THEN '900+10'
+                    ELSE '-'
+                END
+                """.trimIndent(),
+            ),
+    )
+
+/**
+ * Todas as migrações, em ordem. Não há `fallbackToDestructiveMigration`: sem migração, o app
+ * falha em vez de apagar as partidas do jogador sem avisar. Cada versão nova entra aqui, com teste
+ * no `MigracoesTest`.
+ */
+val MIGRACOES: Array<Migration> = arrayOf(MIGRACAO_1_2)

@@ -90,6 +90,9 @@ gradle/               catálogo de versões (libs.versions.toml) e wrapper
 LICENSE               GPLv3
 ```
 
+## Dados e privacidade
+O app não pede `INTERNET` e não coleta dados. As partidas ficam num banco Room no aparelho; o backup do Android leva só esse banco para a conta Google do próprio jogador, e só com criptografia de ponta a ponta (doc 08). Mudanças no esquema do banco passam por migração testada (`core/dados/.../Migracoes.kt`, `MigracoesTest`).
+
 ## Habilidade para o Copilot Studio
 `copilot-studio/narrador-xadrez-bruxo/` é uma Agent Skill que faz, num agente do Copilot Studio, o trabalho central do jogo sobre um arquivo enviado: recebe uma partida em **PGN**, valida cada lance pelas regras FIDE e aplica o modelo de personalidade (confiança, moral, sabedoria e XP do [doc 05](docs/05-modelo-personalidade.md)), gerando um relatório narrado pelas peças. Sem o Stockfish, a qualidade do lance é estimada por material (heurística documentada no `SKILL.md`).
 

@@ -33,7 +33,7 @@ class RepositorioDePartidasRoom(
                 lancesUci = partida.lances.joinToString(" "),
                 resultado = partida.resultado?.notacaoPgn,
                 motivoFim = partida.resultado?.codigo,
-                controleTempo = partida.controle.name,
+                controleTempo = partida.controle.codigo,
                 girarTabuleiro = partida.girar,
                 tempoBrancasMs = partida.tempoBrancasMs,
                 tempoPretasMs = partida.tempoPretasMs,
@@ -69,7 +69,7 @@ internal fun PartidaEntidade.paraResumo(): ResumoDePartida =
     ResumoDePartida(
         id = id,
         iniciadaEm = iniciadaEm,
-        controle = ControleDeTempo.doNome(controleTempo),
+        controle = ControleDeTempo.doCodigo(controleTempo),
         meiosLances = lancesUci.split(' ').count { it.isNotEmpty() },
         resultado = motivoFim?.let(ResultadoPartida::doCodigo),
         emAndamento = emAndamento,
@@ -79,7 +79,7 @@ internal fun PartidaEntidade.paraResumo(): ResumoDePartida =
 internal fun PartidaEntidade.paraDominio(): PartidaSalva =
     PartidaSalva(
         id = id,
-        controle = ControleDeTempo.doNome(controleTempo),
+        controle = ControleDeTempo.doCodigo(controleTempo),
         girar = girarTabuleiro,
         semente = semente,
         fenInicial = fenInicial,

@@ -22,7 +22,11 @@ object ModuloBanco {
     @Singleton
     fun banco(
         @ApplicationContext contexto: Context,
-    ): BancoXadrezBruxo = Room.databaseBuilder(contexto, BancoXadrezBruxo::class.java, NOME_DO_BANCO).build()
+    ): BancoXadrezBruxo =
+        Room
+            .databaseBuilder(contexto, BancoXadrezBruxo::class.java, NOME_DO_BANCO)
+            .apply { MIGRACOES.forEach { addMigrations(it) } }
+            .build()
 
     /** Acesso às partidas. */
     @Provides

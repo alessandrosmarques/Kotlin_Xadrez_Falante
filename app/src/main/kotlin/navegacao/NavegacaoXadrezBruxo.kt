@@ -27,12 +27,12 @@ data object RotaHistorico
  * `SavedStateHandle` ([ARGUMENTO_CONTROLE_DE_TEMPO], [ARGUMENTO_GIRAR], [ARGUMENTO_CONTINUAR]):
  * mudar um exige mudar o outro.
  *
- * @property controleDeTempo nome do [ControleDeTempo] (texto, para a rota não precisar de NavType próprio).
+ * @property controleDeTempo código do [ControleDeTempo] (texto, para a rota não precisar de NavType próprio).
  * @property continuar abrir a partida em andamento gravada em vez de começar outra (passo 27).
  */
 @Serializable
 data class RotaPartida(
-    val controleDeTempo: String = ControleDeTempo.SEM_RELOGIO.name,
+    val controleDeTempo: String = ControleDeTempo.SEM_RELOGIO.codigo,
     val girarACadaLance: Boolean = false,
     val continuar: Boolean = false,
 )
@@ -47,7 +47,7 @@ fun NavegacaoXadrezBruxo(modifier: Modifier = Modifier) {
     NavHost(navController = navegador, startDestination = RotaMenu, modifier = modifier) {
         composable<RotaMenu> {
             TelaMenu(
-                onNovaPartida = { controle, girar -> navegador.navigate(RotaPartida(controle.name, girar)) },
+                onNovaPartida = { controle, girar -> navegador.navigate(RotaPartida(controle.codigo, girar)) },
                 onContinuar = { navegador.navigate(RotaPartida(continuar = true)) },
                 onHistorico = { navegador.navigate(RotaHistorico) },
             )

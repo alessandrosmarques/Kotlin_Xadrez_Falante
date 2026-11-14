@@ -8,8 +8,6 @@ import java.time.format.DateTimeFormatter
 /** Formato de data do PGN (`2026.11.12`). */
 private val DATA_PGN = DateTimeFormatter.ofPattern("yyyy.MM.dd")
 
-private const val MS_POR_SEGUNDO = 1_000L
-
 /**
  * Textos dos cabeçalhos que dependem do idioma do app; vêm do `strings.xml` de quem chama, para
  * o domínio não ter texto fixo (regra 4 do CLAUDE.md).
@@ -64,14 +62,11 @@ class ExportarPgn(private val retomarPartida: RetomarPartida = RetomarPartida())
                 "White" to nomes.brancas,
                 "Black" to nomes.pretas,
                 "Result" to (resultado?.notacaoPgn ?: "*"),
-                "TimeControl" to controleDeTempo(partida.controle),
+                "TimeControl" to partida.controle.codigo,
                 "Termination" to terminacao(resultado),
             )
         return PartidaPgn(cabecalhos, estado.inicial, estado.lances)
     }
-
-    private fun controleDeTempo(controle: ControleDeTempo): String =
-        if (controle.temRelogio) "${controle.inicialMs / MS_POR_SEGUNDO}+${controle.incrementoSegundos}" else "-"
 
     private fun terminacao(resultado: ResultadoPartida?): String {
         val porTempo =

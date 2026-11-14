@@ -82,7 +82,7 @@ class PartidaViewModel
         private val encerrarPartida = EncerrarPartida()
         private val retomarPartida = RetomarPartida(jogarLance)
 
-        private var controle = ControleDeTempo.doNome(estadoSalvo[ARGUMENTO_CONTROLE_DE_TEMPO])
+        private var controle = ControleDeTempo.doCodigo(estadoSalvo[ARGUMENTO_CONTROLE_DE_TEMPO])
         private var girar: Boolean = estadoSalvo[ARGUMENTO_GIRAR] ?: false
         private var partidaId: Long? = estadoSalvo[CHAVE_PARTIDA]
         private var estado: EstadoPartida = EstadoPartida.doHistorico()
