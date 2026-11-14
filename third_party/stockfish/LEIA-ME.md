@@ -21,6 +21,7 @@ Requisitos: Windows com `ANDROID_HOME` apontando para o SDK, com o NDK 30.0.1624
 .\third_party\stockfish\build.ps1            # as três ABIs
 .\third_party\stockfish\build.ps1 -Limpar    # do zero: apaga fonte, construção e saída
 .\third_party\stockfish\build.ps1 -Abis x86_64
+.\third_party\stockfish\build.ps1 -Instalar   # compila e instala no app (jniLibs + SHA256SUMS)
 ```
 
 O script:
@@ -29,7 +30,12 @@ O script:
 3. compila com [`CMakeLists.txt`](CMakeLists.txt), com as mesmas opções do Makefile do Stockfish para o NDK (`-O3`, LTO, `c++_static`, popcnt, NEON no ARM, SSE4.1 no x86_64);
 4. tira os símbolos com `llvm-strip`.
 
-Saída em `saida\<abi>\stockfish`, fora do Git, junto com `fonte\` e `construcao\`. Empacotar no app como `libstockfish.so` é o passo 30.
+Saída em `saida\<abi>\stockfish`, fora do Git, junto com `fonte\` e `construcao\`.
+
+## Instalar no app (passo 30)
+Com `-Instalar`, o script copia cada binário para `core\motor\src\main\jniLibs\<abi>\libstockfish.so` e regrava o [`SHA256SUMS`](SHA256SUMS). Os `.so` e o arquivo de somas são **versionados no Git**: o CI e qualquer clone compilam o app sem o NDK. O build confere as somas (`:core:motor:verificarStockfish`) e falha se um binário mudar sem o `-Instalar`. Ao trocar de versão, rode `build.ps1 -Limpar -Instalar` e versione os `.so` e o `SHA256SUMS` juntos.
+
+No aparelho, o Android extrai o binário para o `nativeLibraryDir` e o app o executa de lá (`ExecutavelStockfish`, doc 07). Teste no emulador ligado: `.\gradlew.bat :core:motor:connectedDebugAndroidTest`.
 
 | ABI | Arquitetura | Tamanho (14/11/2026) |
 |---|---|---|

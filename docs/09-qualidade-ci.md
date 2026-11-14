@@ -62,6 +62,13 @@ Cada teste começa com `pm clear` (sem partida gravada).
 ```
 O resultado fica em `e2e/build/outputs/androidTest-results/connected/debug/`. Confira o XML: se a instrumentação nem começa (por exemplo, falta do executor), o Gradle pode terminar com "BUILD SUCCESSFUL" e um único caso `testRunFailed`.
 
+## Stockfish no aparelho (passo 30)
+`core/motor/src/androidTest/.../ExecutavelStockfishTest` roda o binário empacotado no emulador: confere que está no `nativeLibraryDir` e é executável, que responde `uciok` com `Use NNUE` falso por padrão, que joga um lance da posição inicial (`go depth 10` → `bestmove`) e que sai com `quit` (código 0). Fora do CI, como o `:e2e`:
+```powershell
+.\gradlew.bat :core:motor:connectedDebugAndroidTest
+```
+O resultado fica em `core/motor/build/outputs/androidTest-results/connected/debug/`. O `armeabi-v7a` só roda em aparelho ARM de 32 bits, não no emulador.
+
 ## PGN em outro programa (passo 28)
 O PGN exportado é conferido por um leitor independente do nosso: o gerador de lances em Python da habilidade do Copilot (`copilot-studio/narrador-xadrez-bruxo/scripts/xadrez.py`, validado por perft), que aplica cada SAN num tabuleiro próprio. O `ExportarPgnTest` grava exemplos em `core/dominio/build/pgn-exportado/` (en passant, promoção, os dois roques, várias partidas num arquivo), e o arquivo que o app gravou no emulador está em `docs/visual/capturas/passo28-exportado.pgn`. Os três passaram, com os lances legais e o resultado certo. Para conferir num programa comum, abra o arquivo no Lichess (Ferramentas → Importar partida) ou no SCID.
 
@@ -82,7 +89,7 @@ ktlint, detekt, Android Lint (`warningsAsErrors` para segurança e i18n), Kover 
 |---|---|---|
 | `ci.yml` | PR, push na `main` e manual | JDK 21, `gradle/actions/setup-gradle` (cache e validação do wrapper), plataforma Android 37.2, `verificarArquitetura ktlintCheck detekt detektMain lint test verifyRoborazziDebug koverVerify assembleDebug`, APK de debug como artefato (14 dias); relatórios como artefato quando falha. Validação das falas entra com o banco de falas (doc 06). |
 | `instrumentado.yml` | PR com rótulo `instrumentado` e diário | emulador (`reactivecircus/android-emulator-runner`), `connectedDebugAndroidTest` |
-| `stockfish.yml` | mudança em `third_party/stockfish/` | compila as 3 ABIs com o NDK, publica como artefato |
+| `stockfish.yml` | — | **não será criado** (passo 30): os binários são versionados, e o `ci.yml` confere as somas pelo `verificarStockfish`, que roda em todo build |
 | `release.yml` | tag `v*` | `bundleRelease` assinado com segredos do repositório, anexa AAB e código-fonte à release (GPL) |
 
 Fluxo de trabalho: *trunk-based* com branches curtas, PR obrigatório, CI verde e revisão (skill `revisao-arquitetura`) antes do merge; Conventional Commits em pt-BR (`feat:`, `fix:` …).
