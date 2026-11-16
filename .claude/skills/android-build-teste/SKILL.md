@@ -64,7 +64,7 @@ python ferramentas\perft-divide.py "<FEN>" 3       # divide do oráculo, para co
 .\third_party\stockfish\build.ps1 -Limpar  # do zero: baixa a tag, confere o SHA-256 e compila
 .\third_party\stockfish\build.ps1 -Instalar # copia para core\motor\src\main\jniLibs\<abi>\libstockfish.so e regrava o SHA256SUMS
 .\gradlew.bat :core:motor:verificarStockfish  # confere os .so versionados (roda sozinho antes do build)
-.\gradlew.bat :core:motor:connectedDebugAndroidTest # o motor no emulador: uciok, bestmove, quit
+.\gradlew.bat :core:motor:connectedDebugAndroidTest # o motor no emulador: uciok, bestmove, quit e o ClienteUci (morte, cancelamento, prazo)
 ```
 Detalhes, mudança na fonte e teste no emulador: `third_party/stockfish/LEIA-ME.md` (ADR-010). Os `.so` são versionados; `packaging.jniLibs.useLegacyPackaging = true` no `app` e no `core/motor`. Falha no `verificarStockfish`? Alguém trocou um binário sem o `-Instalar`.
 

@@ -6,7 +6,7 @@
 | Unitário JVM | JUnit 5, Kotest assertions, Turbine (Flow), `kotlinx-coroutines-test` | `:core:regras` (perft, FEN/PGN/SAN, empates, detector de táticas), `:core:personalidade` (gatilhos, moral, recusa, XP, obediência forçada), casos de uso, ViewModels |
 | Tela na JVM | Robolectric + Compose UI Test (JUnit 4, rodado pelo motor Vintage) | telas Compose sem emulador, no CI (ex.: `TelaMenuTest`) |
 | Captura de tela | Roborazzi (Apache-2.0) sobre o Robolectric | arte das peças e telas contra referências versionadas em `src/test/screenshots/` (`verifyRoborazziDebug` no CI, 1 % de tolerância); regravar com `recordRoborazziDebug` só depois de aprovar a mudança |
-| Contrato | JUnit + binário Stockfish do host | cliente UCI contra um motor real (no CI Linux, Stockfish compilado para x86_64) |
+| Contrato | JUnit 5 + dublê `StockfishFalso` (JVM, no CI); AndroidX Test + Stockfish empacotado (emulador, fora do CI) | cliente UCI: na JVM, fila, prazos, `stop`, queda e trava com o dublê; no aparelho, os mesmos casos com o motor real (passo 31) |
 | Instrumentado | AndroidX Test, Compose UI Test | fluxos: nova partida, lance, recusa, fim de partida; Room (migrações); TTS com motor falso |
 | Ponta a ponta | UiAutomator (módulo `:e2e`, fora do CI) | matar o processo no meio da partida e retomar (passo 27) |
 | Desempenho | Macrobenchmark (módulo `:benchmark`, fora do CI) | quadros das animações do tabuleiro (passo 22); depois inicialização e resposta da IA |
@@ -62,8 +62,12 @@ Cada teste começa com `pm clear` (sem partida gravada).
 ```
 O resultado fica em `e2e/build/outputs/androidTest-results/connected/debug/`. Confira o XML: se a instrumentação nem começa (por exemplo, falta do executor), o Gradle pode terminar com "BUILD SUCCESSFUL" e um único caso `testRunFailed`.
 
-## Stockfish no aparelho (passo 30)
-`core/motor/src/androidTest/.../ExecutavelStockfishTest` roda o binário empacotado no emulador: confere que está no `nativeLibraryDir` e é executável, que responde `uciok` com `Use NNUE` falso por padrão, que joga um lance da posição inicial (`go depth 10` → `bestmove`) e que sai com `quit` (código 0). Fora do CI, como o `:e2e`:
+## Stockfish no aparelho (passos 30 e 31)
+`core/motor/src/androidTest/.../ExecutavelStockfishTest` roda o binário empacotado no emulador: confere que está no `nativeLibraryDir` e é executável, que responde `uciok` com `Use NNUE` falso por padrão, que joga um lance da posição inicial (`go depth 10` → `bestmove`) e que sai com `quit` (código 0).
+
+`ClienteUciStockfishTest` (passo 31) usa o `ClienteUci` com o motor real: lance da posição inicial, mate em 1 (`h5f7`, `mate 1`), 3 linhas com `MultiPV 3`, **processo morto com `destroy` durante a análise** (o cliente abre outro e repete a consulta), **cancelamento** (o `stop` encerra a busca em menos de 1 s e o mesmo processo atende a consulta seguinte) e prazo de 500 ms numa busca infinita (resultado parcial em menos de 700 ms, depois de uma busca de aquecimento). Os mesmos casos, mais a trava sem resposta ao `stop`, rodam na JVM e no CI contra o dublê `StockfishFalso` (`ClienteUciTest`).
+
+Fora do CI, como o `:e2e`:
 ```powershell
 .\gradlew.bat :core:motor:connectedDebugAndroidTest
 ```

@@ -24,5 +24,5 @@ Usar o **Stockfish 15.1**, a última versão com avaliação clássica, compilad
 - O motor ocupa menos de 1 MB por ABI, e o RNF-07 sobra quase todo para arte e falas.
 - A força continua muito acima de qualquer jogador humano casual. No emulador `x86_64`, chega à profundidade 14 em 0,45 s. As dicas e o CPL (doc 07 §5) usam a avaliação clássica, boa o bastante para classificar lances como bons, imprecisos ou erros.
 - A versão é de 2022 e não recebe mais correções. Se aparecer bug no motor, o caminho é trocar de versão (outro ADR), não corrigir a fonte.
-- `UCI_Elo` vai de 1350 a 2850 nesta versão: os níveis do doc 07 §4 (1400 a 2400) cabem; a calibração fina fica para o passo 31.
-- O cliente UCI (passo 30) não precisa mandar `Use NNUE`, mas não deve ligá-la: não existe rede no aparelho.
+- `UCI_Elo` vai de 1350 a 2850 nesta versão: os níveis do doc 07 §4 (1400 a 2400) cabem; a calibração fina fica para o passo 32.
+- O cliente UCI (passo 31) não precisa mandar `Use NNUE`, mas não deve ligá-la: não existe rede no aparelho.

@@ -110,6 +110,7 @@ fun decidirObediencia(personagem: Personagem, obrigada: Boolean, contexto: Conte
   - `posicao { peca('K', "e1"); … }`: monta a posição peça a peça e devolve o FEN; `PosicoesConhecidas` tem a inicial e as de perft;
   - `ExtensaoDispatcherPrincipal`: troca o `Dispatchers.Main` por um `TestDispatcher` em testes de `ViewModel` (`@JvmField @RegisterExtension`, depois `runTest(principal.dispatcher)`).
 - **Dublês do domínio** ficam nos *test fixtures* do `:core:dominio` (`RepositorioEmMemoria`): `testImplementation(testFixtures(project(":core:dominio")))`.
+- **Teste com corpo de expressão precisa devolver `Unit`.** O JUnit 5 ignora, sem aviso, o método `@Test` que devolve outro tipo, e `= runBlocking { … x shouldBe y }` devolve o valor da última asserção. Use `runBlocking<Unit> { … }` (o `runTest` já devolve `Unit`). Achado no passo 31: dos 16 testes do `ClienteUciTest`, só 1 rodava.
 - **Regex que roda no Android:** escape sempre `]` e `}` (`\]`, `\}`). A JVM aceita a chave solta, o ICU do Android não, e o erro só aparece no aparelho (passo 28).
 - **Modelos por camada:** JVM puro em `core/testes/src/test/`, `ViewModel` em `feature/partida/src/test/.../ExemploViewModelTest.kt`, tela Compose (Robolectric, JUnit 4) em `feature/menu/src/test/.../TelaMenuTest.kt`.
 
