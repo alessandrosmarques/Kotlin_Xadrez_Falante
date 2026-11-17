@@ -33,6 +33,10 @@ data class TempoNaTela(
  * @property meiosLances lances jogados, contando os dois lados separadamente.
  * @property lancesSan os lances em notação algébrica em português (`e4`, `Cf3`, `O-O`), na ordem.
  * @property carregada `false` enquanto a partida gravada ainda está sendo lida (passo 27).
+ * @property corDaIa a cor do computador no modo contra a IA, ou `null` com 2 jogadores (passo 33).
+ * @property nivelIaId id do nível da IA (`aprendiz`…`arquimago`), para o nome no `strings.xml`.
+ * @property pensando o computador está pensando no lance: o tabuleiro fica travado.
+ * @property falhaIa o motor não respondeu; a tela oferece tentar de novo.
  */
 data class PartidaUiState(
     val posicao: Posicao,
@@ -47,10 +51,22 @@ data class PartidaUiState(
     val meiosLances: Int = 0,
     val lancesSan: List<String> = emptyList(),
     val carregada: Boolean = true,
+    val corDaIa: Cor? = null,
+    val nivelIaId: String? = null,
+    val pensando: Boolean = false,
+    val falhaIa: Boolean = false,
 ) {
     /** Lances completos, como no placar (um de cada lado conta como um). */
     val lancesCompletos: Int
         get() = (meiosLances + 1) / 2
+
+    /** Se a partida é contra o computador. */
+    val contraIa: Boolean
+        get() = corDaIa != null
+
+    /** Se o jogador pode tocar no tabuleiro: partida em andamento e, contra a IA, na vez dele. */
+    val tabuleiroLiberado: Boolean
+        get() = resultado == null && vez != corDaIa
 }
 
 /** Estado de tela do [EstadoPartida]. */

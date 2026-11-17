@@ -34,6 +34,8 @@ private val RespiroDoPainel = 12.dp
  *
  * @param tempoMs tempo restante, ou `null` numa partida sem relógio.
  * @param correndo se o relógio deste lado está correndo.
+ * @param nivelIa nome do nível, se este lado é o computador (passo 33): "Pretas · Mago".
+ * @param pensando o computador está pensando: o painel mostra "pensando…".
  */
 @Composable
 fun PainelJogador(
@@ -43,15 +45,13 @@ fun PainelJogador(
     tempoMs: Long?,
     correndo: Boolean,
     modifier: Modifier = Modifier,
+    nivelIa: String? = null,
+    pensando: Boolean = false,
 ) {
     val cores = MaterialTheme.colorScheme
-    val nome = stringResource(if (cor == Cor.BRANCA) R.string.partida_brancas else R.string.partida_pretas)
-    val situacao =
-        when {
-            daVez && emXeque -> stringResource(R.string.partida_xeque)
-            daVez -> stringResource(R.string.partida_sua_vez)
-            else -> null
-        }
+    val lado = stringResource(if (cor == Cor.BRANCA) R.string.partida_brancas else R.string.partida_pretas)
+    val nome = if (nivelIa == null) lado else stringResource(R.string.partida_nome_da_ia, lado, nivelIa)
+    val situacao = situacaoDoPainel(daVez, emXeque, pensando)
     Row(
         modifier =
             modifier
@@ -76,6 +76,20 @@ fun PainelJogador(
         if (tempoMs != null) Relogio(tempoMs, correndo, nome)
     }
 }
+
+/** "pensando…" (computador), "xeque!" ou "sua vez", ou nada fora da vez. */
+@Composable
+private fun situacaoDoPainel(
+    daVez: Boolean,
+    emXeque: Boolean,
+    pensando: Boolean,
+): String? =
+    when {
+        !daVez -> null
+        pensando -> stringResource(R.string.partida_pensando)
+        emXeque -> stringResource(R.string.partida_xeque)
+        else -> stringResource(R.string.partida_sua_vez)
+    }
 
 @Composable
 private fun Relogio(

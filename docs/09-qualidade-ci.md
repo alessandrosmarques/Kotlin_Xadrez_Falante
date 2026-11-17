@@ -55,6 +55,8 @@ Módulo `:e2e` (`com.android.test` que se instrumenta sozinho, UiAutomator 2.4.1
 - **app fechado de vez:** `am force-stop`, abre o app, toca em "Continuar partida" e confere o mesmo;
 - **exportar PGN (passo 28):** do histórico, "Compartilhar PGN" abre o Sharesheet com o arquivo `.pgn`, o app continua vivo e o arquivo tem os lances. Esse teste pegou um regex do `Pgn.kt` que a JVM aceita e o Android (ICU) recusa: o app fechava ao exportar.
 
+- **partida contra a IA (passo 33, critério "partida completa contra cada nível sem ANR"):** `PartidaContraIaTest` escolhe "Contra a IA" e o nível no menu e joga as brancas tocando no tabuleiro, com lances legais sorteados (semente fixa por nível). O teste lê a posição da faixa de lances com `San.ler` (por isso o `:e2e` depende do `:core:regras`). O computador responde até o fim da partida; a cada leitura o teste confere que o diálogo de ANR não apareceu, e no fim procura `ANR in` do app no logcat. Para rodar só alguns níveis: `-Pandroid.testInstrumentationRunnerArguments.niveis=1-2-3`. A navegação na tela fica em `AppNaTela`, compartilhada com o `FluxosDaPartidaTest`.
+
 Cada teste começa com `pm clear` (sem partida gravada).
 ```powershell
 # com o emulador Pixel_7 ligado

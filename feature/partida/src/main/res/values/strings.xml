@@ -10,6 +10,11 @@
     <string name="partida_pretas">Pretas</string>
     <string name="partida_sua_vez">sua vez</string>
     <string name="partida_xeque">xeque!</string>
+    <!-- Contra a IA (passo 33): "Pretas · Mago" no painel do computador -->
+    <string name="partida_nome_da_ia">%1$s · %2$s</string>
+    <string name="partida_pensando">pensando…</string>
+    <string name="partida_ia_falhou">O adversário não respondeu.</string>
+    <string name="partida_tentar_de_novo">Tentar de novo</string>
     <!-- Leitor de tela: "Relógio das Brancas: 4:12" -->
     <string name="partida_relogio_de">Relógio das %1$s: %2$s</string>
 
@@ -40,6 +45,7 @@
     <string name="desistir_texto">Quem desiste perde a partida.</string>
     <string name="desistir_brancas">As brancas desistem</string>
     <string name="desistir_pretas">As pretas desistem</string>
+    <string name="desistir_contra_ia">Desistir da partida</string>
 
     <!-- Diálogo de empate: quem tem a vez oferece, o outro aceita no mesmo aparelho -->
     <string name="empate_titulo">Empate?</string>
@@ -50,6 +56,9 @@
     <string name="empate_pedido_texto">A regra já permite pedir o empate, sem precisar do outro lado:</string>
     <string name="empate_pedir_50_lances">Pedir: 50 lances</string>
     <string name="empate_pedir_repeticao">Pedir: repetição</string>
+    <!-- Contra a IA: o computador não negocia; só o empate pela regra -->
+    <string name="empate_contra_ia_texto">O adversário não aceita empate combinado. O empate vale pela regra dos 50 lances ou pela repetição da posição.</string>
+    <string name="empate_contra_ia_ainda_nao">Por enquanto, a regra ainda não permite pedir.</string>
 
     <!-- Cartão de resultado (passo 26) -->
     <string name="resultado_titulo_mate">Xeque-mate!</string>

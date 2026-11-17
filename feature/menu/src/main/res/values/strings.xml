@@ -11,6 +11,15 @@
     <!-- Ritmo: minutos de cada lado + segundos somados por lance, ex.: "5 min + 3 s" -->
     <string name="menu_relogio_ritmo">%1$d min + %2$d s</string>
     <string name="menu_girar">Girar o tabuleiro a cada lance</string>
+    <!-- Adversário, nível e cor (passo 33) -->
+    <string name="menu_adversario">Adversário</string>
+    <string name="menu_dois_jogadores">2 jogadores</string>
+    <string name="menu_contra_ia">Contra a IA</string>
+    <string name="menu_nivel">Nível</string>
+    <string name="menu_sua_cor">Sua cor</string>
+    <string name="menu_cor_brancas">Brancas</string>
+    <string name="menu_cor_pretas">Pretas</string>
+    <string name="menu_cor_aleatoria">Sorteio</string>
 
     <!-- Histórico e PGN (passo 28) -->
     <string name="menu_historico">Partidas jogadas</string>

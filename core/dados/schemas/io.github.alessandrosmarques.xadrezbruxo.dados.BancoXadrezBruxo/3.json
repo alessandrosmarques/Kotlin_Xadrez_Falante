@@ -1,0 +1,135 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "1a76cdeda6d42c91bd6bd9faf15981a5",
+    "entities": [
+      {
+        "tableName": "partida",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `modo` TEXT NOT NULL, `perfilBrancasId` INTEGER, `perfilPretasId` INTEGER, `nivelIa` INTEGER, `corIa` TEXT, `semente` INTEGER NOT NULL, `fenInicial` TEXT NOT NULL, `lancesUci` TEXT NOT NULL, `resultado` TEXT, `motivoFim` TEXT, `controleTempo` TEXT NOT NULL, `girarTabuleiro` INTEGER NOT NULL, `tempoBrancasMs` INTEGER, `tempoPretasMs` INTEGER, `iniciadaEm` INTEGER NOT NULL, `encerradaEm` INTEGER, `emAndamento` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modo",
+            "columnName": "modo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "perfilBrancasId",
+            "columnName": "perfilBrancasId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "perfilPretasId",
+            "columnName": "perfilPretasId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "nivelIa",
+            "columnName": "nivelIa",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "corIa",
+            "columnName": "corIa",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "semente",
+            "columnName": "semente",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fenInicial",
+            "columnName": "fenInicial",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lancesUci",
+            "columnName": "lancesUci",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resultado",
+            "columnName": "resultado",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "motivoFim",
+            "columnName": "motivoFim",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "controleTempo",
+            "columnName": "controleTempo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "girarTabuleiro",
+            "columnName": "girarTabuleiro",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tempoBrancasMs",
+            "columnName": "tempoBrancasMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "tempoPretasMs",
+            "columnName": "tempoPretasMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "iniciadaEm",
+            "columnName": "iniciadaEm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "encerradaEm",
+            "columnName": "encerradaEm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "emAndamento",
+            "columnName": "emAndamento",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_partida_emAndamento",
+            "unique": false,
+            "columnNames": [
+              "emAndamento"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_partida_emAndamento` ON `${TABLE_NAME}` (`emAndamento`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1a76cdeda6d42c91bd6bd9faf15981a5')"
+    ]
+  }
+}

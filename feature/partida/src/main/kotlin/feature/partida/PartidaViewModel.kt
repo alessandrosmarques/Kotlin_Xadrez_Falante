@@ -4,13 +4,18 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioIa
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.NivelIa
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.DesfazerLance
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.Encerramento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EncerrarPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ErroPartida
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EstadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.JogarLance
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ModoDePartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.PartidaSalva
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.Relogio
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonico
@@ -47,6 +52,12 @@ const val ARGUMENTO_GIRAR = "girarACadaLance"
 /** Argumento da rota: continuar a partida em andamento em vez de começar outra (RF-07). */
 const val ARGUMENTO_CONTINUAR = "continuar"
 
+/** Argumento da rota: número do nível da IA (passo 33); 0 é a partida de 2 jogadores. */
+const val ARGUMENTO_NIVEL_IA = "nivelIa"
+
+/** Argumento da rota: código da [EscolhaDeCor] do jogador contra a IA. */
+const val ARGUMENTO_COR_DO_JOGADOR = "corDoJogador"
+
 /** Id da partida aberta nesta tela, guardado para o processo recriado reabrir a mesma. */
 private const val CHAVE_PARTIDA = "partidaId"
 
@@ -66,6 +77,11 @@ private const val INTERVALO_DO_RELOGIO_MS = 100L
  * gravações passam por um [Mutex], na ordem em que aconteceram. Até a partida carregar, as ações
  * do jogador são ignoradas.
  *
+ * Contra a IA (passo 33, RF-10): quando é a vez do computador, o [adversario] pensa numa coroutine
+ * e a tela mostra "pensando…" com o tabuleiro travado; a UI nunca espera o motor. Ele só pensa com
+ * a tela visível (sair de vista cancela e, ao voltar, pensa de novo). Desfazer tira o par de
+ * lances, até voltar à vez do jogador (RF-04). Se o motor falhar, a tela oferece tentar de novo.
+ *
  * Erros esperados (lance ilegal, nada para desfazer) não mudam nada nem mostram mensagem: o
  * jogador nunca é punido por um toque errado (doc 15 §13).
  */
@@ -76,6 +92,8 @@ class PartidaViewModel
         private val estadoSalvo: SavedStateHandle,
         private val repositorio: RepositorioDePartidas,
         private val relogioMonotonico: RelogioMonotonico,
+        private val adversario: AdversarioIa,
+        private val balanceamento: Balanceamento,
     ) : ViewModel() {
         private val jogarLance = JogarLance()
         private val desfazerLance = DesfazerLance()
@@ -85,6 +103,12 @@ class PartidaViewModel
         private var controle = ControleDeTempo.doCodigo(estadoSalvo[ARGUMENTO_CONTROLE_DE_TEMPO])
         private var girar: Boolean = estadoSalvo[ARGUMENTO_GIRAR] ?: false
         private var partidaId: Long? = estadoSalvo[CHAVE_PARTIDA]
+        private val nivelPedido: Int = estadoSalvo[ARGUMENTO_NIVEL_IA] ?: 0
+        private val escolhaDeCor = EscolhaDeCor.doCodigo(estadoSalvo[ARGUMENTO_COR_DO_JOGADOR])
+        private var modo: ModoDePartida = ModoDePartida.DoisJogadores
+        private var pensamento: Job? = null
+        private var pensando = false
+        private var falhaIa = false
         private var estado: EstadoPartida = EstadoPartida.doHistorico()
         private var relogio: Relogio? = null
         private var carregada = false
@@ -103,25 +127,71 @@ class PartidaViewModel
         /** Trata uma ação do jogador. */
         fun processar(intent: PartidaIntent) {
             when (intent) {
-                PartidaIntent.Pausar -> visivel = false
-                PartidaIntent.Retomar -> visivel = true
-                else -> if (carregada) aplicarIntent(intent) else return
+                PartidaIntent.Pausar -> {
+                    visivel = false
+                    pararDePensar()
+                }
+
+                PartidaIntent.Retomar -> {
+                    visivel = true
+                }
+
+                else -> {
+                    if (carregada) aplicarIntent(intent) else return
+                }
             }
             sincronizarRelogio()
             if (intent != PartidaIntent.Retomar) gravar()
             publicar()
+            talvezPensar()
+        }
+
+        override fun onCleared() {
+            pararDePensar()
+            // O processo do motor só fica aberto enquanto há partida contra a IA na tela
+            if (modo is ModoDePartida.ContraIa) adversario.liberar()
         }
 
         private fun aplicarIntent(intent: PartidaIntent) {
+            if (!permitidaContraIa(intent)) return
             when (intent) {
                 is PartidaIntent.Jogar -> aplicar(jogarLance(estado, intent.lance)) { it.aposLance(agora()) }
+
                 PartidaIntent.Desfazer -> desfazer()
-                is PartidaIntent.Abandonar -> encerrar(Encerramento.Abandonar(intent.cor))
+
+                is PartidaIntent.Abandonar -> abandonar(intent.cor)
+
                 PartidaIntent.CombinarEmpate -> encerrar(Encerramento.EmpateCombinado)
+
                 is PartidaIntent.PedirEmpate -> encerrar(Encerramento.Reivindicar(intent.reivindicacao))
+
                 PartidaIntent.NovaPartida -> novaPartida()
+
+                PartidaIntent.TentarDeNovo -> falhaIa = false
+
+                // Tratados em processar(), antes de a partida carregar
                 PartidaIntent.Pausar, PartidaIntent.Retomar -> Unit
             }
+        }
+
+        /**
+         * Contra a IA, o jogador só age pelo seu lado: na vez do computador o tabuleiro é dele, só o
+         * jogador pode desistir, e o computador não negocia empate (só vale o empate pela regra).
+         */
+        private fun permitidaContraIa(intent: PartidaIntent): Boolean {
+            val ia = modo as? ModoDePartida.ContraIa ?: return true
+            val vezDaIa = ia.ehVezDaIa(estado)
+            return when (intent) {
+                is PartidaIntent.Jogar, is PartidaIntent.PedirEmpate -> !vezDaIa
+                is PartidaIntent.Abandonar -> intent.cor == ia.corDoJogador
+                PartidaIntent.CombinarEmpate -> false
+                else -> true
+            }
+        }
+
+        private fun abandonar(cor: Cor) {
+            pararDePensar()
+            encerrar(Encerramento.Abandonar(cor))
         }
 
         private fun agora(): Long = relogioMonotonico.agora()
@@ -129,6 +199,15 @@ class PartidaViewModel
         private fun desfazer() {
             // Desfazer a queda da bandeira traria de volta um relógio zerado, que cairia de novo
             if (estado.resultado is ResultadoPartida.TempoEsgotado) return
+            pararDePensar()
+            falhaIa = false
+            desfazerUm()
+            // RF-04: contra a IA desfaz o par, até voltar à vez do jogador
+            val ia = modo as? ModoDePartida.ContraIa
+            if (ia != null && ia.ehVezDaIa(estado) && estado.lances.isNotEmpty()) desfazerUm()
+        }
+
+        private fun desfazerUm() {
             aplicar(desfazerLance(estado)) { it.passarPara(it.vez.oposta, agora()) }
         }
 
@@ -146,8 +225,10 @@ class PartidaViewModel
             estado = encerrarPartida(estado, encerramento).valorOuNull() ?: return
         }
 
-        /** Começa outra partida com o mesmo ritmo e o mesmo giro; a gravada fica no histórico. */
+        /** Começa outra partida com o mesmo ritmo, giro e adversário; a gravada fica no histórico. */
         private fun novaPartida() {
+            pararDePensar()
+            falhaIa = false
             prepararNova()
             val dados = paraGravar()
             viewModelScope.launch { gravacoes.withLock { guardarId(repositorio.iniciar(dados)) } }
@@ -155,8 +236,23 @@ class PartidaViewModel
 
         private fun prepararNova() {
             estado = EstadoPartida.doHistorico(semente = Random.nextLong())
+            modo = modoDaNovaPartida(estado.semente)
             relogio = if (controle.temRelogio) Relogio.novo(controle) else null
         }
+
+        /**
+         * O modo da partida que começa: o da rota (a cor aleatória é sorteada de novo a cada partida,
+         * com a semente dela), ou, na partida retomada pelo "Continuar", o mesmo adversário de antes.
+         */
+        private fun modoDaNovaPartida(semente: Long): ModoDePartida =
+            if (nivelPedido > 0 && nivelDe(nivelPedido) != null) {
+                val corDoJogador = escolhaDeCor.corDoJogador(Random(semente))
+                ModoDePartida.ContraIa(nivelPedido, corDoJogador.oposta)
+            } else {
+                modo
+            }
+
+        private fun nivelDe(numero: Int): NivelIa? = balanceamento.niveisIa.find { it.numero == numero }
 
         /**
          * Abre a partida desta tela: a do id guardado (processo recriado), a em andamento
@@ -176,6 +272,43 @@ class PartidaViewModel
             carregada = true
             sincronizarRelogio()
             publicar()
+            talvezPensar()
+        }
+
+        /** Se é a vez do computador, com a partida na tela e em andamento, ele começa a pensar. */
+        private fun talvezPensar() {
+            val ia = modo as? ModoDePartida.ContraIa ?: return
+            val pode = carregada && visivel && !estado.acabou && !falhaIa && ia.ehVezDaIa(estado)
+            val nivel = nivelDe(ia.nivel)
+            if (!pode || pensando || nivel == null) return
+            val alvo = estado
+            pensando = true
+            publicar()
+            pensamento = viewModelScope.launch { pensar(alvo, nivel) }
+        }
+
+        private suspend fun pensar(
+            alvo: EstadoPartida,
+            nivel: NivelIa,
+        ) {
+            val resposta = adversario.escolherLance(alvo, nivel)
+            pensando = false
+            // A partida mudou enquanto ele pensava (desfazer, nova partida): a resposta não vale mais
+            if (estado !== alvo) return
+            when (resposta) {
+                is Resultado.Sucesso -> aplicar(jogarLance(estado, resposta.valor)) { it.aposLance(agora()) }
+                is Resultado.Falha -> falhaIa = true
+            }
+            sincronizarRelogio()
+            gravar()
+            publicar()
+        }
+
+        /** Cancela o pensamento em andamento; o cliente UCI manda `stop` ao motor. */
+        private fun pararDePensar() {
+            pensamento?.cancel()
+            pensamento = null
+            pensando = false
         }
 
         private fun adotar(
@@ -184,6 +317,10 @@ class PartidaViewModel
         ) {
             controle = salva.controle
             girar = salva.girar
+            // Nível que não existe mais no balanceamento (app atualizado): segue como 2 jogadores
+            modo =
+                salva.modo.takeUnless { it is ModoDePartida.ContraIa && nivelDe(it.nivel) == null }
+                    ?: ModoDePartida.DoisJogadores
             estado = retomada
             guardarId(salva.id)
             relogio =
@@ -221,6 +358,7 @@ class PartidaViewModel
             return PartidaSalva(
                 controle = controle,
                 girar = girar,
+                modo = modo,
                 semente = estado.semente,
                 fenInicial = Fen.escrever(estado.inicial),
                 lances = estado.lances.map { it.uci },
@@ -259,6 +397,13 @@ class PartidaViewModel
             }
         }
 
+        /** Se algum lance da partida foi do jogador (os lances alternam a partir de quem começou). */
+        private fun jogadorJaJogou(ia: ModoDePartida.ContraIa): Boolean =
+            estado.lances.indices.any { i ->
+                val quemJogou = if (i % 2 == 0) estado.inicial.vez else estado.inicial.vez.oposta
+                quemJogou != ia.corDaIa
+            }
+
         private fun publicar() {
             estadoDaTela.value = montarUiState()
         }
@@ -280,8 +425,19 @@ class PartidaViewModel
                         correndo = r.correndo,
                     )
                 }
-            // Sem girar, as brancas ficam embaixo; girando, quem tem a vez fica embaixo
-            val girado = girar && estado.posicao.vez == Cor.PRETA
-            return base.copy(tempo = tempo, girado = girado, carregada = carregada)
+            val ia = modo as? ModoDePartida.ContraIa
+            // Contra a IA, o jogador fica embaixo; sem girar, as brancas; girando, quem tem a vez
+            val girado = if (ia != null) ia.corDoJogador == Cor.PRETA else girar && estado.posicao.vez == Cor.PRETA
+            return base.copy(
+                tempo = tempo,
+                girado = girado,
+                carregada = carregada,
+                corDaIa = ia?.corDaIa,
+                nivelIaId = ia?.let { nivelDe(it.nivel)?.id },
+                pensando = pensando,
+                falhaIa = falhaIa,
+                // RF-04: só há o que desfazer se o jogador já jogou (o par sai junto)
+                podeDesfazer = if (ia == null) base.podeDesfazer else jogadorJaJogou(ia),
+            )
         }
     }

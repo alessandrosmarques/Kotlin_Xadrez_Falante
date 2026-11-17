@@ -15,13 +15,15 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.DialogoXadrezBrux
 
 /**
  * Confirmação de desistência (RF-05). No modo local qualquer um dos dois pode desistir, não só
- * quem tem a vez, por isso o diálogo pergunta o lado. "Continuar jogando" vem primeiro e em
- * destaque: desistir sem querer não tem volta (doc 15 §13).
+ * quem tem a vez, por isso o diálogo pergunta o lado. Contra a IA ([corDoJogador]), só o jogador
+ * desiste. "Continuar jogando" vem primeiro e em destaque: desistir sem querer não tem volta
+ * (doc 15 §13).
  */
 @Composable
 fun DialogoDesistir(
     aoDesistir: (Cor) -> Unit,
     aoFechar: () -> Unit,
+    corDoJogador: Cor? = null,
 ) {
     DialogoXadrezBruxo(
         titulo = stringResource(R.string.desistir_titulo),
@@ -29,8 +31,24 @@ fun DialogoDesistir(
         aoFechar = aoFechar,
     ) {
         BotaoXadrezBruxo(stringResource(R.string.dialogo_continuar), aoFechar, Modifier.fillMaxWidth(), destaque = true)
-        BotaoXadrezBruxo(stringResource(R.string.desistir_brancas), { aoDesistir(Cor.BRANCA) }, Modifier.fillMaxWidth())
-        BotaoXadrezBruxo(stringResource(R.string.desistir_pretas), { aoDesistir(Cor.PRETA) }, Modifier.fillMaxWidth())
+        if (corDoJogador != null) {
+            BotaoXadrezBruxo(
+                stringResource(R.string.desistir_contra_ia),
+                { aoDesistir(corDoJogador) },
+                Modifier.fillMaxWidth(),
+            )
+        } else {
+            BotaoXadrezBruxo(
+                stringResource(R.string.desistir_brancas),
+                { aoDesistir(Cor.BRANCA) },
+                Modifier.fillMaxWidth(),
+            )
+            BotaoXadrezBruxo(
+                stringResource(R.string.desistir_pretas),
+                { aoDesistir(Cor.PRETA) },
+                Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -38,6 +56,9 @@ fun DialogoDesistir(
  * Empate no modo local (RF-02, RF-05): quem tem a vez oferece e o outro aceita ali mesmo no
  * aparelho (FIDE 9.1). Se a regra já permite pedir o empate (50 lances ou tripla repetição,
  * FIDE 9.2 e 9.3), o pedido aparece junto e não depende do outro lado.
+ *
+ * Contra a IA ([contraIa]) não há oferta: o computador não negocia, e o diálogo só mostra o que a
+ * regra permite pedir (passo 33).
  *
  * @param quemOferece o lado que tem a vez.
  * @param pedidos empates que podem ser pedidos agora.
@@ -49,7 +70,12 @@ fun DialogoEmpate(
     aoAceitar: () -> Unit,
     aoPedir: (Reivindicacao) -> Unit,
     aoFechar: () -> Unit,
+    contraIa: Boolean = false,
 ) {
+    if (contraIa) {
+        DialogoEmpateContraIa(pedidos, aoPedir, aoFechar)
+        return
+    }
     val textoDaOferta =
         when (quemOferece) {
             Cor.BRANCA -> R.string.empate_brancas_oferecem
@@ -75,6 +101,32 @@ fun DialogoEmpate(
                 BotaoXadrezBruxo(textoDoPedido(pedido), { aoPedir(pedido) }, Modifier.fillMaxWidth())
             }
         }
+    }
+}
+
+@Composable
+private fun DialogoEmpateContraIa(
+    pedidos: Set<Reivindicacao>,
+    aoPedir: (Reivindicacao) -> Unit,
+    aoFechar: () -> Unit,
+) {
+    DialogoXadrezBruxo(
+        titulo = stringResource(R.string.empate_titulo),
+        texto = stringResource(R.string.empate_contra_ia_texto),
+        aoFechar = aoFechar,
+    ) {
+        if (pedidos.isEmpty()) {
+            Text(
+                text = stringResource(R.string.empate_contra_ia_ainda_nao),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Reivindicacao.entries.filter { it in pedidos }.forEach { pedido ->
+            BotaoXadrezBruxo(textoDoPedido(pedido), { aoPedir(pedido) }, Modifier.fillMaxWidth())
+        }
+        BotaoXadrezBruxo(stringResource(R.string.dialogo_continuar), aoFechar, Modifier.fillMaxWidth(), destaque = true)
     }
 }
 

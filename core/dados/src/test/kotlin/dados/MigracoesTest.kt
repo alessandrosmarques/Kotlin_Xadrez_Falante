@@ -94,6 +94,20 @@ class MigracoesTest {
         }
 
     @Test
+    fun `deve acrescentar a cor da IA vazia na versao 3 sem mexer nas partidas`() {
+        // Dado: uma partida da versão 2 (modo local)
+        ajudante.createDatabase(2).apply { execSQL(inserirV1("600+5")) }.close()
+
+        // Quando
+        val v3 = ajudante.runMigrationsAndValidate(3, listOf(MIGRACAO_2_3))
+
+        // Então: a partida continua lá, e a coluna nova vem vazia
+        val linhas = v3.textos("SELECT lancesUci || '|' || IFNULL(corIa, 'NULL') FROM partida")
+        v3.close()
+        linhas shouldContainExactly listOf("e2e4 e7e5|NULL")
+    }
+
+    @Test
     fun `deve haver migracao da versao 1 ate a atual`() {
         ajudante.createDatabase(1).close()
 

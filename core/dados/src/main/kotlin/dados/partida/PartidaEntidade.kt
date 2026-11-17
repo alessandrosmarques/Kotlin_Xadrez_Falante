@@ -7,10 +7,11 @@ import androidx.room.PrimaryKey
 /**
  * Linha da tabela `partida` (doc 08). A posição não é gravada: é refeita dos lances (RNF-12).
  *
- * As colunas de perfil e de nível da IA já existem, vazias no modo local, para os passos 30 e 38
- * não precisarem de migração só para criá-las.
+ * As colunas de perfil já existem, vazias, para o passo 38 não precisar de migração só para criá-las.
  *
- * @property modo `LOCAL` (2 jogadores) ou `IA` (passo 30).
+ * @property modo `LOCAL` (2 jogadores) ou `IA` (passo 33).
+ * @property nivelIa número do nível da IA (1 a 7), só no modo `IA`.
+ * @property corIa cor do computador, `brancas` ou `pretas`, só no modo `IA` (versão 3 do banco).
  * @property lancesUci lances em UCI separados por espaço (`e2e4 e7e5`).
  * @property resultado placar do PGN (`1-0`, `0-1`, `1/2-1/2`), ou `null` sem fim.
  * @property motivoFim código estável do `ResultadoPartida`, ou `null` sem fim.
@@ -25,6 +26,7 @@ data class PartidaEntidade(
     val perfilBrancasId: Long? = null,
     val perfilPretasId: Long? = null,
     val nivelIa: Int? = null,
+    val corIa: String? = null,
     val semente: Long,
     val fenInicial: String,
     val lancesUci: String,

@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.alessandrosmarques.xadrezbruxo.dados.BancoXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ModoDePartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.PartidaSalva
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
@@ -67,6 +68,48 @@ class RepositorioDePartidasRoomTest {
             repositorio.emAndamento() shouldBe jogada
             repositorio.existeEmAndamento().first() shouldBe true
         }
+
+    @Test
+    fun `deve devolver o modo contra a IA com o nivel e a cor do computador`() =
+        runTest {
+            // Dado: o jogador de pretas contra o Mago
+            val contraIa = nova.copy(modo = ModoDePartida.ContraIa(nivel = 5, corDaIa = Cor.BRANCA))
+
+            // Quando
+            val id = repositorio.iniciar(contraIa)
+            repositorio.salvar(contraIa.copy(id = id, lances = listOf("e2e4")))
+
+            // Então: o modo vem do início e não se perde ao gravar os lances
+            repositorio.buscar(id)?.modo shouldBe ModoDePartida.ContraIa(5, Cor.BRANCA)
+        }
+
+    @Test
+    fun `deve abrir como 2 jogadores uma linha do modo IA sem nivel ou cor validos`() {
+        val base =
+            PartidaEntidade(
+                modo = "IA",
+                nivelIa = 3,
+                corIa = "pretas",
+                semente = 1,
+                fenInicial = nova.fenInicial,
+                lancesUci = "",
+                resultado = null,
+                motivoFim = null,
+                controleTempo = "-",
+                girarTabuleiro = false,
+                tempoBrancasMs = null,
+                tempoPretasMs = null,
+                iniciadaEm = 0,
+                encerradaEm = null,
+                emAndamento = true,
+            )
+
+        base.modoDePartida() shouldBe ModoDePartida.ContraIa(3, Cor.PRETA)
+        base.copy(corIa = "roxas").modoDePartida() shouldBe ModoDePartida.DoisJogadores
+        base.copy(nivelIa = null).modoDePartida() shouldBe ModoDePartida.DoisJogadores
+        base.copy(nivelIa = 0).modoDePartida() shouldBe ModoDePartida.DoisJogadores
+        base.copy(modo = "LOCAL").modoDePartida() shouldBe ModoDePartida.DoisJogadores
+    }
 
     @Test
     fun `deve interromper a partida anterior ao comecar outra`() =
