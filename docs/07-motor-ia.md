@@ -32,18 +32,37 @@ class ClienteUci(fabrica: FabricaProcessoUci, dispatcherIo: CoroutineDispatcher,
 - **Supervisão (RNF-11):** processo morto (saída fechada, entrada quebrada) ou travado é destruído, um novo é aberto e a operação é repetida uma vez. Falhou de novo: `ErroMotor.Caiu` ou `ErroMotor.NaoResponde`; binário que não executa: `ErroMotor.NaoIniciou`. Erro esperado é resultado, não exceção (doc 15 §6).
 - **Primeira consulta:** no APK de teste (depurável), a primeira busca levou ~0,5 s a mais no `Pixel_7` (carga e interpretação das classes do caminho); o processo respondeu ao `stop` em ~10 ms. O efeito no APK de release e o aquecimento do motor ao abrir a partida ficam para o passo 35.
 
-## 4. Níveis da IA (RF-11)
-| Nível | Nome | Configuração UCI | Tempo |
-|---|---|---|---|
-| 1 | Aprendiz | `Skill Level 0` | `movetime 100` |
-| 2 | Iniciado | `Skill Level 3` | `movetime 200` |
-| 3 | Adepto | `UCI_LimitStrength true`, `UCI_Elo 1400` | `movetime 400` |
-| 4 | Feiticeiro | `UCI_Elo 1700` | `movetime 600` |
-| 5 | Mago | `UCI_Elo 2000` | `movetime 800` |
-| 6 | Grão-Mago | `UCI_Elo 2400` | `movetime 1200` |
-| 7 | Arquimago | força total | `movetime 1800` |
+## 4. Níveis da IA (RF-11, passo 32)
+Configurados em `core/dominio/src/main/resources/balanceamento.json` (`niveis_ia`), lidos e validados pelo `CarregadorDeBalanceamento` (`:core:dominio`) e traduzidos em `ConsultaUci` por `consultaDoNivel` (`:core:motor`, pacote `motor.ia`). Escada decidida pelo responsável em 16/11/2026:
 
-Na 15.1, `UCI_Elo` vai de 1350 a 2850 e `Skill Level` de 0 a 20 (conferido no emulador em 14/11/2026); por isso os níveis mais fracos usam `Skill Level`. A calibração fina fica para o passo 32.
+| Nível | Id | Configuração UCI | Tempo | Teto medido (RNF-04) |
+|---|---|---|---|---|
+| 1 | `aprendiz` | `Skill Level 0` | `movetime 100` | 500 ms |
+| 2 | `iniciado` | `UCI_LimitStrength true`, `UCI_Elo 1500` | `movetime 200` | 500 ms |
+| 3 | `adepto` | `UCI_Elo 1700` | `movetime 400` | 500 ms |
+| 4 | `feiticeiro` | `UCI_Elo 2000` | `movetime 600` | 1000 ms |
+| 5 | `mago` | `UCI_Elo 2300` | `movetime 800` | 1200 ms |
+| 6 | `grao-mago` | `UCI_Elo 2600` | `movetime 1200` | 1600 ms |
+| 7 | `arquimago` | força total | `movetime 1800` | 2000 ms |
+
+- **Por que mudou:** a tabela original punha o Iniciado em `Skill Level 3` e o Adepto em `UCI_Elo 1400`. No Stockfish 15.1 (`search.cpp`, `struct Skill`) o `UCI_Elo` vira um `Skill Level` fracionário: `((Elo − 1346,6) / 143,4)^(1/0,806)`, ajustado em partidas de 60 s + 0,6 s. `Skill Level 3` ≈ Elo 1690, então o Iniciado jogava mais forte que o Adepto. O `Skill Level 0` (≈ Elo 1347) é o piso: nenhuma opção UCI enfraquece mais. O `UCI_Elo` máximo (2850) equivale a `Skill Level` ≈ 18,5, abaixo da força total.
+- **Elo:** é a escala do Stockfish (CCRL, 60 s + 0,6 s), não o Elo de um jogador humano; com `movetime` curto o motor joga mais fraco que isso. A calibração contra pessoas fica para o playtest (passo 57).
+- **Profundidade:** não limita. Com `Skill Level` o Stockfish escolhe o lance na profundidade `1 + nível` (`MultiPV` 4 por dentro) e continua buscando só para a avaliação; o tempo é o `movetime`.
+- **Opções sempre completas:** cada consulta de nível manda `MultiPV 1`, `Skill Level`, `UCI_LimitStrength` e `UCI_Elo`, porque o processo guarda as opções da consulta anterior (doc 07 §3).
+- **Validação do arquivo:** níveis numerados 1, 2, 3…, ids em kebab-case sem repetir, `skill_level` (0 a 19) ou `uci_elo` (1350 a 2850), nunca os dois, força total só no último, força equivalente e `movetime_ms` que nunca diminuem e `tempo_maximo_ms` ≥ `movetime_ms`. A escada original do doc 07 é recusada com a mensagem "o nível 3 (adepto, Skill Level ≈ 0.29) não é mais forte que o 2 (iniciado, ≈ 3.00)".
+- **Tempo no emulador `Pixel_7`** (`NiveisIaStockfishTest`, 4 posições por nível, Threads 2): o lance leva o `movetime` + 2 a 10 ms em todos os níveis (Aprendiz 102–110 ms, Arquimago 1802–1804 ms).
+- **Mini-torneio** (`TorneioDeNiveisTest`, 16/11/2026): cada par de níveis vizinhos jogou 8 partidas (4 aberturas, com as duas cores), Threads 1 e Hash 16 por motor, 2 partidas ao mesmo tempo. Desistência quando os dois motores veem ±700 cp por 6 meios-lances; no limite de 200 meios-lances, decide a avaliação média (±200 cp). O nível de cima venceu todos os pares:
+
+  | Par | Pontos do nível de cima |
+  |---|---|
+  | Iniciado × Aprendiz | 8/8 |
+  | Adepto × Iniciado | 5/8 (+5 −3) |
+  | Feiticeiro × Adepto | 8/8 |
+  | Mago × Feiticeiro | 7,5/8 |
+  | Grão-Mago × Mago | 7,5/8 |
+  | Arquimago × Grão-Mago | 8/8 |
+
+  O par mais apertado é Adepto × Iniciado (Elo 1700 com 400 ms contra 1500 com 200 ms). Com 2 partidas simultâneas, o lance mais lento do Arquimago chegou a 2026 ms; sozinho no aparelho (teste de tempo), 1804 ms. O emulador desligou duas vezes depois de 16 a 20 min de torneio (desligamento pedido, sem erro do app nem do motor; causa não achada), então os pares 1 a 5 vieram de uma rodada e o 6 de outra (`pares=6`).
 
 ## 5. Análises para a personalidade
 - **Dica**: `go depth <d> searchmoves <lances>` conforme o nível de sabedoria (doc [05](05-modelo-personalidade.md) §3.2); nível 5 usa `MultiPV 3`.

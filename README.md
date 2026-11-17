@@ -4,7 +4,7 @@ Jogo de xadrez para Android em que as peças são personagens: falam com o jogad
 
 **Repositório:** [github.com/alessandrosmarques/xadrezbruxo](https://github.com/alessandrosmarques/xadrezbruxo), privado até a v1.
 
-**Status:** marco M2 (motor e IA) em andamento. Prontos: a fundação (M0); as regras FIDE em `:core:regras` (modelo 0x88, FEN, lances legais, perft, empates, SAN/PGN, táticas); o tabuleiro jogável com o modo 2 jogadores, partidas salvas e histórico em PGN (M1); o Stockfish 15.1 empacotado e o cliente UCI com fila, prazos, cancelamento e reinício (passo 31). Próximo: os 7 níveis da IA. Andamento em [docs/14-plano-v1.md](docs/14-plano-v1.md#andamento).
+**Status:** marco M2 (motor e IA) em andamento. Prontos: a fundação (M0); as regras FIDE em `:core:regras` (modelo 0x88, FEN, lances legais, perft, empates, SAN/PGN, táticas); o tabuleiro jogável com o modo 2 jogadores, partidas salvas e histórico em PGN (M1); o Stockfish 15.1 empacotado, o cliente UCI com fila, prazos, cancelamento e reinício (passo 31) e os 7 níveis da IA, de Aprendiz a Arquimago, conferidos num mini-torneio (passo 32). Próximo: jogar contra a IA na tela. Andamento em [docs/14-plano-v1.md](docs/14-plano-v1.md#andamento).
 
 - Kotlin + Jetpack Compose, Android 8.0+ (API 26)
 - IA offline com Stockfish (níveis por ELO)
