@@ -3,7 +3,8 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 import androidx.lifecycle.SavedStateHandle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
-import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.FalhaDoAdversario
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorFalso
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.FalhaDoMotor
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ModoDePartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonico
@@ -44,7 +45,14 @@ class PartidaViewModelContraIaTest {
         salvo: SavedStateHandle =
             SavedStateHandle(mapOf(ARGUMENTO_NIVEL_IA to nivel, ARGUMENTO_COR_DO_JOGADOR to cor.codigo)),
     ): PartidaViewModel =
-        PartidaViewModel(salvo, repositorio, RelogioMonotonico { 0L }, adversario, balanceamento).also {
+        PartidaViewModel(
+            salvo,
+            repositorio,
+            RelogioMonotonico { 0L },
+            adversario,
+            balanceamento,
+            AnalisadorFalso(),
+        ).also {
             if (visivel) it.processar(PartidaIntent.Retomar)
         }
 
@@ -163,7 +171,7 @@ class PartidaViewModelContraIaTest {
     fun `deve oferecer tentar de novo quando o motor falha`() {
         // Dado
         val viewModel = contraIa()
-        adversario.proximaFalha = FalhaDoAdversario.NaoRespondeu
+        adversario.proximaFalha = FalhaDoMotor.NaoRespondeu
 
         // Quando
         viewModel.jogar("e2e4")

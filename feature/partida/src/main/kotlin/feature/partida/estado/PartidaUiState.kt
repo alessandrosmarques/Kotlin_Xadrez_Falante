@@ -37,6 +37,8 @@ data class TempoNaTela(
  * @property nivelIaId id do nível da IA (`aprendiz`…`arquimago`), para o nome no `strings.xml`.
  * @property pensando o computador está pensando no lance: o tabuleiro fica travado.
  * @property falhaIa o motor não respondeu; a tela oferece tentar de novo.
+ * @property cplPorLance perda em centipeões de cada lance do jogador já analisado, pelo índice do
+ *   lance na partida (passo 34). Ainda não aparece na tela: alimenta a personalidade no passo 42.
  */
 data class PartidaUiState(
     val posicao: Posicao,
@@ -55,6 +57,7 @@ data class PartidaUiState(
     val nivelIaId: String? = null,
     val pensando: Boolean = false,
     val falhaIa: Boolean = false,
+    val cplPorLance: Map<Int, Int> = emptyMap(),
 ) {
     /** Lances completos, como no placar (um de cada lado conta como um). */
     val lancesCompletos: Int

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioIa
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorDeLances
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.NivelIa
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.DesfazerLance
@@ -82,6 +83,12 @@ private const val INTERVALO_DO_RELOGIO_MS = 100L
  * a tela visível (sair de vista cancela e, ao voltar, pensa de novo). Desfazer tira o par de
  * lances, até voltar à vez do jogador (RF-04). Se o motor falhar, a tela oferece tentar de novo.
  *
+ * Avaliação dos lances (passo 34, doc 07 §5): cada lance do jogador (os dois lados com 2 jogadores,
+ * só o do jogador contra a IA) entra numa fila e o [analisador] calcula a perda em centipeões (CPL)
+ * em segundo plano, num processo só dele, sem atrasar o adversário (ADR-011). A fila só anda com
+ * a tela visível; desfazer descarta a análise dos lances desfeitos. O CPL fica em
+ * [PartidaUiState.cplPorLance] e alimenta a personalidade no passo 42.
+ *
  * Erros esperados (lance ilegal, nada para desfazer) não mudam nada nem mostram mensagem: o
  * jogador nunca é punido por um toque errado (doc 15 §13).
  */
@@ -94,6 +101,7 @@ class PartidaViewModel
         private val relogioMonotonico: RelogioMonotonico,
         private val adversario: AdversarioIa,
         private val balanceamento: Balanceamento,
+        private val analisador: AnalisadorDeLances,
     ) : ViewModel() {
         private val jogarLance = JogarLance()
         private val desfazerLance = DesfazerLance()
@@ -109,6 +117,9 @@ class PartidaViewModel
         private var pensamento: Job? = null
         private var pensando = false
         private var falhaIa = false
+        private val cplPorLance = mutableMapOf<Int, Int>()
+        private val filaDeAnalise = ArrayDeque<Int>()
+        private var analise: Job? = null
         private var estado: EstadoPartida = EstadoPartida.doHistorico()
         private var relogio: Relogio? = null
         private var carregada = false
@@ -130,6 +141,8 @@ class PartidaViewModel
                 PartidaIntent.Pausar -> {
                     visivel = false
                     pararDePensar()
+                    // A análise para fora de vista; a fila continua e anda de novo ao voltar
+                    analise?.cancel()
                 }
 
                 PartidaIntent.Retomar -> {
@@ -144,18 +157,21 @@ class PartidaViewModel
             if (intent != PartidaIntent.Retomar) gravar()
             publicar()
             talvezPensar()
+            analisarFila()
         }
 
         override fun onCleared() {
             pararDePensar()
-            // O processo do motor só fica aberto enquanto há partida contra a IA na tela
+            analise?.cancel()
+            // Os processos do motor só ficam abertos enquanto a partida está na tela
             if (modo is ModoDePartida.ContraIa) adversario.liberar()
+            analisador.liberar()
         }
 
         private fun aplicarIntent(intent: PartidaIntent) {
             if (!permitidaContraIa(intent)) return
             when (intent) {
-                is PartidaIntent.Jogar -> aplicar(jogarLance(estado, intent.lance)) { it.aposLance(agora()) }
+                is PartidaIntent.Jogar -> jogarDoJogador(intent)
 
                 PartidaIntent.Desfazer -> desfazer()
 
@@ -189,6 +205,46 @@ class PartidaViewModel
             }
         }
 
+        /** O lance que o jogador fez no tabuleiro entra na fila de análise (passo 34). */
+        private fun jogarDoJogador(intent: PartidaIntent.Jogar) {
+            val indice = estado.lances.size
+            aplicar(jogarLance(estado, intent.lance)) { it.aposLance(agora()) }
+            if (estado.lances.size > indice) filaDeAnalise.addLast(indice)
+        }
+
+        /**
+         * Analisa os lances da fila, um por vez, enquanto a tela está visível. O resultado só vale se o
+         * lance ainda está na partida: desfazer cancela a análise e tira da fila os lances desfeitos.
+         */
+        private fun analisarFila() {
+            if (!visivel || analise?.isActive == true || filaDeAnalise.isEmpty()) return
+            analise =
+                viewModelScope.launch {
+                    while (filaDeAnalise.isNotEmpty()) {
+                        val indice = filaDeAnalise.first()
+                        val alvo = estado
+                        if (indice < alvo.lances.size) {
+                            val antes = EstadoPartida.doHistorico(alvo.inicial, alvo.lances.take(indice), alvo.semente)
+                            // Falha do motor deixa o lance sem CPL: a partida segue (doc 15 §6)
+                            analisador.avaliar(antes, alvo.lances[indice]).valorOuNull()?.let {
+                                cplPorLance[indice] =
+                                    it.cpl
+                            }
+                        }
+                        filaDeAnalise.removeFirst()
+                        publicar()
+                    }
+                }
+        }
+
+        /** Cancela a análise em andamento e esquece os lances a partir de [indice] (desfeitos). */
+        private fun descartarAnalisesDesde(indice: Int) {
+            analise?.cancel()
+            analise = null
+            cplPorLance.keys.removeAll { it >= indice }
+            filaDeAnalise.removeAll { it >= indice }
+        }
+
         private fun abandonar(cor: Cor) {
             pararDePensar()
             encerrar(Encerramento.Abandonar(cor))
@@ -205,6 +261,7 @@ class PartidaViewModel
             // RF-04: contra a IA desfaz o par, até voltar à vez do jogador
             val ia = modo as? ModoDePartida.ContraIa
             if (ia != null && ia.ehVezDaIa(estado) && estado.lances.isNotEmpty()) desfazerUm()
+            descartarAnalisesDesde(estado.lances.size)
         }
 
         private fun desfazerUm() {
@@ -229,6 +286,7 @@ class PartidaViewModel
         private fun novaPartida() {
             pararDePensar()
             falhaIa = false
+            descartarAnalisesDesde(0)
             prepararNova()
             val dados = paraGravar()
             viewModelScope.launch { gravacoes.withLock { guardarId(repositorio.iniciar(dados)) } }
@@ -436,6 +494,7 @@ class PartidaViewModel
                 nivelIaId = ia?.let { nivelDe(it.nivel)?.id },
                 pensando = pensando,
                 falhaIa = falhaIa,
+                cplPorLance = cplPorLance.toMap(),
                 // RF-04: só há o que desfazer se o jogador já jogou (o par sai junto)
                 podeDesfazer = if (ia == null) base.podeDesfazer else jogadorJaJogou(ia),
             )

@@ -19,20 +19,8 @@ interface AdversarioIa {
     suspend fun escolherLance(
         estado: EstadoPartida,
         nivel: NivelIa,
-    ): Resultado<Lance, FalhaDoAdversario>
+    ): Resultado<Lance, FalhaDoMotor>
 
     /** Libera os recursos do adversário (o processo do motor) quando a partida sai da tela. */
     fun liberar()
-}
-
-/** Por que o adversário não jogou. A tela oferece tentar de novo (doc 15 §6). */
-sealed interface FalhaDoAdversario {
-    /** O motor não existe neste aparelho (APK sem a ABI) ou não iniciou. */
-    data object Indisponivel : FalhaDoAdversario
-
-    /** O motor caiu ou travou duas vezes seguidas na mesma consulta (RNF-11). */
-    data object NaoRespondeu : FalhaDoAdversario
-
-    /** O motor respondeu um lance que não é legal na posição, ou nenhum lance. */
-    data object LanceInvalido : FalhaDoAdversario
 }

@@ -30,7 +30,7 @@ Regras de dependência (verificadas no CI):
 - `:feature:*` → `:core:dominio`, `:core:ui`. Nunca uma `feature` depende de outra.
 - `:core:dominio` → `:core:regras`, `:core:personalidade` (só interfaces para motor, diálogo e dados).
 - `:core:regras` e `:core:personalidade` **não dependem de nada do Android** (testes rápidos na JVM, reaproveitáveis).
-- `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`. Desde o passo 33, o motor implementa o `AdversarioIa` (`AdversarioStockfish`, ligado pelo Hilt em `ModuloMotor`); as features só conhecem a interface.
+- `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`. O motor implementa o `AdversarioIa` (`AdversarioStockfish`, passo 33) e o `AnalisadorDeLances` (`AnalisadorStockfish`, passo 34), ligados pelo Hilt em `ModuloMotor`; as features só conhecem as interfaces.
 
 A tarefa Gradle `verificarArquitetura` (em `build-logic/convention/src/main/kotlin/Arquitetura.kt`, aplicada a todo módulo pelos plugins de convenção e ligada ao `check`) falha o build quando:
 - uma `:feature:*` depende de módulo fora de `:core:dominio` e `:core:ui`;
@@ -88,7 +88,7 @@ sequenceDiagram
 - Argumentos da rota da partida (`RotaPartida` no `:app`): `controleDeTempo`, `girarACadaLance` e `continuar`, lidos pelo ViewModel no `SavedStateHandle` pelas constantes `ARGUMENTO_*` do `:feature:partida` (um teste no `:app` confere os nomes).
 
 ## Concorrência
-- Motor: um único processo, acessado por um `Mutex`/fila de comandos; análises de dica são canceláveis (`stop` UCI) quando o jogador toca outra peça.
+- Motor: dois processos do Stockfish, cada um com seu `ClienteUci` (`Mutex`/fila de comandos): um para o jogo (o adversário) e outro para a análise dos lances (CPL, dicas), que roda em paralelo sem atrasar a IA ([ADR-011](adr/ADR-011-processo-de-analise.md)). As análises são canceláveis (`stop` UCI): desfazer, sair de vista ou, no futuro, tocar outra peça.
 - TTS: fila própria; nova fala interrompe a anterior se tiver prioridade maior (recusa > alerta > dica > comentário).
 
 ## Tecnologias e versões

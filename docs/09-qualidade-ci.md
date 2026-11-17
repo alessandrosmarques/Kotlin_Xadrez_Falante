@@ -69,6 +69,8 @@ O resultado fica em `e2e/build/outputs/androidTest-results/connected/debug/`. Co
 
 `ClienteUciStockfishTest` (passo 31) usa o `ClienteUci` com o motor real: lance da posição inicial, mate em 1 (`h5f7`, `mate 1`), 3 linhas com `MultiPV 3`, **processo morto com `destroy` durante a análise** (o cliente abre outro e repete a consulta), **cancelamento** (o `stop` encerra a busca em menos de 1 s e o mesmo processo atende a consulta seguinte) e prazo de 500 ms numa busca infinita (resultado parcial em menos de 700 ms, depois de uma busca de aquecimento). Os mesmos casos, mais a trava sem resposta ao `stop`, rodam na JVM e no CI contra o dublê `StockfishFalso` (`ClienteUciTest`).
 
+`CplStockfishTest` (passo 34) reproduz os dois processos do app: o jogador, com lances sorteados, enfrenta o Arquimago, e cada lance dele é analisado enquanto o computador pensa. O teste confere a média da análise abaixo de 1 s e o lance do Arquimago dentro do teto do nível.
+
 `NiveisIaStockfishTest` (passo 32) joga um lance de cada nível da IA em 4 posições e confere que o lance é legal e que o tempo fica abaixo do `tempo_maximo_ms` do `balanceamento.json` (RNF-04).
 
 Fora do CI, como o `:e2e`:

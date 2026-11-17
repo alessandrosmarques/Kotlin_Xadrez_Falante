@@ -16,7 +16,7 @@ import kotlinx.coroutines.CompletableDeferred
  * @param escolher decide a resposta; o padrão é o primeiro lance legal.
  */
 class AdversarioFalso(
-    private val escolher: (EstadoPartida) -> Resultado<Lance, FalhaDoAdversario> = { estado ->
+    private val escolher: (EstadoPartida) -> Resultado<Lance, FalhaDoMotor> = { estado ->
         Resultado.Sucesso(GeradorLegal.lances(estado.posicao).first())
     },
 ) : AdversarioIa {
@@ -38,12 +38,12 @@ class AdversarioFalso(
         private set
 
     /** A próxima resposta, no lugar de [escolher] (uma vez só). */
-    var proximaFalha: FalhaDoAdversario? = null
+    var proximaFalha: FalhaDoMotor? = null
 
     override suspend fun escolherLance(
         estado: EstadoPartida,
         nivel: NivelIa,
-    ): Resultado<Lance, FalhaDoAdversario> {
+    ): Resultado<Lance, FalhaDoMotor> {
         pedidos++
         ultimoNivel = nivel
         if (segurar) portao.await()
