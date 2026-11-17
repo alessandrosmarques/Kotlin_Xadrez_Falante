@@ -6,11 +6,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
+import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.TelaMenu
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.historico.TelaHistorico
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_CONTINUAR
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_CONTROLE_DE_TEMPO
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_COR_DO_JOGADOR
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_GIRAR
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_NIVEL_IA
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.TelaPartida
 import kotlinx.serialization.Serializable
 
@@ -29,12 +32,16 @@ data object RotaHistorico
  *
  * @property controleDeTempo código do [ControleDeTempo] (texto, para a rota não precisar de NavType próprio).
  * @property continuar abrir a partida em andamento gravada em vez de começar outra (passo 27).
+ * @property nivelIa número do nível da IA, ou 0 para 2 jogadores (passo 33, [ARGUMENTO_NIVEL_IA]).
+ * @property corDoJogador código da `EscolhaDeCor` contra a IA ([ARGUMENTO_COR_DO_JOGADOR]).
  */
 @Serializable
 data class RotaPartida(
     val controleDeTempo: String = ControleDeTempo.SEM_RELOGIO.codigo,
     val girarACadaLance: Boolean = false,
     val continuar: Boolean = false,
+    val nivelIa: Int = 0,
+    val corDoJogador: String = EscolhaDeCor.BRANCAS.codigo,
 )
 
 /**
@@ -47,7 +54,16 @@ fun NavegacaoXadrezBruxo(modifier: Modifier = Modifier) {
     NavHost(navController = navegador, startDestination = RotaMenu, modifier = modifier) {
         composable<RotaMenu> {
             TelaMenu(
-                onNovaPartida = { controle, girar -> navegador.navigate(RotaPartida(controle.codigo, girar)) },
+                onNovaPartida = { escolha ->
+                    navegador.navigate(
+                        RotaPartida(
+                            controleDeTempo = escolha.controle.codigo,
+                            girarACadaLance = escolha.girar,
+                            nivelIa = escolha.nivelIa,
+                            corDoJogador = escolha.cor.codigo,
+                        ),
+                    )
+                },
                 onContinuar = { navegador.navigate(RotaPartida(continuar = true)) },
                 onHistorico = { navegador.navigate(RotaHistorico) },
             )

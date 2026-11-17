@@ -42,6 +42,7 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.TabuleiroDaPa
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.textoDoResultado
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BotaoXadrezBruxo
+import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.nomeDoNivelIa
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
 
@@ -50,6 +51,9 @@ const val TAG_TABULEIRO = "tabuleiro"
 
 /** Identificador da faixa com o fim da partida. */
 const val TAG_RESULTADO = "resultado"
+
+/** Identificador do aviso de falha do motor, com "Tentar de novo" (passo 33). */
+const val TAG_FALHA_IA = "falha-ia"
 
 /** Espaço interno da faixa de resultado. */
 private val RespiroDaFaixa = 12.dp
@@ -76,10 +80,12 @@ fun TelaPartida(
 private enum class DialogoAberto { DESISTIR, EMPATE }
 
 /**
- * Conteúdo sem estado da tela da partida, no modo 2 jogadores: painel de cada lado com a vez e o
- * relógio (passo 25), tabuleiro (girado para as pretas quando pedido) e as ações Desfazer, Empate
- * e Desistir. No fim da partida abre o cartão de resultado (passo 26); "Ver tabuleiro" o fecha e
- * deixa a posição final à vista. Recebe o [estado] e devolve as ações em [onIntent].
+ * Conteúdo sem estado da tela da partida: painel de cada lado com a vez e o relógio (passo 25),
+ * tabuleiro (girado para as pretas quando pedido) e as ações Desfazer, Empate e Desistir. No fim
+ * da partida abre o cartão de resultado (passo 26); "Ver tabuleiro" o fecha e deixa a posição
+ * final à vista. Contra a IA (passo 33), o painel do computador mostra o nível e "pensando…", o
+ * tabuleiro trava na vez dele e uma falha do motor aparece com "Tentar de novo". Recebe o
+ * [estado] e devolve as ações em [onIntent].
  */
 @Composable
 fun ConteudoDaPartida(
@@ -112,6 +118,7 @@ fun ConteudoDaPartida(
         FaixaDeLances(estado.lancesSan)
         Tabuleiro(estado, onIntent)
         estado.resultado?.let { FaixaDeAviso(textoDoResultado(it)) }
+        if (estado.falhaIa && estado.resultado == null) AvisoDeFalhaDaIa { onIntent(PartidaIntent.TentarDeNovo) }
         Painel(estado, embaixo)
         Acoes(
             estado = estado,
@@ -160,6 +167,7 @@ private fun Dialogos(
                     onIntent(PartidaIntent.Abandonar(cor))
                 },
                 aoFechar = aoFechar,
+                corDoJogador = estado.corDaIa?.oposta,
             )
         }
 
@@ -176,6 +184,7 @@ private fun Dialogos(
                     onIntent(PartidaIntent.PedirEmpate(pedido))
                 },
                 aoFechar = aoFechar,
+                contraIa = estado.contraIa,
             )
         }
 
@@ -190,6 +199,7 @@ private fun Painel(
     modifier: Modifier = Modifier,
 ) {
     val daVez = estado.resultado == null && estado.vez == cor
+    val ehIa = estado.corDaIa == cor
     PainelJogador(
         cor = cor,
         daVez = daVez,
@@ -197,6 +207,8 @@ private fun Painel(
         tempoMs = estado.tempo?.de(cor),
         correndo = daVez && estado.tempo?.correndo == true,
         modifier = modifier,
+        nivelIa = estado.nivelIaId?.takeIf { ehIa }?.let { nomeDoNivelIa(it) },
+        pensando = ehIa && estado.pensando,
     )
 }
 
@@ -210,9 +222,26 @@ private fun Tabuleiro(
         posicao = estado.posicao,
         ultimoLance = estado.ultimoLance,
         girado = estado.girado,
-        interativo = estado.resultado == null,
+        interativo = estado.tabuleiroLiberado,
         aoJogar = { lance -> onIntent(PartidaIntent.Jogar(lance)) },
     )
+}
+
+/** O motor não respondeu: aviso e "Tentar de novo", sem perder a partida (doc 15 §6). */
+@Composable
+private fun AvisoDeFalhaDaIa(aoTentarDeNovo: () -> Unit) {
+    Row(
+        modifier = Modifier.testTag(TAG_FALHA_IA),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem),
+    ) {
+        Text(
+            text = stringResource(R.string.partida_ia_falhou),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.error,
+        )
+        BotaoXadrezBruxo(stringResource(R.string.partida_tentar_de_novo), aoTentarDeNovo, compacto = true)
+    }
 }
 
 /** Faixa escura sob o tabuleiro, como o aviso de recusa do wireframe. */

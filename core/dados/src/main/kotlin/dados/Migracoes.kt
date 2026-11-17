@@ -44,8 +44,19 @@ val MIGRACAO_1_2: Migration =
     )
 
 /**
+ * Versão 2 → 3 (passo 33): a coluna `partida.corIa` guarda a cor do computador no modo contra a
+ * IA (`brancas` ou `pretas`). As partidas antigas são todas do modo local e ficam com `NULL`.
+ */
+val MIGRACAO_2_3: Migration =
+    MigracaoSql(
+        deVersao = 2,
+        paraVersao = 3,
+        comandos = listOf("ALTER TABLE partida ADD COLUMN corIa TEXT"),
+    )
+
+/**
  * Todas as migrações, em ordem. Não há `fallbackToDestructiveMigration`: sem migração, o app
  * falha em vez de apagar as partidas do jogador sem avisar. Cada versão nova entra aqui, com teste
  * no `MigracoesTest`.
  */
-val MIGRACOES: Array<Migration> = arrayOf(MIGRACAO_1_2)
+val MIGRACOES: Array<Migration> = arrayOf(MIGRACAO_1_2, MIGRACAO_2_3)

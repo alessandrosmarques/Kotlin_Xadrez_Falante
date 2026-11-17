@@ -9,7 +9,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dados.partida.PartidaEntidade
 const val NOME_DO_BANCO = "xadrezbruxo.db"
 
 /** Versão atual do esquema; subir exige migração em `Migracoes.kt` e esquema novo em `schemas/`. */
-const val VERSAO_DO_BANCO = 2
+const val VERSAO_DO_BANCO = 3
 
 /**
  * Banco do app (doc 08). Cada versão nova exporta o esquema para `core/dados/schemas/` e precisa

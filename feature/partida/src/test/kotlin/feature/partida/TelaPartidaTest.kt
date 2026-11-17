@@ -15,6 +15,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonico
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioEmMemoria
@@ -49,6 +51,8 @@ class TelaPartidaTest {
             SavedStateHandle(mapOf(ARGUMENTO_GIRAR to true)),
             RepositorioEmMemoria(),
             RelogioMonotonico { 0L },
+            AdversarioFalso(),
+            requireNotNull(CarregadorDeBalanceamento.doRecurso().valorOuNull()),
         )
 
     @Before

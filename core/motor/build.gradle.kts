@@ -1,6 +1,8 @@
 // Processo Stockfish, cliente UCI, níveis de ELO e análise (doc 07).
 plugins {
     alias(libs.plugins.xadrezbruxo.android.library)
+    // AdversarioIa e ClienteUci injetados no app (passo 33)
+    alias(libs.plugins.xadrezbruxo.android.hilt)
 }
 
 android {

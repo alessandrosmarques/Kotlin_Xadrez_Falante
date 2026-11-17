@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
  * exatamente como estava. A posição não é gravada, é refeita dos lances (doc 04, RNF-12).
  *
  * @property id identificador no banco; 0 antes de gravar.
+ * @property modo dois jogadores ou contra a IA, com o nível e a cor do computador (passo 33).
  * @property fenInicial posição de partida em FEN.
  * @property lances lances em UCI (`e2e4`, `e7e8q`), na ordem.
  * @property resultado como acabou, ou `null` se continua.
@@ -23,6 +24,7 @@ data class PartidaSalva(
     val resultado: ResultadoPartida? = null,
     val tempoBrancasMs: Long? = null,
     val tempoPretasMs: Long? = null,
+    val modo: ModoDePartida = ModoDePartida.DoisJogadores,
 )
 
 /**

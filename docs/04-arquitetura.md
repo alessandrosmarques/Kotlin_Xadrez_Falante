@@ -30,7 +30,7 @@ Regras de dependência (verificadas no CI):
 - `:feature:*` → `:core:dominio`, `:core:ui`. Nunca uma `feature` depende de outra.
 - `:core:dominio` → `:core:regras`, `:core:personalidade` (só interfaces para motor, diálogo e dados).
 - `:core:regras` e `:core:personalidade` **não dependem de nada do Android** (testes rápidos na JVM, reaproveitáveis).
-- `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`.
+- `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`. Desde o passo 33, o motor implementa o `AdversarioIa` (`AdversarioStockfish`, ligado pelo Hilt em `ModuloMotor`); as features só conhecem a interface.
 
 A tarefa Gradle `verificarArquitetura` (em `build-logic/convention/src/main/kotlin/Arquitetura.kt`, aplicada a todo módulo pelos plugins de convenção e ligada ao `check`) falha o build quando:
 - uma `:feature:*` depende de módulo fora de `:core:dominio` e `:core:ui`;

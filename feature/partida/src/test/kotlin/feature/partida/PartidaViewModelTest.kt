@@ -2,6 +2,8 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonico
@@ -41,11 +43,12 @@ class PartidaViewModelTest {
     val principal = ExtensaoDispatcherPrincipal(UnconfinedTestDispatcher())
 
     private val repositorio = RepositorioEmMemoria()
+    private val balanceamento = requireNotNull(CarregadorDeBalanceamento.doRecurso().valorOuNull())
 
     private fun novoViewModel(
         salvo: SavedStateHandle = SavedStateHandle(),
         agora: () -> Long = { 0L },
-    ) = PartidaViewModel(salvo, repositorio, RelogioMonotonico { agora() })
+    ) = PartidaViewModel(salvo, repositorio, RelogioMonotonico { agora() }, AdversarioFalso(), balanceamento)
 
     private fun lance(
         posicao: Posicao,

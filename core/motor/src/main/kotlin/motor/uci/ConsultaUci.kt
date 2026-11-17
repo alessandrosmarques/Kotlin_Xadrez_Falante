@@ -5,8 +5,15 @@ import kotlin.time.Duration
 /** Lance em notação UCI: origem, destino e a peça da promoção. */
 private val LANCE_UCI = Regex("[a-h][1-8][a-h][1-8][qrbn]?")
 
-/** Nome de opção UCI aceito: letras, números, `_` e espaço (ex.: `Skill Level`, `UCI_Elo`). */
-private val NOME_DE_OPCAO = Regex("[A-Za-z0-9_ ]+")
+/**
+ * Nome de opção UCI aceito: palavras de letras, números e `_`, separadas por um espaço (ex.:
+ * `Skill Level`, `UCI_Elo`). Só espaços ou espaços repetidos o Stockfish recusaria, e o cache de
+ * opções aplicadas da sessão ficaria diferente do motor (auditoria de 17/11/2026).
+ */
+private val NOME_DE_OPCAO = Regex("[A-Za-z0-9_]+( [A-Za-z0-9_]+)*")
+
+/** Campos de um FEN completo: disposição, vez, roques, en passant e os dois contadores. */
+private const val CAMPOS_DO_FEN = 6
 
 /** Quando a busca termina sozinha. */
 sealed interface LimiteBusca {
@@ -55,7 +62,11 @@ data class ConsultaUci(
     val lancesProcurados: List<String> = emptyList(),
 ) {
     init {
-        require(fen.isNotBlank() && !temQuebraDeLinha(fen)) { "FEN inválido para UCI: '$fen'" }
+        // Seis campos e nada mais: um " moves …" escondido no FEN mudaria a posição no motor
+        val campos = fen.split(' ')
+        require(campos.size == CAMPOS_DO_FEN && campos.all { it.isNotEmpty() } && !temQuebraDeLinha(fen)) {
+            "FEN inválido para UCI: '$fen'"
+        }
         (lances + lancesProcurados).forEach { require(LANCE_UCI.matches(it)) { "lance UCI inválido: '$it'" } }
         opcoes.forEach { (nome, valor) ->
             // "value" no nome confundiria o setoption, que separa o nome do valor por essa palavra

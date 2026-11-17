@@ -64,6 +64,18 @@ Configurados em `core/dominio/src/main/resources/balanceamento.json` (`niveis_ia
 
   O par mais apertado é Adepto × Iniciado (Elo 1700 com 400 ms contra 1500 com 200 ms). Com 2 partidas simultâneas, o lance mais lento do Arquimago chegou a 2026 ms; sozinho no aparelho (teste de tempo), 1804 ms. O emulador desligou duas vezes depois de 16 a 20 min de torneio (desligamento pedido, sem erro do app nem do motor; causa não achada), então os pares 1 a 5 vieram de uma rodada e o 6 de outra (`pares=6`).
 
+## 4.1 Jogo contra a IA (RF-10, passo 33)
+- **Interface no domínio:** `AdversarioIa.escolherLance(estado, nivel)` devolve um `Lance` legal ou uma `FalhaDoAdversario` (`Indisponivel`, `NaoRespondeu`, `LanceInvalido`); `liberar()` encerra o processo. O modo da partida é `ModoDePartida.DoisJogadores` ou `ModoDePartida.ContraIa(nivel, corDaIa)`; a cor do jogador vem de `EscolhaDeCor` (brancas, pretas ou sorteio com a semente da partida).
+- **Implementação:** `AdversarioStockfish` (`motor.ia`) manda ao `ClienteUci` o FEN inicial **reescrito** por `Fen.escrever` e os lances em UCI, com as opções do nível (`consultaDoNivel`). Só aceita o `bestmove` se ele for um lance legal da posição. `ModuloMotor` (Hilt) cria um `ClienteUci` único para o app (`Dispatchers.IO`) e o adversário.
+- **Auditoria de 17/11/2026:** fechados os itens 4 e 5. A `ConsultaUci` exige FEN de exatamente 6 campos (um ` moves …` escondido é recusado), e o nome de opção é `[A-Za-z0-9_]+( [A-Za-z0-9_]+)*`.
+- **Na tela:** o `PartidaViewModel` pede o lance numa coroutine quando é a vez do computador, com a partida carregada, visível e sem falha pendente. Enquanto isso, o painel do computador mostra "pensando…" e o nível ("Pretas · Mago"), e o tabuleiro fica travado (`tabuleiroLiberado`). A UI nunca espera o motor.
+  - **Fora de vista:** sair de vista cancela o pensamento (`stop`), e ao voltar ele pensa de novo.
+  - **Desfazer** tira o par de lances até a vez do jogador (RF-04) e cancela o pensamento; a resposta atrasada é descartada.
+  - **Falha do motor:** a partida segue com o aviso "O adversário não respondeu" e "Tentar de novo".
+  - **Desistência e empate:** só o jogador desiste; o computador não aceita empate combinado (só valem os da regra).
+  - **Ao sair:** quando a tela sai, `onCleared` libera o processo.
+- **Gravação:** o modo vai para o banco (`modo = IA`, `nivelIa`, `corIa`; doc 08). "Continuar partida" volta com o mesmo adversário, e "Nova partida" mantém o adversário (o sorteio de cor se repete).
+
 ## 5. Análises para a personalidade
 - **Dica**: `go depth <d> searchmoves <lances>` conforme o nível de sabedoria (doc [05](05-modelo-personalidade.md) §3.2); nível 5 usa `MultiPV 3`.
 - **CPL do lance jogado**: na posição anterior, analisar com profundidade fixa (padrão 10) o melhor lance e o lance jogado (`searchmoves <lance>`); `CPL = max(0, eval_melhor − eval_jogado)` do ponto de vista de quem jogou. Roda em segundo plano enquanto a IA pensa / o adversário joga.

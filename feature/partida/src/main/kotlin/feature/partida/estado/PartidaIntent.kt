@@ -12,7 +12,7 @@ sealed interface PartidaIntent {
     /** Desfazer o último lance. */
     data object Desfazer : PartidaIntent
 
-    /** O lado [cor] desiste; no modo local qualquer um dos dois pode desistir. */
+    /** O lado [cor] desiste; no modo local qualquer um dos dois pode, contra a IA só o jogador. */
     data class Abandonar(val cor: Cor) : PartidaIntent
 
     /** Os dois jogadores combinam o empate (modo local). */
@@ -23,6 +23,9 @@ sealed interface PartidaIntent {
 
     /** Começar outra partida da posição inicial. */
     data object NovaPartida : PartidaIntent
+
+    /** Pedir de novo o lance do computador depois de uma falha do motor (passo 33). */
+    data object TentarDeNovo : PartidaIntent
 
     /** A tela saiu de vista (app em segundo plano): o relógio para. */
     data object Pausar : PartidaIntent

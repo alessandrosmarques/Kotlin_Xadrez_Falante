@@ -6,4 +6,13 @@
     <string name="promocao_torre">Torre</string>
     <string name="promocao_bispo">Bispo</string>
     <string name="promocao_cavalo">Cavalo</string>
+
+    <!-- Níveis da IA (doc 07 §4), pelo id do balanceamento.json -->
+    <string name="nivel_ia_aprendiz">Aprendiz</string>
+    <string name="nivel_ia_iniciado">Iniciado</string>
+    <string name="nivel_ia_adepto">Adepto</string>
+    <string name="nivel_ia_feiticeiro">Feiticeiro</string>
+    <string name="nivel_ia_mago">Mago</string>
+    <string name="nivel_ia_grao_mago">Grão-Mago</string>
+    <string name="nivel_ia_arquimago">Arquimago</string>
 </resources>
