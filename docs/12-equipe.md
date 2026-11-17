@@ -21,7 +21,7 @@ O responsável pelo produto (usuário) aprova escopo, balanceamento, commits, pu
 | **QA** | `qa` | Plano de testes, testes instrumentados, exploratórios no emulador, regressão | relatórios, testes automatizados, bugs | `android-build-teste`, `regras-xadrez-bruxo` | testes de todos |
 | **DevOps / CI** | `devops` | Workflows, assinatura, releases, versão | `.github/workflows`, releases | `android-build-teste` | build |
 | **Suporte técnico** | `suporte-tecnico` | Diagnóstico de ambiente (JDK, SDK, NDK, emulador, Gradle) | soluções, FAQ em `docs/suporte/` | `android-build-teste` | — |
-| **Consultor técnico** | `consultor-tecnico` | Segunda opinião (desempenho, licenças, políticas da Play, segurança) | parecer escrito | `revisao-arquitetura` | — |
+| **Consultor técnico** | `consultor-tecnico` | Segunda opinião (desempenho, licenças, políticas da Play, segurança) | parecer escrito | `revisao-arquitetura`, `security-audit` | — |
 
 ## Regras de trabalho para os agentes
 - Ler `CLAUDE.md` e o doc do seu módulo antes de começar.

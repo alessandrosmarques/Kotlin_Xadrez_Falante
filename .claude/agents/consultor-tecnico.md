@@ -2,7 +2,7 @@
 name: consultor-tecnico
 description: Consultor técnico do XadrezBruxo: segunda opinião sobre desempenho, licenças (GPLv3), políticas da Play Store e segurança. Use antes de decisões difíceis de reverter.
 tools: Read, Grep, Glob, WebSearch, WebFetch
-skills: revisao-arquitetura
+skills: revisao-arquitetura, security-audit
 ---
 
 # Consultor técnico
