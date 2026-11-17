@@ -1,0 +1,150 @@
+package io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento
+
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.ForcaIa
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.NivelIa
+import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
+import io.github.alessandrosmarques.xadrezbruxo.regras.ouSenao
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.util.Locale
+
+/** Onde o arquivo fica no classpath (recurso Java de `:core:dominio`, empacotado no APK). */
+const val RECURSO_DO_BALANCEAMENTO = "/balanceamento.json"
+
+/** Id de nível: kebab-case sem acento (doc 15 §2). */
+private val ID_KEBAB = Regex("[a-z0-9]+(-[a-z0-9]+)*")
+
+/** Maior tempo de pensar aceito por lance: acima disso o RNF-04 (2 s) já não tem como valer. */
+private const val MOVETIME_MAXIMO_MS = 10_000L
+
+/** Lê e valida o `balanceamento.json` (doc 15 §10). */
+object CarregadorDeBalanceamento {
+    // Campo a mais é erro de digitação de quem editou o arquivo, não algo a ignorar
+    private val json = Json { ignoreUnknownKeys = false }
+
+    /** Lê o arquivo do classpath. */
+    fun doRecurso(): Resultado<Balanceamento, ErroBalanceamento> {
+        val recurso = CarregadorDeBalanceamento::class.java.getResource(RECURSO_DO_BALANCEAMENTO)
+        return if (recurso == null) {
+            Resultado.Falha(ErroBalanceamento.ArquivoAusente(RECURSO_DO_BALANCEAMENTO))
+        } else {
+            ler(recurso.readText(Charsets.UTF_8))
+        }
+    }
+
+    /** Lê o [texto] do arquivo e valida faixas e a ordem da escada da IA. */
+    fun ler(texto: String): Resultado<Balanceamento, ErroBalanceamento> {
+        val arquivo = decodificar(texto).ouSenao { return it }
+        val niveis = arquivo.niveisIa.map { converter(it).ouSenao { falha -> return falha } }
+        val erro = validarEscada(niveis)
+        return if (erro == null) Resultado.Sucesso(Balanceamento(niveis)) else Resultado.Falha(erro)
+    }
+
+    private fun decodificar(texto: String): Resultado<ArquivoJson, ErroBalanceamento> =
+        try {
+            Resultado.Sucesso(json.decodeFromString<ArquivoJson>(texto))
+        } catch (invalido: IllegalArgumentException) {
+            // A SerializationException do kotlinx é uma IllegalArgumentException: pega as duas
+            Resultado.Falha(ErroBalanceamento.JsonInvalido(invalido.message ?: invalido.toString()))
+        }
+
+    private fun converter(nivel: NivelJson): Resultado<NivelIa, ErroBalanceamento> {
+        val campo = "niveis_ia[${nivel.numero}]"
+        val problema = problemaDeFaixa(nivel)
+        if (problema != null) return Resultado.Falha(ErroBalanceamento.ForaDaFaixa(campo, problema))
+        return try {
+            Resultado.Sucesso(NivelIa(nivel.numero, nivel.id, forcaDe(nivel), nivel.movetimeMs, nivel.tempoMaximoMs))
+        } catch (foraDaFaixa: IllegalArgumentException) {
+            // As faixas do Skill Level e do UCI_Elo moram no ForcaIa; a mensagem dele diz qual
+            Resultado.Falha(ErroBalanceamento.ForaDaFaixa(campo, foraDaFaixa.message.orEmpty()))
+        }
+    }
+
+    private fun problemaDeFaixa(nivel: NivelJson): String? =
+        when {
+            !ID_KEBAB.matches(nivel.id) -> {
+                "id fora do kebab-case: '${nivel.id}'"
+            }
+
+            nivel.skillLevel != null && nivel.uciElo != null -> {
+                "use skill_level ou uci_elo, não os dois"
+            }
+
+            nivel.movetimeMs !in 1..MOVETIME_MAXIMO_MS -> {
+                "movetime_ms fora de 1..$MOVETIME_MAXIMO_MS: ${nivel.movetimeMs}"
+            }
+
+            nivel.tempoMaximoMs < nivel.movetimeMs -> {
+                "tempo_maximo_ms menor que o movetime_ms"
+            }
+
+            else -> {
+                null
+            }
+        }
+
+    private fun forcaDe(nivel: NivelJson): ForcaIa =
+        when {
+            nivel.skillLevel != null -> ForcaIa.Habilidade(nivel.skillLevel)
+            nivel.uciElo != null -> ForcaIa.EloLimitado(nivel.uciElo)
+            else -> ForcaIa.Total
+        }
+
+    /**
+     * A escada precisa ser numerada 1, 2, 3…, sem id repetido, com força e tempo que nunca
+     * diminuem e só a última em força total. Pegou o erro do doc 07 original, em que o
+     * `Skill Level 3` do Iniciado (≈ Elo 1690) era mais forte que o Elo 1400 do Adepto.
+     */
+    private fun validarEscada(niveis: List<NivelIa>): ErroBalanceamento? {
+        val problema =
+            when {
+                niveis.isEmpty() -> "sem níveis"
+                niveis.map { it.numero } != (1..niveis.size).toList() -> "numere os níveis 1, 2, 3… em ordem"
+                niveis.map { it.id }.toSet().size != niveis.size -> "id repetido"
+                niveis.dropLast(1).any { it.forca == ForcaIa.Total } -> "só o último nível pode ter força total"
+                else -> primeiroDegrauFora(niveis)
+            }
+        return problema?.let { ErroBalanceamento.EscadaDaIaFora(it) }
+    }
+
+    private fun duasCasas(valor: Double): String = "%.2f".format(Locale.ROOT, valor)
+
+    private fun primeiroDegrauFora(niveis: List<NivelIa>): String? =
+        niveis.zipWithNext().firstNotNullOfOrNull { (abaixo, acima) ->
+            val forcaAbaixo = abaixo.forca.habilidadeEquivalente()
+            val forcaAcima = acima.forca.habilidadeEquivalente()
+            when {
+                forcaAcima <= forcaAbaixo -> {
+                    "o nível ${acima.numero} (${acima.id}, Skill Level ≈ ${duasCasas(forcaAcima)}) não é " +
+                        "mais forte que o ${abaixo.numero} (${abaixo.id}, ≈ ${duasCasas(forcaAbaixo)})"
+                }
+
+                acima.movetimeMs < abaixo.movetimeMs -> {
+                    "o nível ${acima.numero} (${acima.id}) pensa menos que o ${abaixo.numero} (${abaixo.id})"
+                }
+
+                else -> {
+                    null
+                }
+            }
+        }
+}
+
+/** O arquivo como está no disco. */
+@Serializable
+private data class ArquivoJson(
+    @SerialName("_sobre") val sobre: String = "",
+    @SerialName("niveis_ia") val niveisIa: List<NivelJson>,
+)
+
+/** Um nível como está no disco. */
+@Serializable
+private data class NivelJson(
+    val numero: Int,
+    val id: String,
+    @SerialName("skill_level") val skillLevel: Int? = null,
+    @SerialName("uci_elo") val uciElo: Int? = null,
+    @SerialName("movetime_ms") val movetimeMs: Long,
+    @SerialName("tempo_maximo_ms") val tempoMaximoMs: Long,
+)
