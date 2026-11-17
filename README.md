@@ -75,7 +75,7 @@ docs/                 documentação técnica e ADRs
 docs/visual/          wireframe aprovado (JPG), fonte SVG/HTML e script de renderização
 docs/exemplos/        arquivo Kotlin de referência do guia de código
 config/detekt/        regras do detekt (ktlint em .editorconfig)
-.claude/skills/       skills do projeto (domínio, build/teste, revisão, identidade visual)
+.claude/skills/       skills do projeto (domínio, build/teste, revisão, identidade visual, segurança)
 .claude/agents/       subagentes por papel (ver docs/12-equipe.md)
 copilot-studio/       habilidade equivalente para um agente do Copilot Studio
 app/                  aplicativo (Activity única, navegação, injeção de dependências)

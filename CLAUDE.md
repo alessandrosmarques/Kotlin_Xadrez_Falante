@@ -45,6 +45,7 @@ Testes: utilitários em `:core:testes` (só `testImplementation`), telas Compose
 - `android-build-teste` — build, testes, lint, emulador (PowerShell).
 - `revisao-arquitetura` — checklist de revisão de PR.
 - `identidade-visual` — guia do wireframe aprovado (paleta, traço, peças).
+- `security-audit` — revisão de segurança da Cloudflare (MIT), copiada sem mudança do commit `c1c8a8c` de `github.com/cloudflare/security-audit-skill` em 17/11/2026. Por padrão só orienta (revisões focadas: processo do Stockfish, leitura de PGN, `FileProvider`, backup, CI). A auditoria completa (6 fases, muitos subagentes) só quando o responsável pedir. Os validadores `.cjs` exigem `O_NOFOLLOW`, que o Windows não tem: aqui eles recusam todo arquivo, e a auditoria completa só fecha no Linux ou WSL. Para atualizar, compare com o repositório e copie de novo depois de ler o que mudou.
 
 ## Subagentes
 O agente principal faz a maior parte do trabalho e só delega quando vale a pena (revisão no fim de cada marco, frentes independentes em paralelo, pesquisas amplas). Os 12 papéis estão em `.claude/agents/`, cada um com as suas skills; ver [docs/12-equipe.md](docs/12-equipe.md). O kit em `agentes-xadrez/` é de outro escopo e não é usado.
