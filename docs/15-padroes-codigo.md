@@ -94,7 +94,7 @@ fun decidirObediencia(personagem: Personagem, obrigada: Boolean, contexto: Conte
 - Desfazer recalcula a partir do histórico (doc 04), sem "subtrair deltas".
 
 ## 10. Dados de jogo
-- `balanceamento.json`, `sotaques.json`, `temperamentos.json`, `elenco.json` e as falas são lidos por carregadores tipados (kotlinx.serialization), com validação e mensagem de erro clara. O `balanceamento.json` fica em `core/dominio/src/main/resources/` e é lido pelo `CarregadorDeBalanceamento` (passo 32: níveis da IA; passo 36: números do doc 05). Campo desconhecido é erro, não é ignorado.
+- `balanceamento.json`, `sotaques.json`, `temperamentos.json`, `elenco.json` e as falas são lidos por carregadores tipados (kotlinx.serialization), com validação e mensagem de erro clara. O `balanceamento.json` fica em `core/dominio/src/main/resources/` e é lido pelo `CarregadorDeBalanceamento` (passo 32: níveis da IA; passo 34: `cpl`; passo 36: `personalidade`, com os números do doc 05). Campo desconhecido é erro, não é ignorado. As regras de faixa ficam nos tipos (`init` com `exigir`, mensagem começando pelo caminho do campo), e o carregador as devolve como `ErroBalanceamento.ForaDaFaixa`.
 - Toda referência entre dados usa id; o CI valida que todo id referenciado existe (ADR-007, ADR-008).
 - Texto de interface vai em `strings.xml`. Texto de jogo (falas, nomes de catálogo) vai nos JSON por idioma.
 

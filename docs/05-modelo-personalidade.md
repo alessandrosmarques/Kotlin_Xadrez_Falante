@@ -2,6 +2,13 @@
 
 Especificação de referência do `:core:personalidade`. Todos os números são **valores iniciais de balanceamento**: ficam num arquivo de configuração (`balanceamento.json`) e podem ser ajustados sem mudar código.
 
+**No arquivo (passo 36):** seção `personalidade` de `core/dominio/src/main/resources/balanceamento.json`, com três partes:
+- `confianca`: §2, incluindo `por_cpl`, `dica`, `sacrificio_a_toa` e `fim_da_partida`;
+- `sabedoria`: §3.1 e §3.2, com `dica_escopo`, `dica_profundidade` e `dica_multipv` por nível;
+- `xp`: §3.3.
+
+Os tipos ficam em `:core:personalidade` (`BalanceamentoDaPersonalidade` e o pacote `personalidade.balanceamento`). Cada um valida as próprias faixas ao ser criado, e um valor fora da faixa vira erro com o caminho do campo (por exemplo, `personalidade, confianca.recusa.base: fora de 0..1`). Se um número mudar aqui, mude junto o arquivo e, se for o caso, o `assets/balanceamento.json` da habilidade do Copilot Studio.
+
 Regra inviolável: **nada aqui altera a legalidade dos lances**. O modelo só decide falas, dicas e se uma peça aceita ser movida.
 
 ## 1. Identidade

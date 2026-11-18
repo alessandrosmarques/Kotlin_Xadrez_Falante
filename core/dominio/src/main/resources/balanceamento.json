@@ -1,5 +1,5 @@
 {
-  "_sobre": "Números de jogo do XadrezBruxo (regra 3 do CLAUDE.md). niveis_ia: doc 07 §4, decidido em 16/11/2026 (passo 32). skill_level (0 a 19) ou uci_elo (1350 a 2850, escala do Stockfish); sem nenhum dos dois, força total. A força e o movetime_ms nunca diminuem de um nível para o seguinte. tempo_maximo_ms é o teto medido no aparelho (RNF-04). cpl: análise dos lances do jogador (doc 07 §5, passo 34); a profundidade começa na inicial e se ajusta ao aparelho entre a mínima e a máxima para cada análise levar perto do tempo_alvo_ms. Os números do doc 05 entram no passo 36.",
+  "_sobre": "Números de jogo do XadrezBruxo (regra 3 do CLAUDE.md). niveis_ia: doc 07 §4, decidido em 16/11/2026 (passo 32). skill_level (0 a 19) ou uci_elo (1350 a 2850, escala do Stockfish); sem nenhum dos dois, força total. A força e o movetime_ms nunca diminuem de um nível para o seguinte. tempo_maximo_ms é o teto medido no aparelho (RNF-04). cpl: análise dos lances do jogador (doc 07 §5, passo 34); a profundidade começa na inicial e se ajusta ao aparelho entre a mínima e a máxima para cada análise levar perto do tempo_alvo_ms. personalidade: todos os números do doc 05 (passo 36), com os nomes do doc; a confiança vai de minima a maxima, as faixas são pela confiança efetiva, por_cpl vai da faixa de menor perda para a de maior (a última, sem ate, vale para o resto), e a sabedoria sobe sem voltar em XP, profundidade e escopo da dica.",
   "niveis_ia": [
     { "numero": 1, "id": "aprendiz", "skill_level": 0, "movetime_ms": 100, "tempo_maximo_ms": 500 },
     { "numero": 2, "id": "iniciado", "uci_elo": 1500, "movetime_ms": 200, "tempo_maximo_ms": 500 },
@@ -9,5 +9,50 @@
     { "numero": 6, "id": "grao-mago", "uci_elo": 2600, "movetime_ms": 1200, "tempo_maximo_ms": 1600 },
     { "numero": 7, "id": "arquimago", "movetime_ms": 1800, "tempo_maximo_ms": 2000 }
   ],
-  "cpl": { "profundidade_inicial": 10, "profundidade_minima": 6, "profundidade_maxima": 14, "tempo_alvo_ms": 600 }
+  "cpl": { "profundidade_inicial": 10, "profundidade_minima": 6, "profundidade_maxima": 14, "tempo_alvo_ms": 600 },
+  "personalidade": {
+    "confianca": {
+      "inicial": 60,
+      "minima": 0,
+      "maxima": 100,
+      "regressao_entre_partidas": 0.2,
+      "peso_lideranca": { "peao": 1, "cavalo": 3, "bispo": 3, "torre": 4, "dama": 6, "rei": 6 },
+      "peso_da_moral": 0.3,
+      "faixas": { "leal": 70, "neutra": 40, "desconfiada": 20 },
+      "chance_de_reclamar_desconfiada": 0.6,
+      "recusa": { "base": 0.1, "fator": 0.5, "expoente": 2, "lances_entre_recusas": 3 },
+      "por_cpl": [
+        { "ate": 10, "peca_movida": 3 },
+        { "ate": 50, "peca_movida": 1 },
+        { "ate": 100, "peca_movida": -2 },
+        { "ate": 300, "peca_movida": -5 },
+        { "peca_movida": -10, "demais": -2 }
+      ],
+      "dica": { "seguida": 4, "ignorada_perda_minima_cp": 100, "ignorada": -6, "respeito_diferenca_maxima_cp": 30, "respeito": 1 },
+      "sacrificio_a_toa": { "queda_minima_cp": 150, "lances_depois": 2, "raio_casas": 2, "vizinhas": -6, "demais": -2 },
+      "sacrificio_com_proposito": 1,
+      "fim_da_partida": { "vitoria": 10, "empate": 2, "derrota": -5, "abandono": -8 }
+    },
+    "sabedoria": [
+      { "nivel": 1, "id": "aprendiz", "xp_minimo": 0, "dica_escopo": "propria_peca", "dica_profundidade": 1, "dica_multipv": 1 },
+      { "nivel": 2, "id": "iniciado", "xp_minimo": 100, "dica_escopo": "propria_peca", "dica_profundidade": 4, "dica_multipv": 1 },
+      { "nivel": 3, "id": "adepto", "xp_minimo": 300, "dica_escopo": "todos", "dica_profundidade": 8, "dica_multipv": 1 },
+      { "nivel": 4, "id": "mago", "xp_minimo": 700, "dica_escopo": "todos", "dica_profundidade": 12, "dica_multipv": 1 },
+      { "nivel": 5, "id": "arquimago", "xp_minimo": 1500, "dica_escopo": "todos", "dica_profundidade": 16, "dica_multipv": 3 }
+    ],
+    "xp": {
+      "participar": 5,
+      "lance": 2,
+      "captura_por_valor": 3,
+      "valor_da_peca": { "peao": 1, "cavalo": 3, "bispo": 3, "torre": 5, "dama": 9 },
+      "xeque": 5,
+      "xeque_mate": 30,
+      "dica_seguida": 6,
+      "capturada": 8,
+      "sobreviver": 15,
+      "vitoria": 20,
+      "empate": 8,
+      "promocao": 25
+    }
+  }
 }
