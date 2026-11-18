@@ -79,6 +79,19 @@ Aprovado pelo responsável em 04/11/2026.
 
 Distribuição: caipira 3, nordestino 3, carioca 2, gaúcho 2, mineiro 2, italiano 2, inglês 2.
 
+### 1.3 Implementado (passo 37)
+- **Arquivos.** `core/personalidade/src/main/resources/catalogo/` guarda `sotaques.json`, `temperamentos.json` e `elenco.json`, com o conteúdo das tabelas acima.
+  - O sotaque tem também a voz do doc 06 §2: tom e velocidade (`menor`, `padrao`, `maior`) e o locale opcional dos estrangeiros.
+  - O temperamento tem `estilo_de_fala`, as tags que as falas podem usar, e `expressao_base`, com os códigos do desenho do `:core:ui`: sobrancelha, boca, pose, pálpebra e suor, mais a intenção do olhar (`centro`, `frente`, `inquieto`), que o passo 43 transforma em direção.
+- **Carregador.** O `CarregadorDeCatalogos` (`personalidade.catalogo`) aceita só ids em kebab-case sem repetir, códigos conhecidos e os 16 personagens exatos, com nomes que não se repetem. No fim, confere que todo `sotaque_id` e `temperamento_id` existe e está ativo; se não, devolve `ErroCatalogo.ReferenciaInexistente` com o personagem. Campo desconhecido é erro.
+- **Identidade.** O personagem se identifica por `IdPersonagem` (tipo + casa de origem das brancas; de pretas, a casa espelhada). `Identidades.aposLances(inicial, lances)` diz quem está em cada casa, refeito do histórico como a posição:
+  - a identidade anda com a peça;
+  - sai na captura, inclusive en passant;
+  - a torre a leva no roque;
+  - o peão promovido continua o mesmo personagem (RF-29).
+
+  Numa posição montada, só as peças na casa de origem ganham identidade.
+
 ## 2. Confiança
 
 ### 2.1 Valores

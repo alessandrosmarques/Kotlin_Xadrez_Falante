@@ -1,6 +1,6 @@
 # CLAUDE.md — XadrezBruxo
 
-Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M3 em andamento — Etapas 0–3 concluídas; Etapa 4 (personalidade e jogabilidade, passos 36–45) com o `balanceamento.json` completo (passo 36); próximo, catálogos e personagens (passo 37) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
+Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M3 em andamento — Etapas 0–3 concluídas; Etapa 4 (personalidade e jogabilidade, passos 36–45) com o `balanceamento.json` completo (passo 36) e os catálogos e personagens (passo 37); próximo, confiança e moral (passo 38) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
 
 ## Leia antes de trabalhar
 - Índice e glossário: [docs/00-indice.md](docs/00-indice.md)
@@ -9,7 +9,7 @@ Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **F
 - Identidade visual: [docs/13-identidade-visual.md](docs/13-identidade-visual.md) — o wireframe `docs/visual/wireframe-tabuleiro.jpg` é a referência aprovada do visual (estilo cartum à mão, paleta, rostos das peças); UI e assets devem segui-lo.
 - Padrões de código: [docs/15-padroes-codigo.md](docs/15-padroes-codigo.md) — nomes, KDoc, comentários do porquê, erros, coroutines, Compose, determinismo, testes e checklist de jogabilidade. Configurações em `.editorconfig` (ktlint) e `config/detekt/detekt.yml`.
 - Plano da v1: [docs/14-plano-v1.md](docs/14-plano-v1.md) — 60 passos com critério de pronto; siga a ordem. Ao concluir um passo, atualize a seção **Andamento** do doc (é a fonte oficial do progresso). Quando o responsável pedir, liste as etapas e os passos, com o último concluído e o próximo.
-- Personagens: nome fixo por casa de origem. Sotaque e temperamento vêm de **catálogos independentes** (`sotaques.json`, `temperamentos.json`), referenciados por id no `elenco.json` (ADR-008, doc 05 §1.1–1.2). Item novo = entrada no catálogo, sem código.
+- Personagens: nome fixo por casa de origem. Sotaque e temperamento vêm de **catálogos independentes** (`sotaques.json`, `temperamentos.json`), referenciados por id no `elenco.json` (ADR-008, doc 05 §1.1–1.2). Item novo = entrada no catálogo, sem código. Os arquivos ficam em `core/personalidade/src/main/resources/catalogo/` (`CarregadorDeCatalogos`), e quem é cada peça no tabuleiro sai de `Identidades.aposLances` (o peão promovido mantém o personagem).
 - Falas: **sem voz na v1**. Toda fala tem `id` estável e áudio opcional em `audio/<idioma>/<id>.ogg` (ADR-007).
 - Decisões: [docs/adr/](docs/adr/)
 - Papéis da equipe de agentes: [docs/12-equipe.md](docs/12-equipe.md)

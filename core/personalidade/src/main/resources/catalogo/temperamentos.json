@@ -1,0 +1,22 @@
+{
+  "_sobre": "Catálogo de temperamentos (ADR-008, doc 05 §1.1). Não muda número nenhum: só a fala e o rosto. A expressão base usa os códigos do desenho (sobrancelha: nenhuma, bravo, preocupado, neutro; boca: sorriso, reto, o, dentes, careta, torto, triste; pose: baixo, cintura, acima; olhar: centro, frente, inquieto). Id nunca é reaproveitado nem apagado (use \"ativo\": false).",
+  "idioma": "pt-BR",
+  "temperamentos": [
+    { "id": "nervoso-cauteloso", "nome": "Nervoso e cauteloso", "comportamento": "se preocupa com tudo e evita riscos", "expressao_base": { "sobrancelha": "preocupado", "boca": "dentes" }, "estilo_de_fala": ["preocupado", "cauteloso"] },
+    { "id": "confiante-mandao", "nome": "Confiante e mandão", "comportamento": "dá ordens e se exibe", "expressao_base": { "boca": "sorriso", "pose": "cintura" }, "estilo_de_fala": ["mandao", "exibido"] },
+    { "id": "tranquilo-leal", "nome": "Tranquilo e leal", "comportamento": "fala pouco, apoia o jogador", "expressao_base": { "sobrancelha": "neutro", "boca": "sorriso" }, "estilo_de_fala": ["calmo", "leal"] },
+    { "id": "protetor-brincalhao", "nome": "Protetor e brincalhão", "comportamento": "defende os colegas, faz piada", "expressao_base": { "boca": "sorriso" }, "estilo_de_fala": ["protetor", "brincalhao"] },
+    { "id": "sabio-sonolento", "nome": "Sábio e sonolento", "comportamento": "fala devagar e vê longe", "expressao_base": { "boca": "sorriso", "palpebra": true }, "estilo_de_fala": ["sabio", "devagar"] },
+    { "id": "educado-ironico", "nome": "Educado e irônico", "comportamento": "gentil com uma ponta de deboche", "expressao_base": { "boca": "torto" }, "estilo_de_fala": ["educado", "ironico"] },
+    { "id": "aventureiro", "nome": "Aventureiro", "comportamento": "quer atacar e pular para a frente", "expressao_base": { "boca": "sorriso", "olhar": "frente" }, "estilo_de_fala": ["ousado"] },
+    { "id": "orgulhoso-desconfiado", "nome": "Orgulhoso e desconfiado", "comportamento": "recusa lances \"bobos\" com desdém", "expressao_base": { "sobrancelha": "bravo", "boca": "reto", "palpebra": true }, "estilo_de_fala": ["orgulhoso", "desdem"] },
+    { "id": "otimista", "nome": "Otimista", "comportamento": "vê o lado bom de tudo", "expressao_base": { "boca": "sorriso" }, "estilo_de_fala": ["otimista"] },
+    { "id": "agitado", "nome": "Agitado", "comportamento": "fala sem parar", "expressao_base": { "boca": "o", "olhar": "inquieto" }, "estilo_de_fala": ["tagarela"] },
+    { "id": "dramatico", "nome": "Dramático", "comportamento": "tudo é uma tragédia ou uma glória", "expressao_base": { "sobrancelha": "preocupado", "boca": "o" }, "estilo_de_fala": ["exagerado"] },
+    { "id": "valente", "nome": "Valente", "comportamento": "quer ir para o centro e lutar", "expressao_base": { "sobrancelha": "neutro", "boca": "reto" }, "estilo_de_fala": ["corajoso"] },
+    { "id": "medroso", "nome": "Medroso", "comportamento": "reclama de ir na frente e sua frio", "expressao_base": { "sobrancelha": "preocupado", "boca": "reto", "suor": true }, "estilo_de_fala": ["medroso"] },
+    { "id": "esperto-piadista", "nome": "Esperto e piadista", "comportamento": "piadas rápidas", "expressao_base": { "boca": "torto" }, "estilo_de_fala": ["piadista"] },
+    { "id": "formal", "nome": "Formal", "comportamento": "pede licença até para capturar", "expressao_base": { "sobrancelha": "neutro", "boca": "reto" }, "estilo_de_fala": ["formal"] },
+    { "id": "preguicoso", "nome": "Preguiçoso", "comportamento": "prefere ficar quieto no canto", "expressao_base": { "boca": "reto", "palpebra": true }, "estilo_de_fala": ["preguicoso"] }
+  ]
+}
