@@ -1,0 +1,13 @@
+{
+  "_sobre": "Catálogo de sotaques (ADR-008, doc 05 §1.1, voz do doc 06 §2). Item novo = entrada nova; id nunca é reaproveitado nem apagado (use \"ativo\": false). Nomes e marcas são texto de jogo em pt-BR.",
+  "idioma": "pt-BR",
+  "sotaques": [
+    { "id": "carioca", "nome": "Carioca", "marca": "gírias do Rio", "vocabulario": ["caraca", "mermão"], "voz": { "tom": "padrao", "velocidade": "padrao" } },
+    { "id": "nordestino", "nome": "Nordestino", "marca": "expressões nordestinas", "vocabulario": ["oxente", "arretado", "visse"], "voz": { "tom": "maior", "velocidade": "maior" } },
+    { "id": "gaucho", "nome": "Gaúcho", "marca": "jeito do Sul", "vocabulario": ["bah", "tchê", "tri"], "voz": { "tom": "padrao", "velocidade": "menor" } },
+    { "id": "mineiro", "nome": "Mineiro", "marca": "jeito de Minas", "vocabulario": ["uai", "sô", "trem"], "voz": { "tom": "padrao", "velocidade": "menor" } },
+    { "id": "caipira", "nome": "Caipira", "marca": "interior paulista, \"r\" puxado na grafia", "vocabulario": [], "voz": { "tom": "menor", "velocidade": "padrao" } },
+    { "id": "italiano", "nome": "Italiano", "marca": "estrangeiro falando português", "vocabulario": ["mamma mia"], "voz": { "tom": "padrao", "velocidade": "padrao", "locale": "it-IT" } },
+    { "id": "ingles", "nome": "Inglês", "marca": "estrangeiro formal falando português", "vocabulario": ["my dear", "indeed"], "voz": { "tom": "padrao", "velocidade": "padrao", "locale": "en-GB" } }
+  ]
+}

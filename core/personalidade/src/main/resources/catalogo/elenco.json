@@ -1,0 +1,22 @@
+{
+  "_sobre": "Elenco inicial dos 16 personagens, aprovado pelo responsável em 04/11/2026 (doc 05 §1.2, ADR-008). O id é a peça e a casa de origem do lado das brancas; de pretas, o mesmo personagem começa na casa espelhada. sotaque_id e temperamento_id apontam para os catálogos.",
+  "idioma": "pt-BR",
+  "personagens": [
+    { "id": "rei-e1", "nome": "Dom Tibúrcio", "sotaque_id": "mineiro", "temperamento_id": "nervoso-cauteloso" },
+    { "id": "dama-d1", "nome": "Dona Ventania", "sotaque_id": "carioca", "temperamento_id": "confiante-mandao" },
+    { "id": "torre-a1", "nome": "Bastião", "sotaque_id": "caipira", "temperamento_id": "tranquilo-leal" },
+    { "id": "torre-h1", "nome": "Muralha", "sotaque_id": "nordestino", "temperamento_id": "protetor-brincalhao" },
+    { "id": "bispo-c1", "nome": "Maestro Cochilo", "sotaque_id": "italiano", "temperamento_id": "sabio-sonolento" },
+    { "id": "bispo-f1", "nome": "Sir Diagonal", "sotaque_id": "ingles", "temperamento_id": "educado-ironico" },
+    { "id": "cavalo-b1", "nome": "Pé-de-Vento", "sotaque_id": "nordestino", "temperamento_id": "aventureiro" },
+    { "id": "cavalo-g1", "nome": "Galopante", "sotaque_id": "gaucho", "temperamento_id": "orgulhoso-desconfiado" },
+    { "id": "peao-a2", "nome": "Juca", "sotaque_id": "caipira", "temperamento_id": "otimista" },
+    { "id": "peao-b2", "nome": "Biruta", "sotaque_id": "carioca", "temperamento_id": "agitado" },
+    { "id": "peao-c2", "nome": "Peppino", "sotaque_id": "italiano", "temperamento_id": "dramatico" },
+    { "id": "peao-d2", "nome": "Tonhão", "sotaque_id": "gaucho", "temperamento_id": "valente" },
+    { "id": "peao-e2", "nome": "Zezinho", "sotaque_id": "mineiro", "temperamento_id": "medroso" },
+    { "id": "peao-f2", "nome": "Cabrito", "sotaque_id": "nordestino", "temperamento_id": "esperto-piadista" },
+    { "id": "peao-g2", "nome": "Willy", "sotaque_id": "ingles", "temperamento_id": "formal" },
+    { "id": "peao-h2", "nome": "Tatu", "sotaque_id": "caipira", "temperamento_id": "preguicoso" }
+  ]
+}
