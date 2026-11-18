@@ -3,6 +3,7 @@ package io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.ConfiguracaoCpl
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.ForcaIa
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.NivelIa
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.balanceamento.BalanceamentoDaPersonalidade
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
 import io.github.alessandrosmarques.xadrezbruxo.regras.ouSenao
 import kotlinx.serialization.SerialName
@@ -40,16 +41,58 @@ object CarregadorDeBalanceamento {
         }
     }
 
-    /** Lê o [texto] do arquivo e valida faixas, a ordem da escada da IA e a análise dos lances. */
+    /**
+     * Lê o [texto] do arquivo e valida faixas, a ordem da escada da IA, a análise dos lances e os
+     * números da personalidade (doc 05).
+     */
     fun ler(texto: String): Resultado<Balanceamento, ErroBalanceamento> =
         montar(decodificar(texto).ouSenao { return it })
 
     private fun montar(arquivo: ArquivoJson): Resultado<Balanceamento, ErroBalanceamento> {
-        val niveis = arquivo.niveisIa.map { converter(it).ouSenao { falha -> return falha } }
-        val cpl = converterCpl(arquivo.cpl).ouSenao { return it }
-        val erro = validarEscada(niveis)
-        return if (erro == null) Resultado.Sucesso(Balanceamento(niveis, cpl)) else Resultado.Falha(erro)
+        val niveis = niveisDa(arquivo)
+        val cpl = converterCpl(arquivo.cpl)
+        val personalidade = converterPersonalidade(arquivo.personalidade)
+        // O primeiro erro, na ordem do arquivo; sem erro, as três partes são Sucesso
+        return when {
+            niveis is Resultado.Falha -> {
+                niveis
+            }
+
+            cpl is Resultado.Falha -> {
+                cpl
+            }
+
+            personalidade is Resultado.Falha -> {
+                personalidade
+            }
+
+            else -> {
+                Resultado.Sucesso(
+                    Balanceamento(
+                        (niveis as Resultado.Sucesso).valor,
+                        (cpl as Resultado.Sucesso).valor,
+                        (personalidade as Resultado.Sucesso).valor,
+                    ),
+                )
+            }
+        }
     }
+
+    private fun niveisDa(arquivo: ArquivoJson): Resultado<List<NivelIa>, ErroBalanceamento> {
+        val niveis = arquivo.niveisIa.map { converter(it).ouSenao { falha -> return falha } }
+        val erro = validarEscada(niveis)
+        return if (erro == null) Resultado.Sucesso(niveis) else Resultado.Falha(erro)
+    }
+
+    /** Os tipos do `:core:personalidade` validam as faixas; a mensagem já traz o caminho do campo. */
+    private fun converterPersonalidade(
+        personalidade: PersonalidadeJson,
+    ): Resultado<BalanceamentoDaPersonalidade, ErroBalanceamento> =
+        try {
+            Resultado.Sucesso(personalidade.converter())
+        } catch (foraDaFaixa: IllegalArgumentException) {
+            Resultado.Falha(ErroBalanceamento.ForaDaFaixa("personalidade", foraDaFaixa.message.orEmpty()))
+        }
 
     private fun converterCpl(cpl: CplJson): Resultado<ConfiguracaoCpl, ErroBalanceamento> {
         val profundidades = listOf(cpl.profundidadeMinima, cpl.profundidadeInicial, cpl.profundidadeMaxima)
@@ -173,6 +216,7 @@ private data class ArquivoJson(
     @SerialName("_sobre") val sobre: String = "",
     @SerialName("niveis_ia") val niveisIa: List<NivelJson>,
     val cpl: CplJson,
+    val personalidade: PersonalidadeJson,
 )
 
 /** A seção `cpl` como está no disco. */

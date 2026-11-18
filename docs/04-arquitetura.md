@@ -29,6 +29,7 @@
 Regras de dependência (verificadas no CI):
 - `:feature:*` → `:core:dominio`, `:core:ui`. Nunca uma `feature` depende de outra.
 - `:core:dominio` → `:core:regras`, `:core:personalidade` (só interfaces para motor, diálogo e dados).
+- `:core:personalidade` → `:core:regras` (desde o passo 36: tipos de peça e, nos passos 38 a 41, posições e lances). Os dois são Kotlin/JVM puros.
 - `:core:regras` e `:core:personalidade` **não dependem de nada do Android** (testes rápidos na JVM, reaproveitáveis).
 - `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`. O motor implementa o `AdversarioIa` (`AdversarioStockfish`, passo 33) e o `AnalisadorDeLances` (`AnalisadorStockfish`, passo 34), ligados pelo Hilt em `ModuloMotor`; as features só conhecem as interfaces.
 

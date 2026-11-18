@@ -1,6 +1,6 @@
 # CLAUDE.md — XadrezBruxo
 
-Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M2 em andamento — Etapas 0–2 concluídas; Etapa 3 (motor e IA, passos 29–35) com o cliente UCI (passo 31), os 7 níveis da IA (passo 32), o modo contra a IA (passo 33), o CPL em segundo plano (passo 34) e a medição de desempenho do motor (passo 35) prontos — Etapa 3 concluída; próximo, Etapa 4, `balanceamento.json` (passo 36) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
+Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M3 em andamento — Etapas 0–3 concluídas; Etapa 4 (personalidade e jogabilidade, passos 36–45) com o `balanceamento.json` completo (passo 36); próximo, catálogos e personagens (passo 37) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
 
 ## Leia antes de trabalhar
 - Índice e glossário: [docs/00-indice.md](docs/00-indice.md)

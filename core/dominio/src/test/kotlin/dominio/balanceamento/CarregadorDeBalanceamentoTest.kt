@@ -3,10 +3,13 @@ package io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.ConfiguracaoCpl
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.ForcaIa
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
 import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Test
 
 /** Seção `cpl` válida, para os casos que testam outra parte do arquivo. */
@@ -153,6 +156,71 @@ class CarregadorDeBalanceamentoTest {
     }
 
     @Test
+    fun `deve carregar os numeros da personalidade do doc 05`() {
+        val personalidade = requireNotNull(CarregadorDeBalanceamento.doRecurso().valorOuNull()).personalidade
+
+        personalidade.confianca.inicial shouldBe 60
+        personalidade.confianca.pesoDeLideranca[TipoPeca.DAMA] shouldBe 6
+        personalidade.confianca.recusa.lancesEntreRecusas shouldBe 3
+        personalidade.confianca.faixaDoCpl(301).demais shouldBe -2
+        personalidade.sabedoria.nivelPara(700).id shouldBe "mago"
+        personalidade.sabedoria.niveis
+            .last()
+            .multipv shouldBe 3
+        personalidade.xp.porCaptura(TipoPeca.TORRE) shouldBe 15
+    }
+
+    @Test
+    fun `deve recusar personalidade fora da faixa com o caminho do campo na mensagem`() {
+        val nivel = nivel(1, "a", skill = 0, movetime = 100)
+        val casos =
+            listOf(
+                "\"base\":0.1" to "\"base\":1.5",
+                "\"inicial\":60" to "\"inicial\":160",
+                "\"captura_por_valor\":3" to "\"captura_por_valor\":-3",
+                "\"xp_minimo\":300" to "\"xp_minimo\":50",
+            )
+        val campos = listOf("confianca.recusa.base", "confianca.inicial", "xp.captura_por_valor", "sabedoria[3]")
+
+        casos.zip(campos).forEach { (troca, campo) ->
+            val erro =
+                CarregadorDeBalanceamento
+                    .ler(
+                        arquivo(nivel, personalidade = personalidadeValida(troca)),
+                    ).erroOuNull()
+
+            erro.shouldBeInstanceOf<ErroBalanceamento.ForaDaFaixa>()
+            erro.mensagem shouldContain "personalidade"
+            erro.mensagem shouldContain campo
+        }
+    }
+
+    @Test
+    fun `deve recusar peca desconhecida e escopo de dica desconhecido`() {
+        val nivel = nivel(1, "a", skill = 0, movetime = 100)
+
+        val peca =
+            CarregadorDeBalanceamento.ler(
+                arquivo(
+                    nivel,
+                    personalidade =
+                        personalidadeValida("\"rei\":6" to "\"rainha\":6"),
+                ),
+            )
+        val escopo =
+            CarregadorDeBalanceamento.ler(
+                arquivo(
+                    nivel,
+                    personalidade =
+                        personalidadeValida("\"todos\"" to "\"vizinhas\""),
+                ),
+            )
+
+        peca.erroOuNull()?.mensagem.orEmpty() shouldContain "peça desconhecida 'rainha'"
+        escopo.erroOuNull()?.mensagem.orEmpty() shouldContain "dica_escopo"
+    }
+
+    @Test
     fun `deve achar o nivel pelo numero`() {
         val balanceamento = (CarregadorDeBalanceamento.doRecurso() as Resultado.Sucesso).valor
 
@@ -170,7 +238,29 @@ class CarregadorDeBalanceamentoTest {
     private fun arquivo(
         vararg niveis: String,
         cpl: String = CPL_VALIDO,
-    ) = """{ "niveis_ia": [${niveis.joinToString(",")}], "cpl": $cpl }"""
+        personalidade: String = personalidadeValida(),
+    ) = """{ "niveis_ia": [${niveis.joinToString(",")}], "cpl": $cpl, "personalidade": $personalidade }"""
+
+    /** A seção `personalidade` do arquivo do app, com [troca] aplicada ao texto. */
+    private fun personalidadeValida(troca: Pair<String, String>? = null): String {
+        val texto =
+            requireNotNull(
+                CarregadorDeBalanceamento::class.java.getResource(RECURSO_DO_BALANCEAMENTO),
+            ).readText()
+        val secao =
+            Json
+                .parseToJsonElement(texto)
+                .jsonObject
+                .getValue("personalidade")
+                .toString()
+        return if (troca ==
+            null
+        ) {
+            secao
+        } else {
+            secao.replace(troca.first, troca.second).also { check(it != secao) { "troca sem efeito: $troca" } }
+        }
+    }
 
     @Suppress("LongParameterList") // monta um nível de teste com só os campos que importam no caso
     private fun nivel(

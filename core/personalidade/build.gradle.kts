@@ -4,6 +4,11 @@ plugins {
     alias(libs.plugins.kover)
 }
 
+dependencies {
+    // Tipos de peça e, nos passos 38 a 41, posições e lances: regras FIDE, também Kotlin/JVM puro
+    api(project(":core:regras"))
+}
+
 // Meta de cobertura do doc 09: o domínio do jogo é onde um erro estraga a partida.
 kover {
     reports {
