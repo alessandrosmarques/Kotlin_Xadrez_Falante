@@ -8,7 +8,6 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EstadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.JogarLance
 import io.github.alessandrosmarques.xadrezbruxo.motor.ExecutavelStockfish
 import io.github.alessandrosmarques.xadrezbruxo.motor.uci.ClienteUci
-import io.github.alessandrosmarques.xadrezbruxo.motor.uci.ConfiguracaoUci
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
 import kotlinx.coroutines.CoroutineScope
@@ -31,9 +30,6 @@ private const val LANCES_DO_JOGADOR = 30
 /** O critério do passo 34: menos de 1 s por análise, em média. */
 private const val MEDIA_MAXIMA_MS = 1_000.0
 
-/** Hash do processo de análise, como no `ModuloMotor`. */
-private const val HASH_DA_ANALISE_MB = 16
-
 /**
  * Passo 34, "o CPL é calculado em menos de 1 s, em média, no emulador, sem atrasar a resposta da
  * IA", com o Stockfish real e os dois processos do app (ADR-011): o jogador (brancas, lances legais
@@ -49,8 +45,9 @@ class CplStockfishTest {
     private val balanceamento = (CarregadorDeBalanceamento.doRecurso() as Resultado.Sucesso).valor
     private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val clienteDoJogo = ClienteUci(executavel, Dispatchers.IO)
-    private val clienteDaAnalise =
-        ClienteUci(executavel, Dispatchers.IO, ConfiguracaoUci(threads = 1, hashMb = HASH_DA_ANALISE_MB))
+
+    // Os dois processos com a configuração padrão, como no ModuloMotor (passo 35)
+    private val clienteDaAnalise = ClienteUci(executavel, Dispatchers.IO)
     private val adversario = AdversarioStockfish(clienteDoJogo, escopo)
     private val analisador = AnalisadorStockfish(clienteDaAnalise, balanceamento.cpl, escopo)
     private val jogarLance = JogarLance()

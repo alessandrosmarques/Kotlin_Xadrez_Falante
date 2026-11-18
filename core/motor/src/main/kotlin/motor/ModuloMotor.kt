@@ -12,14 +12,10 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorDeLances
 import io.github.alessandrosmarques.xadrezbruxo.motor.ia.AdversarioStockfish
 import io.github.alessandrosmarques.xadrezbruxo.motor.ia.AnalisadorStockfish
 import io.github.alessandrosmarques.xadrezbruxo.motor.uci.ClienteUci
-import io.github.alessandrosmarques.xadrezbruxo.motor.uci.ConfiguracaoUci
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import javax.inject.Singleton
-
-/** Hash do processo de análise em MB: a busca é rasa (profundidade ~10). */
-private const val HASH_DA_ANALISE_MB = 16
 
 /**
  * Liga o motor às interfaces do domínio (doc 04): um [ClienteUci] para o jogo, o que garante um
@@ -46,8 +42,8 @@ object ModuloMotor {
 
     /**
      * A análise dos lances do jogador (CPL, passo 34) num **segundo processo**, só dela (ADR-011):
-     * roda enquanto o adversário pensa sem atrasar o lance dele. Uma thread e hash pequena, porque
-     * a busca é rasa e o outro processo já usa os núcleos que sobram.
+     * roda enquanto o adversário pensa sem atrasar o lance dele. Mesma configuração do jogo (uma
+     * thread, 16 MB, passo 35): a busca é rasa (profundidade ~10).
      */
     @Provides
     @Singleton
@@ -56,11 +52,7 @@ object ModuloMotor {
         balanceamento: Balanceamento,
     ): AnalisadorDeLances =
         AnalisadorStockfish(
-            ClienteUci(
-                ExecutavelStockfish(contexto),
-                Dispatchers.IO,
-                ConfiguracaoUci(threads = 1, hashMb = HASH_DA_ANALISE_MB),
-            ),
+            ClienteUci(ExecutavelStockfish(contexto), Dispatchers.IO),
             balanceamento.cpl,
             CoroutineScope(SupervisorJob() + Dispatchers.IO),
         )

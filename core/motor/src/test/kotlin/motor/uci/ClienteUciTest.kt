@@ -49,7 +49,7 @@ class ClienteUciTest {
             cliente(fabrica).iniciar() shouldBe Resultado.Sucesso(Unit)
 
             fabrica.abertos.single().recebidos shouldBe
-                listOf("uci", "setoption name Threads value 1", "setoption name Hash value 32", "isready")
+                listOf("uci", "setoption name Threads value 1", "setoption name Hash value 16", "isready")
         }
 
     @Test
