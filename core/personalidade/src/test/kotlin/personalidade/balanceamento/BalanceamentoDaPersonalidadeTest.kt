@@ -8,16 +8,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import org.junit.jupiter.api.assertThrows
 
-/** Os números do doc 05, como estão no `balanceamento.json` do app. */
-private val PESOS =
-    mapOf(
-        TipoPeca.PEAO to 1,
-        TipoPeca.CAVALO to 3,
-        TipoPeca.BISPO to 3,
-        TipoPeca.TORRE to 4,
-        TipoPeca.DAMA to 6,
-        TipoPeca.REI to 6,
-    )
 private val VALORES =
     mapOf(
         TipoPeca.PEAO to 1,
@@ -25,38 +15,6 @@ private val VALORES =
         TipoPeca.BISPO to 3,
         TipoPeca.TORRE to 5,
         TipoPeca.DAMA to 9,
-    )
-
-private fun confianca() =
-    RegrasDeConfianca(
-        inicial = 60,
-        minima = 0,
-        maxima = 100,
-        regressaoEntrePartidas = 0.2,
-        pesoDeLideranca = PESOS,
-        pesoDaMoral = 0.3,
-        faixas = FaixasDeConfianca(leal = 70, neutra = 40, desconfiada = 20),
-        chanceDeReclamar = 0.6,
-        recusa = RegrasDeRecusa(base = 0.1, fator = 0.5, expoente = 2.0, lancesEntreRecusas = 3),
-        porCpl =
-            listOf(
-                FaixaDeCpl(10, 3),
-                FaixaDeCpl(50, 1),
-                FaixaDeCpl(100, -2),
-                FaixaDeCpl(300, -5),
-                FaixaDeCpl(null, -10, demais = -2),
-            ),
-        dica =
-            VariacoesDaDica(
-                seguida = 4,
-                perdaParaIgnorada = 100,
-                ignorada = -6,
-                diferencaDeRespeito = 30,
-                respeito = 1,
-            ),
-        sacrificioAToa = SacrificioAToa(quedaMinima = 150, lancesDepois = 2, raio = 2, vizinhas = -6, demais = -2),
-        sacrificioComProposito = 1,
-        fimDaPartida = VariacoesDoFim(vitoria = 10, empate = 2, derrota = -5, abandono = -8),
     )
 
 private fun niveis() =
@@ -91,7 +49,7 @@ private fun xp() =
 class BalanceamentoDaPersonalidadeTest {
     @Test
     fun `deve aceitar os numeros do doc 05`() {
-        val balanceamento = BalanceamentoDaPersonalidade(confianca(), EscadaDeSabedoria(niveis()), xp())
+        val balanceamento = BalanceamentoDaPersonalidade(regrasDeConfiancaDoDoc05(), EscadaDeSabedoria(niveis()), xp())
 
         balanceamento.confianca.inicial shouldBe 60
         balanceamento.sabedoria.niveis.size shouldBe 5
@@ -99,7 +57,7 @@ class BalanceamentoDaPersonalidadeTest {
 
     @Test
     fun `deve achar a faixa do cpl pelos limites de cada faixa`() {
-        val regras = confianca()
+        val regras = regrasDeConfiancaDoDoc05()
 
         regras.faixaDoCpl(0).pecaMovida shouldBe 3
         regras.faixaDoCpl(10).pecaMovida shouldBe 3
@@ -147,30 +105,40 @@ class BalanceamentoDaPersonalidadeTest {
     /** Cada caso: o caminho esperado no começo da mensagem e como criar o valor fora da faixa. */
     private fun casosDeConfianca(): List<Pair<String, () -> Any>> =
         listOf(
-            "confianca" to { confianca().copy(minima = 100) },
-            "confianca.inicial" to { confianca().copy(inicial = 101) },
-            "confianca.regressao_entre_partidas" to { confianca().copy(regressaoEntrePartidas = 1.2) },
-            "confianca.peso_lideranca" to { confianca().copy(pesoDeLideranca = PESOS - TipoPeca.REI) },
-            "confianca.peso_lideranca" to { confianca().copy(pesoDeLideranca = PESOS + (TipoPeca.PEAO to 0)) },
-            "confianca.peso_da_moral" to { confianca().copy(pesoDaMoral = -0.1) },
+            "confianca" to { regrasDeConfiancaDoDoc05().copy(minima = 100) },
+            "confianca.inicial" to { regrasDeConfiancaDoDoc05().copy(inicial = 101) },
+            "confianca.regressao_entre_partidas" to { regrasDeConfiancaDoDoc05().copy(regressaoEntrePartidas = 1.2) },
+            "confianca.peso_lideranca" to { regrasDeConfiancaDoDoc05().copy(pesoDeLideranca = PESOS - TipoPeca.REI) },
+            "confianca.peso_lideranca" to
+                { regrasDeConfiancaDoDoc05().copy(pesoDeLideranca = PESOS + (TipoPeca.PEAO to 0)) },
+            "confianca.peso_da_moral" to { regrasDeConfiancaDoDoc05().copy(pesoDaMoral = -0.1) },
             "confianca.faixas" to { FaixasDeConfianca(leal = 40, neutra = 70, desconfiada = 20) },
             "confianca.faixas" to
-                { confianca().copy(faixas = FaixasDeConfianca(leal = 120, neutra = 40, desconfiada = 20)) },
-            "confianca.chance_de_reclamar_desconfiada" to { confianca().copy(chanceDeReclamar = 1.5) },
+                {
+                    regrasDeConfiancaDoDoc05().copy(
+                        faixas = FaixasDeConfianca(leal = 120, neutra = 40, desconfiada = 20),
+                    )
+                },
+            "confianca.chance_de_reclamar_desconfiada" to { regrasDeConfiancaDoDoc05().copy(chanceDeReclamar = 1.5) },
             "confianca.recusa.base" to { RegrasDeRecusa(-0.1, 0.5, 2.0, 3) },
             "confianca.recusa.fator" to { RegrasDeRecusa(0.6, 0.5, 2.0, 3) },
             "confianca.recusa.expoente" to { RegrasDeRecusa(0.1, 0.5, 0.0, 3) },
             "confianca.recusa.lances_entre_recusas" to { RegrasDeRecusa(0.1, 0.5, 2.0, 0) },
-            "confianca.por_cpl" to { confianca().copy(porCpl = listOf(FaixaDeCpl(null, -10))) },
-            "confianca.por_cpl" to { confianca().copy(porCpl = listOf(FaixaDeCpl(10, 3), FaixaDeCpl(50, 1))) },
+            "confianca.por_cpl" to { regrasDeConfiancaDoDoc05().copy(porCpl = listOf(FaixaDeCpl(null, -10))) },
             "confianca.por_cpl" to
-                { confianca().copy(porCpl = listOf(FaixaDeCpl(50, 3), FaixaDeCpl(10, 1), FaixaDeCpl(null, -10))) },
+                { regrasDeConfiancaDoDoc05().copy(porCpl = listOf(FaixaDeCpl(10, 3), FaixaDeCpl(50, 1))) },
+            "confianca.por_cpl" to
+                {
+                    regrasDeConfiancaDoDoc05().copy(
+                        porCpl = listOf(FaixaDeCpl(50, 3), FaixaDeCpl(10, 1), FaixaDeCpl(null, -10)),
+                    )
+                },
             "confianca.dica" to
                 { VariacoesDaDica(4, perdaParaIgnorada = 30, ignorada = -6, diferencaDeRespeito = 30, respeito = 1) },
             "confianca.sacrificio_a_toa.queda_minima_cp" to { SacrificioAToa(0, 2, 2, -6, -2) },
             "confianca.sacrificio_a_toa.lances_depois" to { SacrificioAToa(150, 0, 2, -6, -2) },
             "confianca.sacrificio_a_toa.raio_casas" to { SacrificioAToa(150, 2, 9, -6, -2) },
-            "confianca" to { confianca().copy(fimDaPartida = VariacoesDoFim(150, 2, -5, -8)) },
+            "confianca" to { regrasDeConfiancaDoDoc05().copy(fimDaPartida = VariacoesDoFim(150, 2, -5, -8)) },
         )
 
     private fun casosDeSabedoria(): List<Pair<String, () -> Any>> {

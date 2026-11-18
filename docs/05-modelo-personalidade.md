@@ -139,6 +139,17 @@ A qualidade do lance usa o **CPL** (perda em centipeões em relação ao melhor 
 - Efeito: a peça fica bloqueada **neste lance**; o jogador continua na vez e escolhe outra. A recusa não é um lance e não conta para relógio além do tempo gasto.
 - Configuração de acessibilidade: “Recusas desligadas” (as peças só reclamam). Ver [riscos](riscos-questoes-abertas.md).
 
+### 2.6 Implementado (passo 38)
+- **Onde fica.** `ModeloDeConfianca` (`personalidade.confianca`) aplica os números das `RegrasDeConfianca` (`balanceamento.json`).
+- **Sem estado próprio e sem sorteio.** `ConfiancaDoExercito` guarda a confiança dos 16 personagens de um exército. Cada `EventoDeConfianca` devolve um exército novo, com os valores presos a 0–100.
+  - Os eventos são: `LanceAvaliado` (CPL), `DicaSeguida`, `DicaIgnorada` (diferença para a dica), `SacrificioAToa` (casa da captura), `SacrificioComProposito` e `FimDaPartida` (`Desfecho`).
+  - Desfazer é refazer pelo histórico (passo 42).
+- **Quem conta como "todas".** Nos eventos da partida, são as peças vivas do exército (`PecaEmJogo`: tipo atual e casa). No fim da partida, são os 16, porque todos jogaram.
+- **Vizinhas no sacrifício à toa.** São as peças a até `raio_casas` da casa da captura, medindo como o rei anda.
+- **Moral e confiança efetiva.** A moral usa o tipo atual da peça, então o peão promovido a dama pesa 6. `efetiva` aplica `ce = 0,7 × c + 0,3 × M`, e `faixa` dá a faixa do §2.4.
+- **Entre partidas.** `entrePartidas` faz a regressão de 20% em direção a 60, arredondando.
+- **Classificar o sacrifício.** `classificarSacrificio(queda, recuperouMaterial)` diz se a captura foi à toa, com propósito ou nenhum dos dois. Medir a queda com o motor fica para a integração no fluxo do lance (passo 42).
+
 ## 3. Sabedoria
 
 ### 3.1 Níveis
