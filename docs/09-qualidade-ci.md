@@ -57,6 +57,13 @@ Módulo `:e2e` (`com.android.test` que se instrumenta sozinho, UiAutomator 2.4.1
 
 - **partida contra a IA (passo 33, critério "partida completa contra cada nível sem ANR"):** `PartidaContraIaTest` escolhe "Contra a IA" e o nível no menu e joga as brancas tocando no tabuleiro, com lances legais sorteados (semente fixa por nível). O teste lê a posição da faixa de lances com `San.ler` (por isso o `:e2e` depende do `:core:regras`). O computador responde até o fim da partida; a cada leitura o teste confere que o diálogo de ANR não apareceu, e no fim procura `ANR in` do app no logcat. Para rodar só alguns níveis: `-Pandroid.testInstrumentationRunnerArguments.niveis=1-2-3`. A navegação na tela fica em `AppNaTela`, compartilhada com o `FluxosDaPartidaTest`.
 
+- **medição da partida (passo 35):** `MedicaoDaPartidaTest`, só com `medicao=true`, joga 40 lances contra o Arquimago com o `JogadorNaTela` (o mesmo jogador automático do `PartidaContraIaTest`). Mede pelo shell a CPU (`/proc/<pid>/stat`) do app e dos dois motores, o maior PSS do app, o pico de RSS dos motores e a estimativa do `batterystats` (com `dumpsys battery unplug`, devolvida no fim). Números no doc 07 §6.
+  ```powershell
+  .\gradlew.bat :e2e:connectedDebugAndroidTest `
+    "-Pandroid.testInstrumentationRunnerArguments.class=io.github.alessandrosmarques.xadrezbruxo.e2e.MedicaoDaPartidaTest" `
+    "-Pandroid.testInstrumentationRunnerArguments.medicao=true"
+  ```
+
 Cada teste começa com `pm clear` (sem partida gravada).
 ```powershell
 # com o emulador Pixel_7 ligado
@@ -70,6 +77,8 @@ O resultado fica em `e2e/build/outputs/androidTest-results/connected/debug/`. Co
 `ClienteUciStockfishTest` (passo 31) usa o `ClienteUci` com o motor real: lance da posição inicial, mate em 1 (`h5f7`, `mate 1`), 3 linhas com `MultiPV 3`, **processo morto com `destroy` durante a análise** (o cliente abre outro e repete a consulta), **cancelamento** (o `stop` encerra a busca em menos de 1 s e o mesmo processo atende a consulta seguinte) e prazo de 500 ms numa busca infinita (resultado parcial em menos de 700 ms, depois de uma busca de aquecimento). Os mesmos casos, mais a trava sem resposta ao `stop`, rodam na JVM e no CI contra o dublê `StockfishFalso` (`ClienteUciTest`).
 
 `CplStockfishTest` (passo 34) reproduz os dois processos do app: o jogador, com lances sorteados, enfrenta o Arquimago, e cada lance dele é analisado enquanto o computador pensa. O teste confere a média da análise abaixo de 1 s e o lance do Arquimago dentro do teto do nível.
+
+`ConfiguracoesDoMotorTest` (passo 35, só com `-Pandroid.testInstrumentationRunnerArguments.medicao=true`) compara Threads e Hash no tempo do Arquimago: profundidade, nós, CPU por lance e pico de memória do processo (doc 07 §6).
 
 `NiveisIaStockfishTest` (passo 32) joga um lance de cada nível da IA em 4 posições e confere que o lance é legal e que o tempo fica abaixo do `tempo_maximo_ms` do `balanceamento.json` (RNF-04).
 
