@@ -150,6 +150,17 @@ A qualidade do lance usa o **CPL** (perda em centipeões em relação ao melhor 
 - **Entre partidas.** `entrePartidas` faz a regressão de 20% em direção a 60, arredondando.
 - **Classificar o sacrifício.** `classificarSacrificio(queda, recuperouMaterial)` diz se a captura foi à toa, com propósito ou nenhum dos dois. Medir a queda com o motor fica para a integração no fluxo do lance (passo 42).
 
+### 2.7 Implementado (passo 39)
+- **Quem decide.** O `DecisorDeObediencia` (`personalidade.obediencia`) decide, pela confiança efetiva, se a peça tocada obedece, reclama ou recusa (`Obediencia`):
+  - leal e neutra obedecem;
+  - a desconfiada reclama com a chance `chance_de_reclamar_desconfiada`;
+  - a rebelde recusa com a chance do §2.5 (`chanceDeRecusa`) e, quando não recusa, sempre reclama.
+- **Sorteio.** É `Random(semente xor codigo.hashCode() xor ply)`, com o código estável do personagem (`rei-e1`). Por isso a decisão é a mesma ao tocar de novo e ao desfazer e refazer (RF-25).
+- **Obediência forçada.** `obrigacao(posicao, origem)` diz o motivo: `UNICO_LANCE`, `UNICA_SAIDA_DO_XEQUE` ou `UNICA_PECA`. A peça obrigada nunca recusa.
+- **Limite de frustração.** O `ContextoDoToque` traz os lances do jogador desde a última recusa: `0` quando ela foi neste lance, `null` quando ainda não houve. Só há recusa a partir de `lances_entre_recusas`, ou seja, nunca duas no mesmo lance.
+- **Recusas desligadas.** Com `recusasLigadas = false` (opção de Q3, configurável no passo 55), a peça só reclama.
+- **Fora do escopo do decisor.** Ligar a decisão ao toque na tela e ao `JogarLance` fica para o passo 42.
+
 ## 3. Sabedoria
 
 ### 3.1 Níveis
