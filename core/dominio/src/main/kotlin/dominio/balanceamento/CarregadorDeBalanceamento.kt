@@ -1,5 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento
 
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.ConfiguracaoCpl
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.ForcaIa
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.NivelIa
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
@@ -18,6 +19,12 @@ private val ID_KEBAB = Regex("[a-z0-9]+(-[a-z0-9]+)*")
 /** Maior tempo de pensar aceito por lance: acima disso o RNF-04 (2 s) já não tem como valer. */
 private const val MOVETIME_MAXIMO_MS = 10_000L
 
+/** Faixa da profundidade da análise: acima de 30 nenhum celular responde a tempo. */
+private val PROFUNDIDADES_DO_CPL = 1..30
+
+/** O critério do passo 34 é a análise em menos de 1 s, em média. */
+private val TEMPOS_ALVO_DO_CPL = 50L..1_000L
+
 /** Lê e valida o `balanceamento.json` (doc 15 §10). */
 object CarregadorDeBalanceamento {
     // Campo a mais é erro de digitação de quem editou o arquivo, não algo a ignorar
@@ -33,12 +40,41 @@ object CarregadorDeBalanceamento {
         }
     }
 
-    /** Lê o [texto] do arquivo e valida faixas e a ordem da escada da IA. */
-    fun ler(texto: String): Resultado<Balanceamento, ErroBalanceamento> {
-        val arquivo = decodificar(texto).ouSenao { return it }
+    /** Lê o [texto] do arquivo e valida faixas, a ordem da escada da IA e a análise dos lances. */
+    fun ler(texto: String): Resultado<Balanceamento, ErroBalanceamento> =
+        montar(decodificar(texto).ouSenao { return it })
+
+    private fun montar(arquivo: ArquivoJson): Resultado<Balanceamento, ErroBalanceamento> {
         val niveis = arquivo.niveisIa.map { converter(it).ouSenao { falha -> return falha } }
+        val cpl = converterCpl(arquivo.cpl).ouSenao { return it }
         val erro = validarEscada(niveis)
-        return if (erro == null) Resultado.Sucesso(Balanceamento(niveis)) else Resultado.Falha(erro)
+        return if (erro == null) Resultado.Sucesso(Balanceamento(niveis, cpl)) else Resultado.Falha(erro)
+    }
+
+    private fun converterCpl(cpl: CplJson): Resultado<ConfiguracaoCpl, ErroBalanceamento> {
+        val profundidades = listOf(cpl.profundidadeMinima, cpl.profundidadeInicial, cpl.profundidadeMaxima)
+        val problema =
+            when {
+                profundidades.any { it !in PROFUNDIDADES_DO_CPL } -> {
+                    "profundidades fora de $PROFUNDIDADES_DO_CPL: $profundidades"
+                }
+
+                profundidades != profundidades.sorted() -> {
+                    "use profundidade_minima ≤ profundidade_inicial ≤ profundidade_maxima"
+                }
+
+                cpl.tempoAlvoMs !in TEMPOS_ALVO_DO_CPL -> {
+                    "tempo_alvo_ms fora de $TEMPOS_ALVO_DO_CPL: ${cpl.tempoAlvoMs}"
+                }
+
+                else -> {
+                    null
+                }
+            }
+        if (problema != null) return Resultado.Falha(ErroBalanceamento.ForaDaFaixa("cpl", problema))
+        return Resultado.Sucesso(
+            ConfiguracaoCpl(cpl.profundidadeInicial, cpl.profundidadeMinima, cpl.profundidadeMaxima, cpl.tempoAlvoMs),
+        )
     }
 
     private fun decodificar(texto: String): Resultado<ArquivoJson, ErroBalanceamento> =
@@ -136,6 +172,16 @@ object CarregadorDeBalanceamento {
 private data class ArquivoJson(
     @SerialName("_sobre") val sobre: String = "",
     @SerialName("niveis_ia") val niveisIa: List<NivelJson>,
+    val cpl: CplJson,
+)
+
+/** A seção `cpl` como está no disco. */
+@Serializable
+private data class CplJson(
+    @SerialName("profundidade_inicial") val profundidadeInicial: Int,
+    @SerialName("profundidade_minima") val profundidadeMinima: Int,
+    @SerialName("profundidade_maxima") val profundidadeMaxima: Int,
+    @SerialName("tempo_alvo_ms") val tempoAlvoMs: Long,
 )
 
 /** Um nível como está no disco. */

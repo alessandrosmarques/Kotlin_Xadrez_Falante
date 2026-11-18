@@ -14,6 +14,7 @@
 - Script reprodutível em `third_party/stockfish/build.ps1` (baixa a tag, confere o SHA-256, aplica a mudança, compila e tira os símbolos; `-Limpar` começa do zero). Saída em `third_party/stockfish/saida/<abi>/stockfish`; `build.ps1 -Instalar` copia para `jniLibs` e regrava o `SHA256SUMS` (passo 30). Detalhes no `LEIA-ME.md` da pasta.
 
 ## 3. Cliente UCI (`:core:motor`, pacote `motor.uci`, passo 31)
+O app tem **dois** clientes, cada um com seu processo e sua fila: um para o jogo e outro para a análise dos lances (passo 34, [ADR-011](adr/ADR-011-processo-de-analise.md)). O que segue vale para cada um.
 ```kotlin
 class ClienteUci(fabrica: FabricaProcessoUci, dispatcherIo: CoroutineDispatcher, configuracao: ConfiguracaoUci = ConfiguracaoUci()) {
     suspend fun iniciar(): Resultado<Unit, ErroMotor>
@@ -65,7 +66,7 @@ Configurados em `core/dominio/src/main/resources/balanceamento.json` (`niveis_ia
   O par mais apertado é Adepto × Iniciado (Elo 1700 com 400 ms contra 1500 com 200 ms). Com 2 partidas simultâneas, o lance mais lento do Arquimago chegou a 2026 ms; sozinho no aparelho (teste de tempo), 1804 ms. O emulador desligou duas vezes depois de 16 a 20 min de torneio (desligamento pedido, sem erro do app nem do motor; causa não achada), então os pares 1 a 5 vieram de uma rodada e o 6 de outra (`pares=6`).
 
 ## 4.1 Jogo contra a IA (RF-10, passo 33)
-- **Interface no domínio:** `AdversarioIa.escolherLance(estado, nivel)` devolve um `Lance` legal ou uma `FalhaDoAdversario` (`Indisponivel`, `NaoRespondeu`, `LanceInvalido`); `liberar()` encerra o processo. O modo da partida é `ModoDePartida.DoisJogadores` ou `ModoDePartida.ContraIa(nivel, corDaIa)`; a cor do jogador vem de `EscolhaDeCor` (brancas, pretas ou sorteio com a semente da partida).
+- **Interface no domínio:** `AdversarioIa.escolherLance(estado, nivel)` devolve um `Lance` legal ou uma `FalhaDoMotor` (`Indisponivel`, `NaoRespondeu`, `RespostaInvalida`); `liberar()` encerra o processo. O modo da partida é `ModoDePartida.DoisJogadores` ou `ModoDePartida.ContraIa(nivel, corDaIa)`; a cor do jogador vem de `EscolhaDeCor` (brancas, pretas ou sorteio com a semente da partida).
 - **Implementação:** `AdversarioStockfish` (`motor.ia`) manda ao `ClienteUci` o FEN inicial **reescrito** por `Fen.escrever` e os lances em UCI, com as opções do nível (`consultaDoNivel`). Só aceita o `bestmove` se ele for um lance legal da posição. `ModuloMotor` (Hilt) cria um `ClienteUci` único para o app (`Dispatchers.IO`) e o adversário.
 - **Auditoria de 17/11/2026:** fechados os itens 4 e 5. A `ConsultaUci` exige FEN de exatamente 6 campos (um ` moves …` escondido é recusado), e o nome de opção é `[A-Za-z0-9_]+( [A-Za-z0-9_]+)*`.
 - **Na tela:** o `PartidaViewModel` pede o lance numa coroutine quando é a vez do computador, com a partida carregada, visível e sem falha pendente. Enquanto isso, o painel do computador mostra "pensando…" e o nível ("Pretas · Mago"), e o tabuleiro fica travado (`tabuleiroLiberado`). A UI nunca espera o motor.
@@ -78,7 +79,11 @@ Configurados em `core/dominio/src/main/resources/balanceamento.json` (`niveis_ia
 
 ## 5. Análises para a personalidade
 - **Dica**: `go depth <d> searchmoves <lances>` conforme o nível de sabedoria (doc [05](05-modelo-personalidade.md) §3.2); nível 5 usa `MultiPV 3`.
-- **CPL do lance jogado**: na posição anterior, analisar com profundidade fixa (padrão 10) o melhor lance e o lance jogado (`searchmoves <lance>`); `CPL = max(0, eval_melhor − eval_jogado)` do ponto de vista de quem jogou. Roda em segundo plano enquanto a IA pensa / o adversário joga.
+- **CPL do lance jogado (passo 34)**: na posição anterior, uma busca em força total dá a avaliação do melhor lance; se o jogador não jogou o melhor, uma segunda busca só com o lance jogado (`searchmoves <lance>`) dá a dele. `CPL = max(0, eval_melhor − eval_jogado)`, do ponto de vista de quem jogou (o UCI avalia pelo lado que tem a vez).
+  - **Implementação:** `AnalisadorStockfish` (`motor.ia`) num processo só da análise ([ADR-011](adr/ADR-011-processo-de-analise.md)), com Threads 1 e hash de 16 MB. Interface `AnalisadorDeLances` no domínio; `AvaliacaoDeLance.cpl` aplica a regra.
+  - **Profundidade adaptativa** (`ProfundidadeAdaptativa`, no domínio): começa em `profundidade_inicial` e se ajusta pela média das 3 últimas análises. Acima de `tempo_alvo_ms`, baixa um nível; abaixo da metade dele, sobe um; fica sempre entre a mínima e a máxima. Os números ficam na seção `cpl` do `balanceamento.json`: 10 inicial, 6 mínima, 14 máxima e alvo de 600 ms.
+  - **Na partida:** cada lance do jogador entra numa fila no `PartidaViewModel`. Com 2 jogadores entram os dois lados; contra a IA, só o jogador. A análise roda em paralelo com o pensamento da IA. Sair de vista para a análise; ela recomeça ao voltar. Desfazer cancela e descarta os lances desfeitos. O resultado fica em `PartidaUiState.cplPorLance` (índice do lance → CPL), ainda sem aparecer na tela; a personalidade o usa no passo 42. Falha do motor deixa o lance sem CPL, e a partida segue.
+  - **Medido no `Pixel_7`** (`CplStockfishTest`, 30 lances do jogador contra o Arquimago, análise e resposta ao mesmo tempo): análise com média de 436 ms (máximo 1366 ms; numa rodada anterior de 9 lances, a profundidade variou entre 10 e 13); Arquimago com média de 1545 ms e máximo de 1883 ms, dentro do teto de 2 s.
 - **Sacrifício à toa**: comparar a avaliação na captura e 2 lances depois.
 - Avaliações de mate convertidas em ±10000 cp para os cálculos.
 - Orçamento: dica ≤ 1 s (RNF-04); se estourar, usa o melhor resultado parcial (`info … pv`).

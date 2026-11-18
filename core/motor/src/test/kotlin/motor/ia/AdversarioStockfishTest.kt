@@ -1,6 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.motor.ia
 
-import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.FalhaDoAdversario
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.FalhaDoMotor
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.ForcaIa
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.NivelIa
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EstadoPartida
@@ -76,7 +76,7 @@ class AdversarioStockfishTest {
         runBlocking<Unit> {
             val resultado = adversario(respondendo("bestmove e2e5")).escolherLance(EstadoPartida.doHistorico(), nivel)
 
-            resultado shouldBe Resultado.Falha(FalhaDoAdversario.LanceInvalido)
+            resultado shouldBe Resultado.Falha(FalhaDoMotor.RespostaInvalida)
         }
 
     @Test
@@ -84,7 +84,7 @@ class AdversarioStockfishTest {
         runBlocking<Unit> {
             val resultado = adversario(respondendo("bestmove (none)")).escolherLance(EstadoPartida.doHistorico(), nivel)
 
-            resultado shouldBe Resultado.Falha(FalhaDoAdversario.LanceInvalido)
+            resultado shouldBe Resultado.Falha(FalhaDoMotor.RespostaInvalida)
         }
 
     @Test
@@ -92,7 +92,7 @@ class AdversarioStockfishTest {
         runBlocking<Unit> {
             val resultado = adversario(FabricaFalsa(ReacaoAoGo.MORRE)).escolherLance(EstadoPartida.doHistorico(), nivel)
 
-            resultado shouldBe Resultado.Falha(FalhaDoAdversario.NaoRespondeu)
+            resultado shouldBe Resultado.Falha(FalhaDoMotor.NaoRespondeu)
         }
 
     @Test
@@ -102,7 +102,7 @@ class AdversarioStockfishTest {
 
             val resultado = adversario(fabrica).escolherLance(EstadoPartida.doHistorico(), nivel)
 
-            resultado shouldBe Resultado.Falha(FalhaDoAdversario.Indisponivel)
+            resultado shouldBe Resultado.Falha(FalhaDoMotor.Indisponivel)
         }
 
     @Test

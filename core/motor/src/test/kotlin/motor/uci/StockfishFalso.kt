@@ -24,12 +24,14 @@ enum class ReacaoAoGo {
 
 /**
  * Dublê do Stockfish para os testes na JVM: responde ao UCI pela mesma interface do processo
- * real, com respostas fixas, e grava tudo o que recebeu.
+ * real, com respostas fixas (ou as de [respostaAoGo], conforme o `go` recebido), e grava tudo o
+ * que recebeu.
  */
 class StockfishFalso(
     private val reacao: ReacaoAoGo = ReacaoAoGo.RESPONDE,
     private val analises: List<String> = listOf("info depth 1 seldepth 1 multipv 1 score cp 20 nodes 20 pv e2e4 e7e5"),
     private val bestmove: String = "bestmove e2e4 ponder e7e5",
+    private val respostaAoGo: ((comando: String) -> List<String>)? = null,
 ) : ProcessoUci {
     private val saida = LinkedBlockingQueue<String>()
 
@@ -55,7 +57,7 @@ class StockfishFalso(
             comando == "isready" -> responder("readyok")
             comando == "quit" -> morrer()
             comando == "stop" -> if (pensando) parar()
-            comando.startsWith("go") -> reagirAoGo()
+            comando.startsWith("go") -> reagirAoGo(comando)
         }
     }
 
@@ -83,10 +85,10 @@ class StockfishFalso(
         saida.put(FIM)
     }
 
-    private fun reagirAoGo() {
+    private fun reagirAoGo(comando: String) {
         when (reacao) {
             ReacaoAoGo.RESPONDE -> {
-                responder(*(analises + bestmove).toTypedArray())
+                responder(*(respostaAoGo?.invoke(comando) ?: (analises + bestmove)).toTypedArray())
             }
 
             ReacaoAoGo.PENSA_ATE_O_STOP -> {

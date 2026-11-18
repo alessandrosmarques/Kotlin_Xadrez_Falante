@@ -1,5 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento
 
+import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.ConfiguracaoCpl
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.ForcaIa
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
 import io.kotest.matchers.doubles.plusOrMinus
@@ -8,7 +9,11 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
 
-/** Leitura e validação do `balanceamento.json` (passo 32: a escada da IA). */
+/** Seção `cpl` válida, para os casos que testam outra parte do arquivo. */
+private const val CPL_VALIDO =
+    """{ "profundidade_inicial": 10, "profundidade_minima": 6, "profundidade_maxima": 14, "tempo_alvo_ms": 600 }"""
+
+/** Leitura e validação do `balanceamento.json` (passo 32: a escada da IA; passo 34: o CPL). */
 class CarregadorDeBalanceamentoTest {
     @Test
     fun `deve carregar do classpath a escada decidida no passo 32`() {
@@ -117,13 +122,55 @@ class CarregadorDeBalanceamentoTest {
     }
 
     @Test
+    fun `deve carregar a configuracao do cpl`() {
+        val cpl = CarregadorDeBalanceamento.doRecurso().valorOuNull()?.cpl
+
+        cpl shouldBe
+            ConfiguracaoCpl(
+                profundidadeInicial = 10,
+                profundidadeMinima = 6,
+                profundidadeMaxima = 14,
+                tempoAlvoMs = 600,
+            )
+    }
+
+    @Test
+    fun `deve recusar cpl com profundidades fora de ordem ou tempo-alvo de mais de 1 s`() {
+        val nivel = nivel(1, "a", skill = 0, movetime = 100)
+        val casos =
+            listOf(
+                secaoCpl(inicial = 5, minima = 6, maxima = 14, alvo = 600),
+                secaoCpl(inicial = 10, minima = 0, maxima = 14, alvo = 600),
+                secaoCpl(inicial = 10, minima = 6, maxima = 14, alvo = 1500),
+            )
+
+        casos.forEach { cpl ->
+            val erro = CarregadorDeBalanceamento.ler(arquivo(nivel, cpl = cpl)).erroOuNull()
+
+            erro.shouldBeInstanceOf<ErroBalanceamento.ForaDaFaixa>()
+            erro.mensagem shouldContain "cpl"
+        }
+    }
+
+    @Test
     fun `deve achar o nivel pelo numero`() {
         val balanceamento = (CarregadorDeBalanceamento.doRecurso() as Resultado.Sucesso).valor
 
         balanceamento.nivelIa(4).id shouldBe "feiticeiro"
     }
 
-    private fun arquivo(vararg niveis: String) = """{ "niveis_ia": [${niveis.joinToString(",")}] }"""
+    private fun secaoCpl(
+        inicial: Int,
+        minima: Int,
+        maxima: Int,
+        alvo: Long,
+    ) = """{ "profundidade_inicial": $inicial, "profundidade_minima": $minima, """ +
+        """"profundidade_maxima": $maxima, "tempo_alvo_ms": $alvo }"""
+
+    private fun arquivo(
+        vararg niveis: String,
+        cpl: String = CPL_VALIDO,
+    ) = """{ "niveis_ia": [${niveis.joinToString(",")}], "cpl": $cpl }"""
 
     @Suppress("LongParameterList") // monta um nível de teste com só os campos que importam no caso
     private fun nivel(
