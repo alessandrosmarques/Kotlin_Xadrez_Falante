@@ -23,11 +23,43 @@ enum class EscopoDaDica(
 }
 
 /**
+ * O que a dica de um nível diz além do lance (doc 05 §3.1–3.2). Cada alcance inclui os anteriores,
+ * na ordem das constantes.
+ */
+enum class AlcanceDaDica(
+    /** Valor no `balanceamento.json`. */
+    val codigo: String,
+) {
+    /** Só o próprio lance: "só conheço meu movimento". */
+    PROPRIO_LANCE("proprio_lance"),
+
+    /** Também avisa se a própria peça está atacada e sem defesa. */
+    AMEACAS_A_SI("ameacas_a_si"),
+
+    /** Avisa ameaças a qualquer peça do exército. */
+    AMEACAS_A_TODAS("ameacas_a_todas"),
+
+    /** Nomeia as táticas (garfo, cravada, mate…) contra nós e a favor, pelo detector das regras. */
+    TATICAS("taticas"),
+
+    /** Explica o plano com a linha principal do motor. */
+    PLANO("plano"),
+    ;
+
+    /** Alcances pelo código do arquivo. */
+    companion object {
+        /** O alcance do [codigo], ou `null` se não existe. */
+        fun doCodigo(codigo: String): AlcanceDaDica? = entries.firstOrNull { it.codigo == codigo }
+    }
+}
+
+/**
  * Um nível de sabedoria (doc 05 §3). O nome para o jogador vem do `strings.xml` pelo [id].
  *
  * @property xpMinimo XP a partir do qual a peça está neste nível.
  * @property profundidade profundidade da busca da dica (doc 05 §3.2).
  * @property multipv linhas que a dica considera (o nível 5 vê 3 e explica o plano).
+ * @property alcance o que a dica diz além do lance (alertas, táticas, plano).
  */
 data class NivelDeSabedoria(
     val nivel: Int,
@@ -36,6 +68,7 @@ data class NivelDeSabedoria(
     val escopo: EscopoDaDica,
     val profundidade: Int,
     val multipv: Int,
+    val alcance: AlcanceDaDica,
 ) {
     init {
         val campo = "sabedoria[$nivel]"
@@ -75,6 +108,7 @@ data class EscadaDeSabedoria(val niveis: List<NivelDeSabedoria>) {
                 campo,
             ) { "dica_profundidade menor que a do nível ${abaixo.nivel}" }
             exigir(acima.escopo >= abaixo.escopo, campo) { "dica_escopo menor que o do nível ${abaixo.nivel}" }
+            exigir(acima.alcance >= abaixo.alcance, campo) { "dica_alcance menor que o do nível ${abaixo.nivel}" }
         }
     }
 

@@ -7,15 +7,23 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.MotorDeDicas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioIa
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorDeLances
 import io.github.alessandrosmarques.xadrezbruxo.motor.ia.AdversarioStockfish
 import io.github.alessandrosmarques.xadrezbruxo.motor.ia.AnalisadorStockfish
+import io.github.alessandrosmarques.xadrezbruxo.motor.ia.DicasStockfish
 import io.github.alessandrosmarques.xadrezbruxo.motor.uci.ClienteUci
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import javax.inject.Qualifier
 import javax.inject.Singleton
+
+/** O [ClienteUci] do processo da análise (CPL e dicas), separado do processo do jogo (ADR-011). */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ProcessoDaAnalise
 
 /**
  * Liga o motor às interfaces do domínio (doc 04): um [ClienteUci] para o jogo, o que garante um
@@ -41,19 +49,30 @@ object ModuloMotor {
         AdversarioStockfish(cliente, CoroutineScope(SupervisorJob() + Dispatchers.IO))
 
     /**
-     * A análise dos lances do jogador (CPL, passo 34) num **segundo processo**, só dela (ADR-011):
-     * roda enquanto o adversário pensa sem atrasar o lance dele. Mesma configuração do jogo (uma
-     * thread, 16 MB, passo 35): a busca é rasa (profundidade ~10).
+     * O **segundo processo**, só da análise (ADR-011): roda enquanto o adversário pensa sem atrasar
+     * o lance dele. Mesma configuração do jogo (uma thread, 16 MB, passo 35): as buscas são rasas.
+     * Serve à análise dos lances (CPL) e às dicas; a fila do cliente põe uma depois da outra.
      */
     @Provides
     @Singleton
-    fun analisadorDeLances(
+    @ProcessoDaAnalise
+    fun clienteDaAnalise(
         @ApplicationContext contexto: Context,
+    ): ClienteUci = ClienteUci(ExecutavelStockfish(contexto), Dispatchers.IO)
+
+    /** A análise dos lances do jogador (CPL, passo 34). */
+    @Provides
+    @Singleton
+    fun analisadorDeLances(
+        @ProcessoDaAnalise cliente: ClienteUci,
         balanceamento: Balanceamento,
     ): AnalisadorDeLances =
-        AnalisadorStockfish(
-            ClienteUci(ExecutavelStockfish(contexto), Dispatchers.IO),
-            balanceamento.cpl,
-            CoroutineScope(SupervisorJob() + Dispatchers.IO),
-        )
+        AnalisadorStockfish(cliente, balanceamento.cpl, CoroutineScope(SupervisorJob() + Dispatchers.IO))
+
+    /** As dicas das peças (passo 41), no mesmo processo da análise. */
+    @Provides
+    @Singleton
+    fun motorDeDicas(
+        @ProcessoDaAnalise cliente: ClienteUci,
+    ): MotorDeDicas = DicasStockfish(cliente)
 }

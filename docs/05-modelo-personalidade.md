@@ -185,6 +185,17 @@ A dica sempre vem do Stockfish (doc [07](07-motor-ia.md)), restrita e limitada p
 
 Consequência desejada: peças pouco sábias às vezes dão dicas ruins — é o comportamento “só conheço meu movimento”. O jogador aprende em quem confiar.
 
+**Implementado (passo 41).**
+- **Alcance no balanceamento.** Cada nível do `balanceamento.json` tem `dica_alcance`: `proprio_lance`, `ameacas_a_si`, `ameacas_a_todas`, `taticas` ou `plano`. Cada um inclui os anteriores e nunca diminui de um nível para o seguinte.
+- **Montagem da dica.** O `Conselheiro` (`personalidade.dica`) monta o pedido ao motor: nos níveis 1 e 2, `searchmoves` com os lances da própria peça; se ela não tem lance, o motor nem é consultado. Com as linhas do motor e o detector de táticas do `:core:regras`, ele monta a `Dica`:
+  - o lance sugerido;
+  - os `Alerta` (peça atacada e sem defesa, tática contra, tática a favor);
+  - no arquimago, o plano (até 4 lances da linha principal) e as alternativas do `MultiPV`.
+- **Caso de uso.** O `PedirDica` (`dominio.dica`) escolhe quem aconselha: a peça tocada ou, sem seleção, a viva mais sábia; no empate, a mais confiante e depois a ordem do elenco (decidido em 19/11/2026). Se o motor falha, a dica sai só com os alertas.
+- **Dica espontânea (RF-30).** Ao tocar numa peça, ela pode oferecer uma dica sozinha: 30% se leal, 10% se neutra, nunca se desconfiada ou rebelde (`confianca.dica_espontanea`, decidido em 19/11/2026). O sorteio usa a semente da partida, a peça, o lance e um sal próprio, então tocar de novo dá o mesmo resultado.
+- **Na tela.** O botão "Dica" vem destacado, primeiro na fileira de ações. O texto aparece na faixa sob o tabuleiro, com frases do `strings.xml`; o balão e as falas com sotaque chegam nos passos 43 e 46.
+- **Pendente do passo 42.** Até lá o XP e a confiança não são salvos: na partida, todas as peças estão no nível 1 e com confiança 60.
+
 ### 3.3 XP
 | Evento | XP |
 |---|---|

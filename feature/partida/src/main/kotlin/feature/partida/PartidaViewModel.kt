@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.PedirDica
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioIa
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorDeLances
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.NivelIa
@@ -23,11 +24,16 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonic
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RetomarPartida
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.DicaNaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaUiState
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.TempoNaTela
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraUiState
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ModeloDeConfianca
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.sabedoria.XpDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.notacao.Fen
 import kotlinx.coroutines.Job
@@ -89,6 +95,10 @@ private const val INTERVALO_DO_RELOGIO_MS = 100L
  * a tela visível; desfazer descarta a análise dos lances desfeitos. O CPL fica em
  * [PartidaUiState.cplPorLance] e alimenta a personalidade no passo 42.
  *
+ * Dicas (passo 41, RF-30): o botão "Dica" pede à peça selecionada ou, sem seleção, à mais sábia; a
+ * peça tocada também pode oferecer uma sozinha, conforme a confiança. O motor da dica roda no
+ * processo da análise ([pedirDica]), e a dica fica na tela até o próximo lance.
+ *
  * Erros esperados (lance ilegal, nada para desfazer) não mudam nada nem mostram mensagem: o
  * jogador nunca é punido por um toque errado (doc 15 §13).
  */
@@ -102,11 +112,19 @@ class PartidaViewModel
         private val adversario: AdversarioIa,
         private val balanceamento: Balanceamento,
         private val analisador: AnalisadorDeLances,
+        private val pedirDica: PedirDica,
     ) : ViewModel() {
         private val jogarLance = JogarLance()
         private val desfazerLance = DesfazerLance()
         private val encerrarPartida = EncerrarPartida()
         private val retomarPartida = RetomarPartida(jogarLance)
+
+        // TODO(passo-42): XP e confiança do exército salvos; até lá, todos começam do zero
+        private val xpDoExercito = XpDoExercito.novo()
+        private val confiancaDoExercito = ModeloDeConfianca(balanceamento.personalidade.confianca).exercitoNovo()
+        private var pecaSelecionada: Casa? = null
+        private var dica: DicaNaTela? = null
+        private var buscaDaDica: Job? = null
 
         private var controle = ControleDeTempo.doCodigo(estadoSalvo[ARGUMENTO_CONTROLE_DE_TEMPO])
         private var girar: Boolean = estadoSalvo[ARGUMENTO_GIRAR] ?: false
@@ -154,11 +172,16 @@ class PartidaViewModel
                 }
             }
             sincronizarRelogio()
-            if (intent != PartidaIntent.Retomar) gravar()
+            if (mudaAPartida(intent)) gravar()
             publicar()
             talvezPensar()
             analisarFila()
         }
+
+        /** Seleção e dica não mudam a partida: não precisam ser gravadas. */
+        private fun mudaAPartida(intent: PartidaIntent): Boolean =
+            intent != PartidaIntent.Retomar && intent !is PartidaIntent.SelecionarPeca &&
+                intent != PartidaIntent.PedirDica
 
         override fun onCleared() {
             pararDePensar()
@@ -170,6 +193,7 @@ class PartidaViewModel
 
         private fun aplicarIntent(intent: PartidaIntent) {
             if (!permitidaContraIa(intent)) return
+            prepararMudanca(intent)
             when (intent) {
                 is PartidaIntent.Jogar -> jogarDoJogador(intent)
 
@@ -185,6 +209,8 @@ class PartidaViewModel
 
                 PartidaIntent.TentarDeNovo -> falhaIa = false
 
+                is PartidaIntent.SelecionarPeca, PartidaIntent.PedirDica -> tratarDica(intent)
+
                 // Tratados em processar(), antes de a partida carregar
                 PartidaIntent.Pausar, PartidaIntent.Retomar -> Unit
             }
@@ -198,11 +224,68 @@ class PartidaViewModel
             val ia = modo as? ModoDePartida.ContraIa ?: return true
             val vezDaIa = ia.ehVezDaIa(estado)
             return when (intent) {
-                is PartidaIntent.Jogar, is PartidaIntent.PedirEmpate -> !vezDaIa
+                is PartidaIntent.Jogar, is PartidaIntent.PedirEmpate, PartidaIntent.PedirDica -> !vezDaIa
                 is PartidaIntent.Abandonar -> intent.cor == ia.corDoJogador
                 PartidaIntent.CombinarEmpate -> false
                 else -> true
             }
+        }
+
+        /** Antes de mudar a partida, a dica some e o tabuleiro solta a seleção. */
+        private fun prepararMudanca(intent: PartidaIntent) {
+            if (!mudaAPartida(intent)) return
+            esquecerDica()
+            pecaSelecionada = null
+        }
+
+        private fun tratarDica(intent: PartidaIntent) {
+            if (intent is PartidaIntent.SelecionarPeca) {
+                selecionar(
+                    intent.casa,
+                )
+            } else {
+                buscarDica(pecaSelecionada, espontanea = false)
+            }
+        }
+
+        /**
+         * A peça tocada (ou `null`, seleção solta). Tocar noutra peça apaga a dica de antes; a peça
+         * tocada pode oferecer uma dica sozinha (RF-30), sorteada por peça e por lance.
+         */
+        private fun selecionar(casa: Casa?) {
+            if (casa == pecaSelecionada) return
+            pecaSelecionada = casa
+            esquecerDica()
+            if (casa != null &&
+                pedirDica.ofereceSozinha(estado, casa, confiancaDoExercito)
+            ) {
+                buscarDica(casa, espontanea = true)
+            }
+        }
+
+        /** Pede a dica da peça na [origem] (ou da mais sábia) em segundo plano. */
+        private fun buscarDica(
+            origem: Casa?,
+            espontanea: Boolean,
+        ) {
+            buscaDaDica?.cancel()
+            val alvo = estado
+            buscaDaDica =
+                viewModelScope.launch {
+                    val nova = pedirDica(alvo, origem, xpDoExercito, confiancaDoExercito).valorOuNull()
+                    // A partida mudou enquanto a peça pensava: a dica não vale mais
+                    if (estado !== alvo) return@launch
+                    dica = nova?.let { it.paraTela(pedirDica.nomeDe(it.quem), alvo.posicao, espontanea) }
+                    buscaDaDica = null
+                    publicar()
+                }
+        }
+
+        /** Some com a dica (e cancela a que estava sendo pensada). */
+        private fun esquecerDica() {
+            buscaDaDica?.cancel()
+            buscaDaDica = null
+            dica = null
         }
 
         /** O lance que o jogador fez no tabuleiro entra na fila de análise (passo 34). */
@@ -495,6 +578,8 @@ class PartidaViewModel
                 pensando = pensando,
                 falhaIa = falhaIa,
                 cplPorLance = cplPorLance.toMap(),
+                dica = dica,
+                buscandoDica = buscaDaDica?.isActive == true,
                 // RF-04: só há o que desfazer se o jogador já jogou (o par sai junto)
                 podeDesfazer = if (ia == null) base.podeDesfazer else jogadorJaJogou(ia),
             )

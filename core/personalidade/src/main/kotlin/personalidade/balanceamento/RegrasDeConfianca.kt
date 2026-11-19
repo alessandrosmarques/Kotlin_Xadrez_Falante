@@ -13,6 +13,7 @@ import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
  * @property chanceDeReclamar probabilidade de a peça desconfiada reclamar ao ser movida.
  * @property porCpl a variação pela qualidade do lance, da faixa de menor CPL para a de maior.
  * @property sacrificioComProposito variação de todas quando uma peça é capturada sem a avaliação cair.
+ * @property dicaEspontanea chance de a peça oferecer uma dica ao ser tocada (RF-30), por faixa.
  */
 data class RegrasDeConfianca(
     val inicial: Int,
@@ -29,6 +30,7 @@ data class RegrasDeConfianca(
     val sacrificioAToa: SacrificioAToa,
     val sacrificioComProposito: Int,
     val fimDaPartida: VariacoesDoFim,
+    val dicaEspontanea: DicaEspontanea,
 ) {
     init {
         exigir(minima in 0 until maxima, "confianca") { "use 0 ≤ minima < maxima (minima $minima, maxima $maxima)" }
@@ -186,6 +188,20 @@ data class SacrificioAToa(
 
     private companion object {
         const val CASAS_POR_LADO = 8
+    }
+}
+
+/**
+ * Chance de a peça tocada oferecer uma dica sem o jogador pedir (RF-30, decidido em 19/11/2026):
+ * a leal oferece mais; a desconfiada e a rebelde nunca oferecem.
+ */
+data class DicaEspontanea(
+    val leal: Double,
+    val neutra: Double,
+) {
+    init {
+        exigir(leal in FRACAO && neutra in FRACAO, "confianca.dica_espontanea") { "fora de 0..1: $leal, $neutra" }
+        exigir(neutra <= leal, "confianca.dica_espontanea") { "a neutra não oferece mais que a leal ($neutra > $leal)" }
     }
 }
 

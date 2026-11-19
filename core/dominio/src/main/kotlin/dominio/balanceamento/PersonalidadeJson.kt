@@ -1,6 +1,8 @@
 package io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento
 
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.balanceamento.AlcanceDaDica
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.balanceamento.BalanceamentoDaPersonalidade
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.balanceamento.DicaEspontanea
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.balanceamento.EscadaDeSabedoria
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.balanceamento.EscopoDaDica
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.balanceamento.FaixaDeCpl
@@ -55,6 +57,7 @@ internal data class ConfiancaJson(
     @SerialName("sacrificio_a_toa") val sacrificioAToa: SacrificioAToaJson,
     @SerialName("sacrificio_com_proposito") val sacrificioComProposito: Int,
     @SerialName("fim_da_partida") val fimDaPartida: FimDaPartidaJson,
+    @SerialName("dica_espontanea") val dicaEspontanea: DicaEspontaneaJson,
 ) {
     fun converter() =
         RegrasDeConfianca(
@@ -92,6 +95,7 @@ internal data class ConfiancaJson(
                     fimDaPartida.derrota,
                     fimDaPartida.abandono,
                 ),
+            dicaEspontanea = DicaEspontanea(dicaEspontanea.leal, dicaEspontanea.neutra),
         )
 }
 
@@ -115,6 +119,12 @@ internal data class FaixaDeCplJson(
     val ate: Int? = null,
     @SerialName("peca_movida") val pecaMovida: Int,
     val demais: Int = 0,
+)
+
+@Serializable
+internal data class DicaEspontaneaJson(
+    val leal: Double,
+    val neutra: Double,
 )
 
 @Serializable
@@ -151,6 +161,7 @@ internal data class NivelDeSabedoriaJson(
     @SerialName("dica_escopo") val escopo: String,
     @SerialName("dica_profundidade") val profundidade: Int,
     @SerialName("dica_multipv") val multipv: Int,
+    @SerialName("dica_alcance") val alcance: String,
 ) {
     fun converter(): NivelDeSabedoria {
         val escopoLido =
@@ -159,7 +170,13 @@ internal data class NivelDeSabedoriaJson(
                     " ou ",
                 ) { it.codigo }}, não '$escopo'"
             }
-        return NivelDeSabedoria(nivel, id, xpMinimo, escopoLido, profundidade, multipv)
+        val alcanceLido =
+            requireNotNull(AlcanceDaDica.doCodigo(alcance)) {
+                "sabedoria[$nivel].dica_alcance: use ${AlcanceDaDica.entries.joinToString(
+                    " ou ",
+                ) { it.codigo }}, não '$alcance'"
+            }
+        return NivelDeSabedoria(nivel, id, xpMinimo, escopoLido, profundidade, multipv, alcanceLido)
     }
 }
 

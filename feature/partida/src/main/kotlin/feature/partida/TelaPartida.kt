@@ -39,6 +39,7 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.FaixaDeLances
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.IconeMenu
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.PainelJogador
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.TabuleiroDaPartida
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.textoDaDica
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.textoDoResultado
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BotaoXadrezBruxo
@@ -51,6 +52,9 @@ const val TAG_TABULEIRO = "tabuleiro"
 
 /** Identificador da faixa com o fim da partida. */
 const val TAG_RESULTADO = "resultado"
+
+/** Identificador da faixa com a dica da peça (passo 41). */
+const val TAG_DICA = "dica"
 
 /** Identificador do aviso de falha do motor, com "Tentar de novo" (passo 33). */
 const val TAG_FALHA_IA = "falha-ia"
@@ -84,7 +88,8 @@ private enum class DialogoAberto { DESISTIR, EMPATE }
  * tabuleiro (girado para as pretas quando pedido) e as ações Desfazer, Empate e Desistir. No fim
  * da partida abre o cartão de resultado (passo 26); "Ver tabuleiro" o fecha e deixa a posição
  * final à vista. Contra a IA (passo 33), o painel do computador mostra o nível e "pensando…", o
- * tabuleiro trava na vez dele e uma falha do motor aparece com "Tentar de novo". Recebe o
+ * tabuleiro trava na vez dele e uma falha do motor aparece com "Tentar de novo". O botão "Dica"
+ * (passo 41) vem destacado, como no wireframe, e a dica aparece na faixa sob o tabuleiro. Recebe o
  * [estado] e devolve as ações em [onIntent].
  */
 @Composable
@@ -117,12 +122,14 @@ fun ConteudoDaPartida(
         }
         FaixaDeLances(estado.lancesSan)
         Tabuleiro(estado, onIntent)
-        estado.resultado?.let { FaixaDeAviso(textoDoResultado(it)) }
+        estado.resultado?.let { FaixaDeAviso(textoDoResultado(it), TAG_RESULTADO) }
+        if (estado.resultado == null) FaixaDaDica(estado)
         if (estado.falhaIa && estado.resultado == null) AvisoDeFalhaDaIa { onIntent(PartidaIntent.TentarDeNovo) }
         Painel(estado, embaixo)
         Acoes(
             estado = estado,
             aoDesfazer = { onIntent(PartidaIntent.Desfazer) },
+            aoPedirDica = { onIntent(PartidaIntent.PedirDica) },
             aoAbrir = { dialogo = it },
             aoNovaPartida = { onIntent(PartidaIntent.NovaPartida) },
             aoVerResultado = { mostrarCartao = true },
@@ -224,7 +231,20 @@ private fun Tabuleiro(
         girado = estado.girado,
         interativo = estado.tabuleiroLiberado,
         aoJogar = { lance -> onIntent(PartidaIntent.Jogar(lance)) },
+        aoSelecionar = { casa -> onIntent(PartidaIntent.SelecionarPeca(casa)) },
     )
+}
+
+/** A dica da peça, ou "pensando" enquanto o motor responde; nada quando não há dica. */
+@Composable
+private fun FaixaDaDica(estado: PartidaUiState) {
+    val texto =
+        when {
+            estado.buscandoDica -> stringResource(R.string.partida_dica_pensando)
+            estado.dica != null -> textoDaDica(estado.dica)
+            else -> return
+        }
+    FaixaDeAviso(texto, TAG_DICA)
 }
 
 /** O motor não respondeu: aviso e "Tentar de novo", sem perder a partida (doc 15 §6). */
@@ -246,25 +266,32 @@ private fun AvisoDeFalhaDaIa(aoTentarDeNovo: () -> Unit) {
 
 /** Faixa escura sob o tabuleiro, como o aviso de recusa do wireframe. */
 @Composable
-private fun FaixaDeAviso(texto: String) {
+private fun FaixaDeAviso(
+    texto: String,
+    tag: String,
+) {
     Text(
         text = texto,
         modifier =
             Modifier
                 .background(MaterialTheme.colorScheme.onBackground, MaterialTheme.shapes.medium)
                 .padding(horizontal = Medidas.margemTela, vertical = RespiroDaFaixa)
-                .testTag(TAG_RESULTADO),
+                .testTag(tag),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.surface,
         textAlign = TextAlign.Center,
     )
 }
 
-/** Fileira de ações do wireframe: Desfazer, Empate e Desistir; no fim, Nova partida e Resultado. */
+/**
+ * Fileira de ações do wireframe: Dica (destacada), Desfazer, Empate e Desistir; no fim, Nova
+ * partida e Resultado. A Dica só vale na vez do jogador.
+ */
 @Composable
 private fun Acoes(
     estado: PartidaUiState,
     aoDesfazer: () -> Unit,
+    aoPedirDica: () -> Unit,
     aoAbrir: (DialogoAberto) -> Unit,
     aoNovaPartida: () -> Unit,
     aoVerResultado: () -> Unit,
@@ -272,6 +299,13 @@ private fun Acoes(
     Row(horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem)) {
         val largura = Modifier.weight(1f)
         if (estado.resultado == null) {
+            BotaoXadrezBruxo(
+                stringResource(R.string.partida_dica),
+                { if (estado.tabuleiroLiberado) aoPedirDica() },
+                largura,
+                destaque = true,
+                compacto = true,
+            )
             BotaoXadrezBruxo(stringResource(R.string.partida_desfazer), aoDesfazer, largura, compacto = true)
             BotaoXadrezBruxo(
                 stringResource(R.string.partida_empate),

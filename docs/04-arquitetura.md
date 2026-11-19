@@ -31,7 +31,7 @@ Regras de dependência (verificadas no CI):
 - `:core:dominio` → `:core:regras`, `:core:personalidade` (só interfaces para motor, diálogo e dados).
 - `:core:personalidade` → `:core:regras` (desde o passo 36: tipos de peça e, nos passos 38 a 41, posições e lances). Os dois são Kotlin/JVM puros.
 - `:core:regras` e `:core:personalidade` **não dependem de nada do Android** (testes rápidos na JVM, reaproveitáveis).
-- `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`. O motor implementa o `AdversarioIa` (`AdversarioStockfish`, passo 33) e o `AnalisadorDeLances` (`AnalisadorStockfish`, passo 34), ligados pelo Hilt em `ModuloMotor`; as features só conhecem as interfaces.
+- `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`. O motor implementa o `AdversarioIa` (`AdversarioStockfish`, passo 33) o `AnalisadorDeLances` (`AnalisadorStockfish`, passo 34) e o `MotorDeDicas` (`DicasStockfish`, passo 41, no processo da análise), ligados pelo Hilt em `ModuloMotor`; as features só conhecem as interfaces. O caso de uso `PedirDica` (passo 41) é montado no `:app` (`ModuloBalanceamento`), com o motor, o balanceamento e os catálogos.
 
 A tarefa Gradle `verificarArquitetura` (em `build-logic/convention/src/main/kotlin/Arquitetura.kt`, aplicada a todo módulo pelos plugins de convenção e ligada ao `check`) falha o build quando:
 - uma `:feature:*` depende de módulo fora de `:core:dominio` e `:core:ui`;

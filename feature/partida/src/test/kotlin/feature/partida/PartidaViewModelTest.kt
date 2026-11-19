@@ -3,6 +3,7 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
@@ -58,6 +59,7 @@ class PartidaViewModelTest {
         AdversarioFalso(),
         balanceamento,
         AnalisadorFalso(),
+        pedirDicaDeTeste(),
     )
 
     private fun lance(

@@ -2,6 +2,7 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
@@ -41,6 +42,7 @@ class PartidaViewModelCplTest {
             AdversarioFalso(),
             balanceamento,
             analisador,
+            pedirDicaDeTeste(),
         ).also { if (visivel) it.processar(PartidaIntent.Retomar) }
 
     private fun PartidaViewModel.jogar(vararg ucis: String) {

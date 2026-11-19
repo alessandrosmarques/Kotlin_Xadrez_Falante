@@ -2,6 +2,24 @@
 <resources>
     <string name="partida_titulo">Partida</string>
     <string name="partida_desfazer">Desfazer</string>
+    <!-- Dicas das peças (passo 41, RF-30): %1$s é o nome do personagem, %2$s o lance em notação -->
+    <string name="partida_dica">Dica</string>
+    <string name="partida_dica_pensando">Pensando na dica…</string>
+    <string name="partida_dica_lance">%1$s: acho que %2$s.</string>
+    <string name="partida_dica_espontanea">%1$s: posso dar um palpite? %2$s.</string>
+    <string name="partida_dica_sem_lance">%1$s: não sei o que sugerir.</string>
+    <string name="partida_dica_plano">Plano: %1$s.</string>
+    <!-- Avisos da dica: %1$s é a casa (c2) -->
+    <string name="aviso_peca_ameacada">Cuidado: a peça em %1$s está atacada e sem defesa.</string>
+    <string name="aviso_contra_garfo">Cuidado com o garfo da peça em %1$s.</string>
+    <string name="aviso_contra_cravada">Cuidado: a peça em %1$s está cravada.</string>
+    <string name="aviso_contra_ameaca_de_mate">Cuidado: eles ameaçam mate em %1$s.</string>
+    <string name="aviso_contra_ataque_descoberto">Cuidado: se a peça deles em %1$s sair, descobre um ataque.</string>
+    <string name="aviso_favor_garfo">A peça em %1$s faz um garfo.</string>
+    <string name="aviso_favor_cravada">A peça deles em %1$s está cravada.</string>
+    <string name="aviso_favor_peca_pendurada">A peça deles em %1$s está de graça.</string>
+    <string name="aviso_favor_ameaca_de_mate">Dá mate em %1$s!</string>
+    <string name="aviso_favor_ataque_descoberto">Mexer a peça em %1$s descobre um ataque.</string>
     <string name="partida_nova">Nova partida</string>
     <string name="partida_voltar">Menu</string>
 

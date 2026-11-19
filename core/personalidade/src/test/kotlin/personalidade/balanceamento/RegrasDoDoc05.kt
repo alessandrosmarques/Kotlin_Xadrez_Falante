@@ -44,6 +44,7 @@ internal fun regrasDeConfiancaDoDoc05() =
         sacrificioAToa = SacrificioAToa(quedaMinima = 150, lancesDepois = 2, raio = 2, vizinhas = -6, demais = -2),
         sacrificioComProposito = 1,
         fimDaPartida = VariacoesDoFim(vitoria = 10, empate = 2, derrota = -5, abandono = -8),
+        dicaEspontanea = DicaEspontanea(leal = 0.3, neutra = 0.1),
     )
 
 /** Valor das peças capturáveis (doc 05 §3.3). */
@@ -60,11 +61,11 @@ internal val VALORES =
 internal fun escadaDoDoc05() =
     EscadaDeSabedoria(
         listOf(
-            NivelDeSabedoria(1, "aprendiz", 0, EscopoDaDica.PROPRIA_PECA, 1, 1),
-            NivelDeSabedoria(2, "iniciado", 100, EscopoDaDica.PROPRIA_PECA, 4, 1),
-            NivelDeSabedoria(3, "adepto", 300, EscopoDaDica.TODOS, 8, 1),
-            NivelDeSabedoria(4, "mago", 700, EscopoDaDica.TODOS, 12, 1),
-            NivelDeSabedoria(5, "arquimago", 1500, EscopoDaDica.TODOS, 16, 3),
+            NivelDeSabedoria(1, "aprendiz", 0, EscopoDaDica.PROPRIA_PECA, 1, 1, AlcanceDaDica.PROPRIO_LANCE),
+            NivelDeSabedoria(2, "iniciado", 100, EscopoDaDica.PROPRIA_PECA, 4, 1, AlcanceDaDica.AMEACAS_A_SI),
+            NivelDeSabedoria(3, "adepto", 300, EscopoDaDica.TODOS, 8, 1, AlcanceDaDica.AMEACAS_A_TODAS),
+            NivelDeSabedoria(4, "mago", 700, EscopoDaDica.TODOS, 12, 1, AlcanceDaDica.TATICAS),
+            NivelDeSabedoria(5, "arquimago", 1500, EscopoDaDica.TODOS, 16, 3, AlcanceDaDica.PLANO),
         ),
     )
 
