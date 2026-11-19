@@ -232,16 +232,23 @@ private fun Tabuleiro(
         interativo = estado.tabuleiroLiberado,
         aoJogar = { lance -> onIntent(PartidaIntent.Jogar(lance)) },
         aoSelecionar = { casa -> onIntent(PartidaIntent.SelecionarPeca(casa)) },
+        chaveDaSelecao = estado.chaveDaSelecao,
     )
 }
 
-/** A dica da peça, ou "pensando" enquanto o motor responde; nada quando não há dica. */
+/**
+ * O que a peça disse: a recusa (o jogador precisa saber por que a peça não foi), a dica ou
+ * "pensando" enquanto o motor responde, e a reclamação; nada quando ela não disse nada.
+ */
 @Composable
 private fun FaixaDaDica(estado: PartidaUiState) {
+    val aviso = estado.aviso
     val texto =
         when {
+            aviso?.recusou == true -> stringResource(R.string.partida_peca_recusou, aviso.quem)
             estado.buscandoDica -> stringResource(R.string.partida_dica_pensando)
             estado.dica != null -> textoDaDica(estado.dica)
+            aviso != null -> stringResource(R.string.partida_peca_reclamou, aviso.quem)
             else -> return
         }
     FaixaDeAviso(texto, TAG_DICA)

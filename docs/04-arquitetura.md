@@ -77,6 +77,7 @@ sequenceDiagram
 ```
 
 ## Estado e persistência
+- Personalidade da partida (passo 42): `PersonalidadeDaPartida` (lados com o exército do começo e os registros) e `PersonalidadeEmJogo` (estado pelo histórico, toque na peça, exército a guardar), no `:core:dominio`; o `PartidaViewModel` usa pela `PersonalidadeDaTela`.
 - `EstadoPartida` (imutável): posição (FEN), histórico de lances, semente, relógio, estado de personalidade da partida, eventos pendentes.
 - A cada lance o domínio grava a partida e os deltas de personagens numa **transação Room** (RNF-10).
 - Desfazer = recalcular a partir do histórico (determinismo, RNF-12), não “subtrair deltas”.

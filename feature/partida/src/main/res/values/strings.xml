@@ -9,6 +9,9 @@
     <string name="partida_dica_espontanea">%1$s: posso dar um palpite? %2$s.</string>
     <string name="partida_dica_sem_lance">%1$s: não sei o que sugerir.</string>
     <string name="partida_dica_plano">Plano: %1$s.</string>
+    <!-- Obediência (passo 42): %1$s é o nome do personagem. O balão e as falas chegam nos passos 43 e 46 -->
+    <string name="partida_peca_recusou">%1$s recusou. Escolha outra peça.</string>
+    <string name="partida_peca_reclamou">%1$s resmunga, mas vai.</string>
     <!-- Avisos da dica: %1$s é a casa (c2) -->
     <string name="aviso_peca_ameacada">Cuidado: a peça em %1$s está atacada e sem defesa.</string>
     <string name="aviso_contra_garfo">Cuidado com o garfo da peça em %1$s.</string>

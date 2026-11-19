@@ -20,6 +20,17 @@ EventoPersonagem(id PK, partidaId FK, personagemId FK, ply, tipo, deltaConfianca
 ### Implementado (passo 27)
 Banco `xadrezbruxo.db` (`BancoXadrezBruxo`, versão 3 desde o passo 33) com a tabela `partida` (`PartidaEntidade`): as colunas acima, mais `controleTempo` (código estável do `ControleDeTempo`, no formato `TimeControl` do PGN: `-`, `300+3`, `600+5`, `900+10`), `girarTabuleiro`, `tempoBrancasMs` e `tempoPretasMs` (relógio, passo 25). Os lances ficam em UCI separados por espaço; `resultado` é o placar do PGN e `motivoFim` o código estável do `ResultadoPartida` (`mate:PRETA`, `abandono:BRANCA`, `tempo:BRANCA`, `empate:AFOGAMENTO`). As colunas de perfil já existem, vazias. Contra a IA (passo 33): `modo = IA`, `nivelIa` (1 a 7) e `corIa` (`brancas` ou `pretas`, a cor do computador); uma linha `IA` sem nível ou cor válidos abre como partida de 2 jogadores. O `PartidaDao.iniciar` interrompe a partida em andamento e grava a nova na mesma `@Transaction`; o `atualizar` grava lances, tempo e fim numa única instrução. A ligação com o domínio é o `RepositorioDePartidasRoom`, injetado pelo Hilt (`ModuloBanco`, `ModuloRepositorios`). Esquema exportado em `core/dados/schemas/`. Testes: `RepositorioDePartidasRoomTest` (Room em memória com Robolectric, no CI) e `FluxosDaPartidaTest` do `:e2e` (no emulador, ver doc 09). Histórico (passo 28): `PartidaDao.listar()` (Flow, da mais recente para a mais antiga) vira `ResumoDePartida` no domínio; partida sem resultado e fora de andamento aparece como interrompida.
 
+### Implementado (passo 42)
+- **Versão 4 do banco:**
+  - na `partida`, a coluna `personalidade`, com o texto do `FormatoDaPersonalidade`: JSON versionado (`"v": 1`), com cor (`brancas`/`pretas`), personagem pelo código do elenco e tipo de registro por nome fixo;
+  - a tabela `personagem` (`perfilId`, `idPeca`, `confianca`, `xp`), com chave (`perfilId`, `idPeca`) e o perfil 1 até os perfis (passo 53). Nome, sotaque e temperamento vêm dos catálogos; renomear e skin entram no passo 54.
+- **Gravação:**
+  - `PartidaDao.salvarComExercito` grava a partida e os personagens na mesma `@Transaction` (RNF-10).
+  - `RepositorioDePartidas.salvar(partida, exercito)` e `exercito()`. Exército incompleto ou com personagem desconhecido volta `null`, e o jogo começa um novo.
+  - Texto de personalidade corrompido ou de outra versão também volta `null`, e a partida abre com uma personalidade nova.
+- **Migração 3 → 4:** `ALTER TABLE partida ADD COLUMN personalidade TEXT` e o `CREATE TABLE` do `personagem`.
+- **Sem a tabela `EventoPersonagem`:** a auditoria de cada mudança sai dos registros da partida, refeitos pelo histórico. O resumo da partida (passo 44) os lê dali.
+
 ## Configurações (DataStore)
 `vozAtiva`, `volumeVoz`, `frequenciaFalas`, `recusasAtivas`, `desfazerPermitido`, `temaTabuleiro`, `girarTabuleiro`, `idioma`, `perfilAtivo`, `vozEstrangeiraOpcional`.
 

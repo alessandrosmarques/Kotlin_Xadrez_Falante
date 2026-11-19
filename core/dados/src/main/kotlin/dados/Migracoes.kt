@@ -55,8 +55,25 @@ val MIGRACAO_2_3: Migration =
     )
 
 /**
+ * 3 → 4 (passo 42): a personalidade da partida (texto do `FormatoDaPersonalidade`, vazio nas
+ * partidas antigas, que abrem com uma personalidade nova) e a tabela do exército guardado. O SQL
+ * é o do esquema exportado, escrito aqui para a migração não mudar com o código.
+ */
+val MIGRACAO_3_4: Migration =
+    MigracaoSql(
+        deVersao = 3,
+        paraVersao = 4,
+        comandos =
+            listOf(
+                "ALTER TABLE partida ADD COLUMN personalidade TEXT",
+                "CREATE TABLE IF NOT EXISTS `personagem` (`perfilId` INTEGER NOT NULL, `idPeca` TEXT NOT NULL, " +
+                    "`confianca` INTEGER NOT NULL, `xp` INTEGER NOT NULL, PRIMARY KEY(`perfilId`, `idPeca`))",
+            ),
+    )
+
+/**
  * Todas as migrações, em ordem. Não há `fallbackToDestructiveMigration`: sem migração, o app
  * falha em vez de apagar as partidas do jogador sem avisar. Cada versão nova entra aqui, com teste
  * no `MigracoesTest`.
  */
-val MIGRACOES: Array<Migration> = arrayOf(MIGRACAO_1_2, MIGRACAO_2_3)
+val MIGRACOES: Array<Migration> = arrayOf(MIGRACAO_1_2, MIGRACAO_2_3, MIGRACAO_3_4)

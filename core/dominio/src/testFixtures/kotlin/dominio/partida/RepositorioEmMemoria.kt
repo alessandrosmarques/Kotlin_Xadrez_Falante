@@ -1,5 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.dominio.partida
 
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -29,9 +30,18 @@ class RepositorioEmMemoria(private val agora: () -> Long = { 0L }) : Repositorio
         return id
     }
 
-    override suspend fun salvar(partida: PartidaSalva) {
+    /** O exército guardado (passo 42); o teste pode pôr um antes de abrir a partida. */
+    var exercitoGuardado: ExercitoSalvo? = null
+
+    override suspend fun salvar(
+        partida: PartidaSalva,
+        exercito: ExercitoSalvo?,
+    ) {
         partidas.value = partidas.value + (partida.id to (partida to (partida.resultado == null)))
+        if (exercito != null) exercitoGuardado = exercito
     }
+
+    override suspend fun exercito(): ExercitoSalvo? = exercitoGuardado
 
     override suspend fun buscar(id: Long): PartidaSalva? = partidas.value[id]?.first
 

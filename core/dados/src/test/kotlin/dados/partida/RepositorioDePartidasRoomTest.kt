@@ -10,6 +10,13 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ModoDePartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.PartidaSalva
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
+import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.LadoDaPartida
+import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeDaPartida
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ConfiancaDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.Registro
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.sabedoria.XpDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -67,6 +74,59 @@ class RepositorioDePartidasRoomTest {
             repositorio.buscar(id) shouldBe jogada
             repositorio.emAndamento() shouldBe jogada
             repositorio.existeEmAndamento().first() shouldBe true
+        }
+
+    private fun personagem(codigo: String): IdPersonagem = requireNotNull(IdPersonagem.doCodigo(codigo))
+
+    /** O exército do começo de uma partida contra a IA, com confiança e XP fora do padrão. */
+    private val inicio =
+        ExercitoSalvo(
+            ConfiancaDoExercito(IdPersonagem.TODOS.associateWith { 60 } + (personagem("rei-e1") to 12)),
+            XpDoExercito(IdPersonagem.TODOS.associateWith { 0 } + (personagem("cavalo-g1") to 350)),
+        )
+
+    /** A personalidade dessa partida, com um registro de cada tipo. */
+    private val personalidade =
+        PersonalidadeDaPartida(
+            listOf(
+                LadoDaPartida(
+                    Cor.BRANCA,
+                    inicio,
+                    listOf(
+                        Registro.Recusa(0, personagem("rei-e1")),
+                        Registro.DicaMostrada(0, personagem("cavalo-g1"), "g1f3"),
+                        Registro.LanceAnalisado(0, 35, 20),
+                        Registro.DicaAvaliada(0, 0),
+                    ),
+                    salvar = true,
+                ),
+            ),
+        )
+
+    @Test
+    fun `deve gravar a personalidade da partida e o exercito juntos e devolver iguais`() =
+        runTest {
+            // Dado
+            val contraIa = nova.copy(modo = ModoDePartida.ContraIa(3, Cor.PRETA), personalidade = personalidade)
+            val id = repositorio.iniciar(contraIa)
+            val depois = inicio.copy(xp = XpDoExercito(IdPersonagem.TODOS.associateWith { 7 }))
+
+            // Quando
+            repositorio.salvar(contraIa.copy(id = id, lances = listOf("e2e4")), depois)
+
+            // Então
+            repositorio.buscar(id)?.personalidade shouldBe personalidade
+            repositorio.exercito() shouldBe depois
+        }
+
+    @Test
+    fun `nao deve ter exercito antes da primeira partida nem com personagem faltando`() =
+        runTest {
+            repositorio.exercito().shouldBeNull()
+
+            banco.partidaDao().guardarPersonagens(listOf(PersonagemEntidade(PERFIL_PADRAO, "rei-e1", 60, 0)))
+
+            repositorio.exercito().shouldBeNull()
         }
 
     @Test

@@ -1,5 +1,7 @@
 package io.github.alessandrosmarques.xadrezbruxo.dominio.partida
 
+import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeDaPartida
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -13,6 +15,8 @@ import kotlinx.coroutines.flow.Flow
  * @property resultado como acabou, ou `null` se continua.
  * @property tempoBrancasMs tempo restante das brancas, ou `null` sem relógio.
  * @property tempoPretasMs idem para as pretas.
+ * @property personalidade os exércitos com personalidade e os registros da partida (passo 42), ou
+ *   `null` numa partida gravada antes dele (abre com uma personalidade nova).
  */
 data class PartidaSalva(
     val id: Long = 0,
@@ -25,6 +29,7 @@ data class PartidaSalva(
     val tempoBrancasMs: Long? = null,
     val tempoPretasMs: Long? = null,
     val modo: ModoDePartida = ModoDePartida.DoisJogadores,
+    val personalidade: PersonalidadeDaPartida? = null,
 )
 
 /**
@@ -54,8 +59,18 @@ interface RepositorioDePartidas {
      */
     suspend fun iniciar(partida: PartidaSalva): Long
 
-    /** Grava o estado atual da partida [partida] (lances, tempo, resultado). */
-    suspend fun salvar(partida: PartidaSalva)
+    /**
+     * Grava o estado atual da partida [partida] (lances, tempo, resultado, personalidade) e, se
+     * vier, o [exercito] guardado entre partidas, **na mesma transação** (passo 42, RNF-10): matar
+     * o app no meio não deixa a partida e o exército desencontrados.
+     */
+    suspend fun salvar(
+        partida: PartidaSalva,
+        exercito: ExercitoSalvo? = null,
+    )
+
+    /** O exército guardado entre partidas, ou `null` se o jogador ainda não tem um. */
+    suspend fun exercito(): ExercitoSalvo?
 
     /** A partida de id [id], ou `null` se não existe. */
     suspend fun buscar(id: Long): PartidaSalva?

@@ -39,4 +39,5 @@ data class PartidaEntidade(
     val iniciadaEm: Long,
     val encerradaEm: Long?,
     val emAndamento: Boolean,
+    val personalidade: String? = null,
 )

@@ -27,7 +27,8 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Tabuleiro
  * @param interativo `false` com a partida encerrada: o tabuleiro só mostra a posição.
  * @param animacoesReduzidas sem deslize, queda nem pulinho. TODO(passo-55): vem das configurações.
  * @param aoSelecionar avisa a peça selecionada (ou `null`, seleção solta) a cada troca: a peça
- *   tocada pode oferecer uma dica (passo 41).
+ *   tocada pode oferecer uma dica (passo 41) ou recusar (passo 42).
+ * @param chaveDaSelecao quando muda, a seleção é solta (a peça tocada recusou o lance).
  */
 @Composable
 fun TabuleiroDaPartida(
@@ -39,8 +40,9 @@ fun TabuleiroDaPartida(
     interativo: Boolean = true,
     animacoesReduzidas: Boolean = false,
     aoSelecionar: (Casa?) -> Unit = {},
+    chaveDaSelecao: Int = 0,
 ) {
-    var selecao by remember(posicao, interativo) { mutableStateOf(SelecaoDeLance()) }
+    var selecao by remember(posicao, interativo, chaveDaSelecao) { mutableStateOf(SelecaoDeLance()) }
     // Fica fora do remember(posicao): o lance muda a posição, e a animação precisa sobreviver a isso
     var movimento by remember { mutableStateOf<MovimentoTabuleiro?>(null) }
     val vibracao = LocalHapticFeedback.current
