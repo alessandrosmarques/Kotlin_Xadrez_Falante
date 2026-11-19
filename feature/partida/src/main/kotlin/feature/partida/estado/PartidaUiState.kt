@@ -39,6 +39,8 @@ data class TempoNaTela(
  * @property falhaIa o motor não respondeu; a tela oferece tentar de novo.
  * @property cplPorLance perda em centipeões de cada lance do jogador já analisado, pelo índice do
  *   lance na partida (passo 34). Ainda não aparece na tela: alimenta a personalidade no passo 42.
+ * @property dica a última dica, até o próximo lance (passo 41).
+ * @property buscandoDica a peça está pensando na dica (o motor responde em até 1 s).
  */
 data class PartidaUiState(
     val posicao: Posicao,
@@ -58,6 +60,8 @@ data class PartidaUiState(
     val pensando: Boolean = false,
     val falhaIa: Boolean = false,
     val cplPorLance: Map<Int, Int> = emptyMap(),
+    val dica: DicaNaTela? = null,
+    val buscandoDica: Boolean = false,
 ) {
     /** Lances completos, como no placar (um de cada lado conta como um). */
     val lancesCompletos: Int

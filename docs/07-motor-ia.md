@@ -79,6 +79,10 @@ Configurados em `core/dominio/src/main/resources/balanceamento.json` (`niveis_ia
 
 ## 5. Análises para a personalidade
 - **Dica**: `go depth <d> searchmoves <lances>` conforme o nível de sabedoria (doc [05](05-modelo-personalidade.md) §3.2); nível 5 usa `MultiPV 3`.
+  - **Implementação (passo 41):** o `DicasStockfish` (`motor.ia`) implementa a interface `MotorDeDicas` do domínio no **mesmo processo da análise** (`@ProcessoDaAnalise` no `ModuloMotor`), que fica livre enquanto o jogador pensa; a fila do cliente põe a dica depois de uma análise em curso.
+  - **A consulta:** força total, com o `MultiPV` do nível por cima, e prazo de 1 s, depois do qual vale o resultado parcial. As linhas voltam como lances legais: a variante é cortada no primeiro lance ilegal.
+  - **Nos testes:** `MotorDeDicasFalso` e `pedirDicaDeTeste()` nos test fixtures do `:core:dominio`.
+  - **Medido no `Pixel_7`** (`DicasStockfishRealTest`, com o processo já aberto): 24 ms no nível 1 e 117 ms no nível 5 (profundidade 16, 3 linhas). Abrir o processo leva cerca de 1,7 s, mas no app a análise dos lances já o deixou aberto.
 - **CPL do lance jogado (passo 34)**: na posição anterior, uma busca em força total dá a avaliação do melhor lance; se o jogador não jogou o melhor, uma segunda busca só com o lance jogado (`searchmoves <lance>`) dá a dele. `CPL = max(0, eval_melhor − eval_jogado)`, do ponto de vista de quem jogou (o UCI avalia pelo lado que tem a vez).
   - **Implementação:** `AnalisadorStockfish` (`motor.ia`) num processo só da análise ([ADR-011](adr/ADR-011-processo-de-analise.md)), com a mesma configuração do jogo (Threads 1, hash de 16 MB, §6). Interface `AnalisadorDeLances` no domínio; `AvaliacaoDeLance.cpl` aplica a regra.
   - **Profundidade adaptativa** (`ProfundidadeAdaptativa`, no domínio): começa em `profundidade_inicial` e se ajusta pela média das 3 últimas análises. Acima de `tempo_alvo_ms`, baixa um nível; abaixo da metade dele, sobe um; fica sempre entre a mínima e a máxima. Os números ficam na seção `cpl` do `balanceamento.json`: 10 inicial, 6 mínima, 14 máxima e alvo de 600 ms.

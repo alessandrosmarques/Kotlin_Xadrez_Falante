@@ -10,6 +10,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.ResultadoDoGesto
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.SelecaoDeLance
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Posicao
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.MovimentoTabuleiro
@@ -25,6 +26,8 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Tabuleiro
  *
  * @param interativo `false` com a partida encerrada: o tabuleiro só mostra a posição.
  * @param animacoesReduzidas sem deslize, queda nem pulinho. TODO(passo-55): vem das configurações.
+ * @param aoSelecionar avisa a peça selecionada (ou `null`, seleção solta) a cada troca: a peça
+ *   tocada pode oferecer uma dica (passo 41).
  */
 @Composable
 fun TabuleiroDaPartida(
@@ -35,6 +38,7 @@ fun TabuleiroDaPartida(
     girado: Boolean = false,
     interativo: Boolean = true,
     animacoesReduzidas: Boolean = false,
+    aoSelecionar: (Casa?) -> Unit = {},
 ) {
     var selecao by remember(posicao, interativo) { mutableStateOf(SelecaoDeLance()) }
     // Fica fora do remember(posicao): o lance muda a posição, e a animação precisa sobreviver a isso
@@ -42,11 +46,16 @@ fun TabuleiroDaPartida(
     val vibracao = LocalHapticFeedback.current
     val pecas = remember(posicao) { pecasDaPosicao(posicao) }
 
+    fun mudar(nova: SelecaoDeLance) {
+        if (nova.origem != selecao.origem) aoSelecionar(nova.origem)
+        selecao = nova
+    }
+
     fun aplicar(
         resultado: ResultadoDoGesto,
         porArrasto: Boolean,
     ) {
-        selecao = resultado.selecao
+        mudar(resultado.selecao)
         resultado.lance?.let { lance ->
             movimento = movimentoDe(posicao, lance, porArrasto, numero = (movimento?.numero ?: 0) + 1)
             // Resposta imediata ao toque (doc 15 §13); vibração não exige permissão
@@ -61,7 +70,7 @@ fun TabuleiroDaPartida(
         girado = girado,
         destaques = destaquesDe(selecao, ultimoLance),
         aoTocar = { casa -> if (interativo) aplicar(selecao.tocar(posicao, casa.paraCasa()), porArrasto = false) },
-        aoPegar = { casa -> if (interativo) selecao = selecao.pegar(posicao, casa.paraCasa()) },
+        aoPegar = { casa -> if (interativo) mudar(selecao.pegar(posicao, casa.paraCasa())) },
         aoSoltar = { _, destino -> if (interativo) aplicar(selecao.soltar(destino?.paraCasa()), porArrasto = true) },
         movimento = movimento,
         animacoesReduzidas = animacoesReduzidas,

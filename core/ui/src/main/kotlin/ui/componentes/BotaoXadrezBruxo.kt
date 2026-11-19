@@ -3,13 +3,17 @@ package io.github.alessandrosmarques.xadrezbruxo.ui.componentes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.sp
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
 
@@ -17,7 +21,8 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
  * Botão no estilo dos cartões do wireframe: fundo claro, contorno de nanquim e cantos redondos.
  *
  * @param destaque `true` para a ação principal da tela (fundo amarelo, como o botão Dica).
- * @param compacto menos espaço lateral, para caber uma fileira de ações (Desfazer, Empate, Desistir).
+ * @param compacto menos espaço lateral e texto que encolhe para caber, para a fileira de ações
+ *   (Dica, Desfazer, Empate, Desistir).
  */
 @Composable
 fun BotaoXadrezBruxo(
@@ -45,9 +50,23 @@ fun BotaoXadrezBruxo(
                 contentColor = cores.onSurface,
             ),
     ) {
-        Text(text = texto, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        val estilo = MaterialTheme.typography.labelLarge
+        if (compacto) {
+            // Na fileira de ações o texto encolhe para caber, em vez de ser cortado ("Desfaz…")
+            BasicText(
+                text = texto,
+                style = estilo.copy(color = LocalContentColor.current),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = TEXTO_MINIMO, maxFontSize = estilo.fontSize),
+            )
+        } else {
+            Text(text = texto, style = estilo, maxLines = 1)
+        }
     }
 }
+
+/** Menor tamanho do texto de um botão compacto que ainda se lê bem. */
+private val TEXTO_MINIMO = 12.sp
 
 @Preview
 @Composable

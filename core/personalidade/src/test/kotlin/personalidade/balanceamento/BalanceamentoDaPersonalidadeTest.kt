@@ -114,10 +114,14 @@ class BalanceamentoDaPersonalidadeTest {
             troca: (NivelDeSabedoria) -> NivelDeSabedoria,
         ) = EscadaDeSabedoria(escadaDoDoc05().niveis.mapIndexed { i, n -> if (i == indice) troca(n) else n })
         return listOf(
-            "sabedoria[1]" to { NivelDeSabedoria(1, "Aprendiz", 0, EscopoDaDica.PROPRIA_PECA, 1, 1) },
-            "sabedoria[1]" to { NivelDeSabedoria(1, "aprendiz", -5, EscopoDaDica.PROPRIA_PECA, 1, 1) },
-            "sabedoria[1]" to { NivelDeSabedoria(1, "aprendiz", 0, EscopoDaDica.PROPRIA_PECA, 0, 1) },
-            "sabedoria[5]" to { NivelDeSabedoria(5, "arquimago", 1500, EscopoDaDica.TODOS, 16, 9) },
+            "sabedoria[1]" to
+                { NivelDeSabedoria(1, "Aprendiz", 0, EscopoDaDica.PROPRIA_PECA, 1, 1, AlcanceDaDica.PROPRIO_LANCE) },
+            "sabedoria[1]" to
+                { NivelDeSabedoria(1, "aprendiz", -5, EscopoDaDica.PROPRIA_PECA, 1, 1, AlcanceDaDica.PROPRIO_LANCE) },
+            "sabedoria[1]" to
+                { NivelDeSabedoria(1, "aprendiz", 0, EscopoDaDica.PROPRIA_PECA, 0, 1, AlcanceDaDica.PROPRIO_LANCE) },
+            "sabedoria[5]" to
+                { NivelDeSabedoria(5, "arquimago", 1500, EscopoDaDica.TODOS, 16, 9, AlcanceDaDica.PROPRIO_LANCE) },
             "sabedoria" to { EscadaDeSabedoria(emptyList()) },
             "sabedoria" to { EscadaDeSabedoria(escadaDoDoc05().niveis.drop(1)) },
             "sabedoria[1]" to { trocar(0) { it.copy(xpMinimo = 10) } },

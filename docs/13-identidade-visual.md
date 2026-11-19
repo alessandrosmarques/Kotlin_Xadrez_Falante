@@ -42,7 +42,7 @@ Versão 0.1, 03/11/2026, aguardando aprovação. Mostra a Italiana após 1.e4 e5
 | Aviso | faixa escura curta: "O cavalo recusou. Escolha outra peça." | RF-24 |
 | Barra do jogador | nome, cor, de quem é a vez, barra de moral do exército, relógio | RF-22 |
 | Painel da peça | retrato, nome do personagem, identidade (casa de origem), sotaque, confiança (barra vermelha quando baixa e rótulo de humor), sabedoria em 5 estrelas, XP do nível | RF-20, RF-21, RF-26, RF-27, RF-40 |
-| Ações | Dica (destacada), Desfazer, Empate, Desistir, Voz | RF-04, RF-05, RF-30, RF-34 |
+| Ações | Dica (destacada), Desfazer, Empate, Desistir, Voz (a Dica entrou no passo 41; no botão compacto o texto encolhe para caber, sem cortar) | RF-04, RF-05, RF-30, RF-34 |
 
 Cores de apoio, usadas só na interface e com moderação: amarelo `#D4A63A` (seleção, XP, estrelas, Dica), vermelho `#B9533F` (confiança baixa, captura) e verde `#6E9A5B` (confiança alta, reservado).
 

@@ -1,6 +1,7 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado
 
 import io.github.alessandrosmarques.xadrezbruxo.regras.fim.Reivindicacao
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
 
@@ -26,6 +27,15 @@ sealed interface PartidaIntent {
 
     /** Pedir de novo o lance do computador depois de uma falha do motor (passo 33). */
     data object TentarDeNovo : PartidaIntent
+
+    /**
+     * O jogador selecionou a peça na [casa] (ou soltou a seleção, com `null`). A peça tocada pode
+     * oferecer uma dica sozinha (RF-30), e o botão "Dica" passa a pedir a ela.
+     */
+    data class SelecionarPeca(val casa: Casa?) : PartidaIntent
+
+    /** O botão "Dica": a peça selecionada aconselha, ou a mais sábia se nenhuma estiver (passo 41). */
+    data object PedirDica : PartidaIntent
 
     /** A tela saiu de vista (app em segundo plano): o relógio para. */
     data object Pausar : PartidaIntent
