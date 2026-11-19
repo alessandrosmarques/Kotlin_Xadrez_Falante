@@ -45,3 +45,42 @@ internal fun regrasDeConfiancaDoDoc05() =
         sacrificioComProposito = 1,
         fimDaPartida = VariacoesDoFim(vitoria = 10, empate = 2, derrota = -5, abandono = -8),
     )
+
+/** Valor das peças capturáveis (doc 05 §3.3). */
+internal val VALORES =
+    mapOf(
+        TipoPeca.PEAO to 1,
+        TipoPeca.CAVALO to 3,
+        TipoPeca.BISPO to 3,
+        TipoPeca.TORRE to 5,
+        TipoPeca.DAMA to 9,
+    )
+
+/** A escada de sabedoria do doc 05 §3.1–3.2. */
+internal fun escadaDoDoc05() =
+    EscadaDeSabedoria(
+        listOf(
+            NivelDeSabedoria(1, "aprendiz", 0, EscopoDaDica.PROPRIA_PECA, 1, 1),
+            NivelDeSabedoria(2, "iniciado", 100, EscopoDaDica.PROPRIA_PECA, 4, 1),
+            NivelDeSabedoria(3, "adepto", 300, EscopoDaDica.TODOS, 8, 1),
+            NivelDeSabedoria(4, "mago", 700, EscopoDaDica.TODOS, 12, 1),
+            NivelDeSabedoria(5, "arquimago", 1500, EscopoDaDica.TODOS, 16, 3),
+        ),
+    )
+
+/** A tabela de XP do doc 05 §3.3. */
+internal fun tabelaDeXpDoDoc05() =
+    TabelaDeXp(
+        participar = 5,
+        lance = 2,
+        capturaPorValor = 3,
+        valorDaPeca = VALORES,
+        xeque = 5,
+        xequeMate = 30,
+        dicaSeguida = 6,
+        capturada = 8,
+        sobreviver = 15,
+        vitoria = 20,
+        empate = 8,
+        promocao = 25,
+    )

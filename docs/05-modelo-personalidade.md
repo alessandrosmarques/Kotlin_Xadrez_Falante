@@ -201,6 +201,27 @@ Consequência desejada: peças pouco sábias às vezes dão dicas ruins — é o
 
 XP nunca diminui. Subida de nível gera fala própria e aparece no resumo da partida.
 
+### 3.4 Implementado (passo 40)
+- **Onde fica.** O `ModeloDeXp` (`personalidade.sabedoria`) usa a `TabelaDeXp` e a `EscadaDeSabedoria` do `balanceamento.json`.
+- **Eventos da partida.** `eventosDaPartida(inicial, lances, cor, dicasSeguidas, desfecho)` lê do histórico os `EventoDeXp` do exército, com a identidade de cada peça (passo 37):
+  - quem começou no tabuleiro;
+  - cada lance, e no roque só o do rei;
+  - capturas, inclusive en passant, xeque, xeque-mate e promoção (o peão promovido segue o mesmo personagem);
+  - quem foi capturado;
+  - as dicas seguidas;
+  - se a partida acabou, quem sobreviveu e o bônus de vitória ou empate para quem participou.
+- **Subida de nível.** O nível muda só **entre partidas**: durante o jogo vale o nível do começo, para a dica não mudar de alcance no meio. `encerrar(antes, eventos)` soma o XP, que nunca diminui, e devolve quem subiu (`SubidaDeNivel`), inclusive pulando níveis.
+- **Ritmo de progressão.** O teste das curvas de XP (`ModeloDeXpTest`) fixa quantas partidas cada perfil leva até cada nível:
+
+  | Perfil (XP por partida) | Nível 2 | Nível 3 | Nível 4 | Nível 5 |
+  |---|---|---|---|---|
+  | Peça ativa vencendo (69) | 2 | 5 | 11 | 22 |
+  | Peça ativa empatando (44) | 3 | 7 | 16 | 35 |
+  | Peão parado perdendo (20) | 5 | 15 | 35 | 75 |
+  | Peão que avança e cai (19) | 6 | 16 | 37 | 79 |
+
+  Mudar a tabela ou a escada muda essa tabela, e a mudança precisa ser consciente.
+
 ## 4. Modo local (2 jogadores)
 Cada lado usa o exército do seu perfil; o modelo é aplicado aos dois lados de forma independente. Contra a IA, só o exército do jogador tem personalidade (MVP).
 

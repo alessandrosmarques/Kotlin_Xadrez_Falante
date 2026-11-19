@@ -8,40 +8,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import org.junit.jupiter.api.assertThrows
 
-private val VALORES =
-    mapOf(
-        TipoPeca.PEAO to 1,
-        TipoPeca.CAVALO to 3,
-        TipoPeca.BISPO to 3,
-        TipoPeca.TORRE to 5,
-        TipoPeca.DAMA to 9,
-    )
-
-private fun niveis() =
-    listOf(
-        NivelDeSabedoria(1, "aprendiz", 0, EscopoDaDica.PROPRIA_PECA, 1, 1),
-        NivelDeSabedoria(2, "iniciado", 100, EscopoDaDica.PROPRIA_PECA, 4, 1),
-        NivelDeSabedoria(3, "adepto", 300, EscopoDaDica.TODOS, 8, 1),
-        NivelDeSabedoria(4, "mago", 700, EscopoDaDica.TODOS, 12, 1),
-        NivelDeSabedoria(5, "arquimago", 1500, EscopoDaDica.TODOS, 16, 3),
-    )
-
-private fun xp() =
-    TabelaDeXp(
-        participar = 5,
-        lance = 2,
-        capturaPorValor = 3,
-        valorDaPeca = VALORES,
-        xeque = 5,
-        xequeMate = 30,
-        dicaSeguida = 6,
-        capturada = 8,
-        sobreviver = 15,
-        vitoria = 20,
-        empate = 8,
-        promocao = 25,
-    )
-
 /**
  * Os números da personalidade (passo 36): as consultas simples e, critério do passo, um erro claro
  * para cada valor fora da faixa, com o caminho do campo no `balanceamento.json`.
@@ -49,7 +15,8 @@ private fun xp() =
 class BalanceamentoDaPersonalidadeTest {
     @Test
     fun `deve aceitar os numeros do doc 05`() {
-        val balanceamento = BalanceamentoDaPersonalidade(regrasDeConfiancaDoDoc05(), EscadaDeSabedoria(niveis()), xp())
+        val balanceamento =
+            BalanceamentoDaPersonalidade(regrasDeConfiancaDoDoc05(), escadaDoDoc05(), tabelaDeXpDoDoc05())
 
         balanceamento.confianca.inicial shouldBe 60
         balanceamento.sabedoria.niveis.size shouldBe 5
@@ -69,7 +36,7 @@ class BalanceamentoDaPersonalidadeTest {
 
     @Test
     fun `deve achar o nivel de sabedoria pelo xp`() {
-        val escada = EscadaDeSabedoria(niveis())
+        val escada = escadaDoDoc05()
 
         escada.nivelPara(0).id shouldBe "aprendiz"
         escada.nivelPara(99).id shouldBe "aprendiz"
@@ -80,8 +47,8 @@ class BalanceamentoDaPersonalidadeTest {
 
     @Test
     fun `deve dar xp de captura pelo valor da peca`() {
-        xp().porCaptura(TipoPeca.DAMA) shouldBe 27
-        xp().porCaptura(TipoPeca.PEAO) shouldBe 3
+        tabelaDeXpDoDoc05().porCaptura(TipoPeca.DAMA) shouldBe 27
+        tabelaDeXpDoDoc05().porCaptura(TipoPeca.PEAO) shouldBe 3
     }
 
     @Test
@@ -145,14 +112,14 @@ class BalanceamentoDaPersonalidadeTest {
         fun trocar(
             indice: Int,
             troca: (NivelDeSabedoria) -> NivelDeSabedoria,
-        ) = EscadaDeSabedoria(niveis().mapIndexed { i, n -> if (i == indice) troca(n) else n })
+        ) = EscadaDeSabedoria(escadaDoDoc05().niveis.mapIndexed { i, n -> if (i == indice) troca(n) else n })
         return listOf(
             "sabedoria[1]" to { NivelDeSabedoria(1, "Aprendiz", 0, EscopoDaDica.PROPRIA_PECA, 1, 1) },
             "sabedoria[1]" to { NivelDeSabedoria(1, "aprendiz", -5, EscopoDaDica.PROPRIA_PECA, 1, 1) },
             "sabedoria[1]" to { NivelDeSabedoria(1, "aprendiz", 0, EscopoDaDica.PROPRIA_PECA, 0, 1) },
             "sabedoria[5]" to { NivelDeSabedoria(5, "arquimago", 1500, EscopoDaDica.TODOS, 16, 9) },
             "sabedoria" to { EscadaDeSabedoria(emptyList()) },
-            "sabedoria" to { EscadaDeSabedoria(niveis().drop(1)) },
+            "sabedoria" to { EscadaDeSabedoria(escadaDoDoc05().niveis.drop(1)) },
             "sabedoria[1]" to { trocar(0) { it.copy(xpMinimo = 10) } },
             "sabedoria" to { trocar(1) { it.copy(id = "aprendiz") } },
             "sabedoria[3]" to { trocar(2) { it.copy(xpMinimo = 50) } },
@@ -163,8 +130,8 @@ class BalanceamentoDaPersonalidadeTest {
 
     private fun casosDeXp(): List<Pair<String, () -> Any>> =
         listOf(
-            "xp.capturada" to { xp().copy(capturada = -8) },
-            "xp.valor_da_peca" to { xp().copy(valorDaPeca = VALORES + (TipoPeca.REI to 100)) },
-            "xp.valor_da_peca" to { xp().copy(valorDaPeca = VALORES + (TipoPeca.DAMA to 0)) },
+            "xp.capturada" to { tabelaDeXpDoDoc05().copy(capturada = -8) },
+            "xp.valor_da_peca" to { tabelaDeXpDoDoc05().copy(valorDaPeca = VALORES + (TipoPeca.REI to 100)) },
+            "xp.valor_da_peca" to { tabelaDeXpDoDoc05().copy(valorDaPeca = VALORES + (TipoPeca.DAMA to 0)) },
         )
 }
