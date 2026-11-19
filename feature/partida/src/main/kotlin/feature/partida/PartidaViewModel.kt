@@ -24,14 +24,14 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonic
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RetomarPartida
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.AvisoDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.DicaNaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaUiState
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.TempoNaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraUiState
-import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ModeloDeConfianca
-import io.github.alessandrosmarques.xadrezbruxo.personalidade.sabedoria.XpDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.obediencia.Obediencia
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
@@ -92,8 +92,12 @@ private const val INTERVALO_DO_RELOGIO_MS = 100L
  * Avaliação dos lances (passo 34, doc 07 §5): cada lance do jogador (os dois lados com 2 jogadores,
  * só o do jogador contra a IA) entra numa fila e o [analisador] calcula a perda em centipeões (CPL)
  * em segundo plano, num processo só dele, sem atrasar o adversário (ADR-011). A fila só anda com
- * a tela visível; desfazer descarta a análise dos lances desfeitos. O CPL fica em
- * [PartidaUiState.cplPorLance] e alimenta a personalidade no passo 42.
+ * a tela visível; desfazer descarta a análise dos lances desfeitos.
+ *
+ * Personalidade (passo 42): a análise, a dica mostrada e a recusa viram registros da partida
+ * ([PersonalidadeDaTela]); confiança, moral e XP são refeitos do histórico, e a partida e o
+ * exército guardado são gravados juntos. Tocar numa peça decide se ela obedece, reclama ou recusa;
+ * na recusa o tabuleiro solta a peça e o jogador escolhe outra (ADR-004).
  *
  * Dicas (passo 41, RF-30): o botão "Dica" pede à peça selecionada ou, sem seleção, à mais sábia; a
  * peça tocada também pode oferecer uma sozinha, conforme a confiança. O motor da dica roda no
@@ -119,9 +123,9 @@ class PartidaViewModel
         private val encerrarPartida = EncerrarPartida()
         private val retomarPartida = RetomarPartida(jogarLance)
 
-        // TODO(passo-42): XP e confiança do exército salvos; até lá, todos começam do zero
-        private val xpDoExercito = XpDoExercito.novo()
-        private val confiancaDoExercito = ModeloDeConfianca(balanceamento.personalidade.confianca).exercitoNovo()
+        private val personalidade = PersonalidadeDaTela(balanceamento.personalidade)
+        private var aviso: AvisoDaPeca? = null
+        private var chaveDaSelecao = 0
         private var pecaSelecionada: Casa? = null
         private var dica: DicaNaTela? = null
         private var buscaDaDica: Job? = null
@@ -135,7 +139,6 @@ class PartidaViewModel
         private var pensamento: Job? = null
         private var pensando = false
         private var falhaIa = false
-        private val cplPorLance = mutableMapOf<Int, Int>()
         private val filaDeAnalise = ArrayDeque<Int>()
         private var analise: Job? = null
         private var estado: EstadoPartida = EstadoPartida.doHistorico()
@@ -235,6 +238,7 @@ class PartidaViewModel
         private fun prepararMudanca(intent: PartidaIntent) {
             if (!mudaAPartida(intent)) return
             esquecerDica()
+            aviso = null
             pecaSelecionada = null
         }
 
@@ -256,11 +260,29 @@ class PartidaViewModel
             if (casa == pecaSelecionada) return
             pecaSelecionada = casa
             esquecerDica()
-            if (casa != null &&
-                pedirDica.ofereceSozinha(estado, casa, confiancaDoExercito)
-            ) {
-                buscarDica(casa, espontanea = true)
+            aviso = null
+            if (casa == null) return
+            val reacao = personalidade.tocar(estado, casa)
+            when (reacao?.obediencia) {
+                Obediencia.RECUSA -> {
+                    // O jogador continua na vez e escolhe outra peça (ADR-004): o tabuleiro solta esta
+                    aviso = AvisoDaPeca(pedirDica.nomeDe(reacao.quem), recusou = true)
+                    pecaSelecionada = null
+                    chaveDaSelecao++
+                    gravar()
+                    return
+                }
+
+                Obediencia.RECLAMA -> {
+                    aviso = AvisoDaPeca(pedirDica.nomeDe(reacao.quem), recusou = false)
+                }
+
+                Obediencia.OBEDECE, null -> {
+                    // Obedeceu calada (ou não tem personalidade): só pode oferecer uma dica
+                }
             }
+            val (_, confianca) = personalidade.paraDica(estado)
+            if (pedirDica.ofereceSozinha(estado, casa, confianca)) buscarDica(casa, espontanea = true)
         }
 
         /** Pede a dica da peça na [origem] (ou da mais sábia) em segundo plano. */
@@ -272,11 +294,15 @@ class PartidaViewModel
             val alvo = estado
             buscaDaDica =
                 viewModelScope.launch {
-                    val nova = pedirDica(alvo, origem, xpDoExercito, confiancaDoExercito).valorOuNull()
+                    val (xp, confianca) = personalidade.paraDica(alvo)
+                    val nova = pedirDica(alvo, origem, xp, confianca).valorOuNull()
                     // A partida mudou enquanto a peça pensava: a dica não vale mais
                     if (estado !== alvo) return@launch
                     dica = nova?.let { it.paraTela(pedirDica.nomeDe(it.quem), alvo.posicao, espontanea) }
+                    // A dica com lance entra nos registros: seguida ou ignorada mexe na confiança
+                    nova?.let { personalidade.registrarDica(alvo, it) }
                     buscaDaDica = null
+                    gravar()
                     publicar()
                 }
         }
@@ -291,8 +317,12 @@ class PartidaViewModel
         /** O lance que o jogador fez no tabuleiro entra na fila de análise (passo 34). */
         private fun jogarDoJogador(intent: PartidaIntent.Jogar) {
             val indice = estado.lances.size
+            val antes = estado
             aplicar(jogarLance(estado, intent.lance)) { it.aposLance(agora()) }
-            if (estado.lances.size > indice) filaDeAnalise.addLast(indice)
+            if (estado === antes) return
+            // Refazer o mesmo lance devolve a análise dele: não precisa analisar de novo
+            personalidade.aoJogar(indice, intent.lance)
+            if (personalidade.precisaAnalisar(estado, indice)) filaDeAnalise.addLast(indice)
         }
 
         /**
@@ -310,21 +340,33 @@ class PartidaViewModel
                             val antes = EstadoPartida.doHistorico(alvo.inicial, alvo.lances.take(indice), alvo.semente)
                             // Falha do motor deixa o lance sem CPL: a partida segue (doc 15 §6)
                             analisador.avaliar(antes, alvo.lances[indice]).valorOuNull()?.let {
-                                cplPorLance[indice] =
-                                    it.cpl
+                                personalidade.registrarAnalise(alvo, indice, it)
                             }
+                            avaliarDicaIgnorada(alvo, antes, indice)
                         }
                         filaDeAnalise.removeFirst()
+                        gravar()
                         publicar()
                     }
                 }
         }
 
-        /** Cancela a análise em andamento e esquece os lances a partir de [indice] (desfeitos). */
+        /** O jogador não seguiu a dica: quanto o lance da dica perdia, para comparar (doc 05 §2.3). */
+        private suspend fun avaliarDicaIgnorada(
+            alvo: EstadoPartida,
+            antes: EstadoPartida,
+            indice: Int,
+        ) {
+            val lanceDaDica = personalidade.dicaIgnorada(alvo, indice) ?: return
+            analisador.avaliar(antes, lanceDaDica).valorOuNull()?.let {
+                personalidade.registrarDicaAvaliada(alvo, indice, it.cpl)
+            }
+        }
+
+        /** Cancela a análise em andamento e tira da fila os lances a partir de [indice] (desfeitos). */
         private fun descartarAnalisesDesde(indice: Int) {
             analise?.cancel()
             analise = null
-            cplPorLance.keys.removeAll { it >= indice }
             filaDeAnalise.removeAll { it >= indice }
         }
 
@@ -340,10 +382,13 @@ class PartidaViewModel
             if (estado.resultado is ResultadoPartida.TempoEsgotado) return
             pararDePensar()
             falhaIa = false
+            val lancesAntes = estado.lances
             desfazerUm()
             // RF-04: contra a IA desfaz o par, até voltar à vez do jogador
             val ia = modo as? ModoDePartida.ContraIa
             if (ia != null && ia.ehVezDaIa(estado) && estado.lances.isNotEmpty()) desfazerUm()
+            // A personalidade é refeita do histórico; os registros desfeitos voltam se o lance for refeito
+            personalidade.desfazerAte(estado.lances.size, lancesAntes)
             descartarAnalisesDesde(estado.lances.size)
         }
 
@@ -379,6 +424,7 @@ class PartidaViewModel
             estado = EstadoPartida.doHistorico(semente = Random.nextLong())
             modo = modoDaNovaPartida(estado.semente)
             relogio = if (controle.temRelogio) Relogio.novo(controle) else null
+            personalidade.comecar(modo)
         }
 
         /**
@@ -403,6 +449,7 @@ class PartidaViewModel
             val continuar: Boolean = estadoSalvo[ARGUMENTO_CONTINUAR] ?: false
             val salva = partidaId?.let { repositorio.buscar(it) } ?: if (continuar) repositorio.emAndamento() else null
             val retomada = salva?.let { retomarPartida(it).valorOuNull() }
+            personalidade.carregarGuardado(repositorio.exercito())
             if (salva != null && retomada != null) {
                 adotar(salva, retomada)
             } else {
@@ -437,8 +484,14 @@ class PartidaViewModel
             // A partida mudou enquanto ele pensava (desfazer, nova partida): a resposta não vale mais
             if (estado !== alvo) return
             when (resposta) {
-                is Resultado.Sucesso -> aplicar(jogarLance(estado, resposta.valor)) { it.aposLance(agora()) }
-                is Resultado.Falha -> falhaIa = true
+                is Resultado.Sucesso -> {
+                    personalidade.aoJogar(estado.lances.size, resposta.valor)
+                    aplicar(jogarLance(estado, resposta.valor)) { it.aposLance(agora()) }
+                }
+
+                is Resultado.Falha -> {
+                    falhaIa = true
+                }
             }
             sincronizarRelogio()
             gravar()
@@ -463,6 +516,7 @@ class PartidaViewModel
                 salva.modo.takeUnless { it is ModoDePartida.ContraIa && nivelDe(it.nivel) == null }
                     ?: ModoDePartida.DoisJogadores
             estado = retomada
+            personalidade.retomar(salva.personalidade, modo)
             guardarId(salva.id)
             relogio =
                 if (controle.temRelogio) {
@@ -485,11 +539,13 @@ class PartidaViewModel
         /** Grava o estado atual em segundo plano, depois das gravações anteriores. */
         private fun gravar() {
             val dados = paraGravar()
+            // O exército guardado vai na mesma transação da partida (passo 42, RNF-10)
+            val exercito = personalidade.paraGravar(estado)
             viewModelScope.launch {
                 gravacoes.withLock {
                     // O id lido aqui já é o da partida nova, se uma acabou de ser iniciada
                     val id = partidaId ?: return@withLock
-                    repositorio.salvar(dados.copy(id = id))
+                    repositorio.salvar(dados.copy(id = id), exercito)
                 }
             }
         }
@@ -506,6 +562,7 @@ class PartidaViewModel
                 resultado = estado.resultado,
                 tempoBrancasMs = instante?.let { relogio?.restante(Cor.BRANCA, it) },
                 tempoPretasMs = instante?.let { relogio?.restante(Cor.PRETA, it) },
+                personalidade = personalidade.atual,
             )
         }
 
@@ -577,7 +634,9 @@ class PartidaViewModel
                 nivelIaId = ia?.let { nivelDe(it.nivel)?.id },
                 pensando = pensando,
                 falhaIa = falhaIa,
-                cplPorLance = cplPorLance.toMap(),
+                cplPorLance = personalidade.atual.cplPorLance,
+                aviso = aviso,
+                chaveDaSelecao = chaveDaSelecao,
                 dica = dica,
                 buscandoDica = buscaDaDica?.isActive == true,
                 // RF-04: só há o que desfazer se o jogador já jogou (o par sai junto)

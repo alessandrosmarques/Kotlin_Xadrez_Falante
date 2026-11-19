@@ -161,6 +161,24 @@ A qualidade do lance usa o **CPL** (perda em centipeões em relação ao melhor 
 - **Recusas desligadas.** Com `recusasLigadas = false` (opção de Q3, configurável no passo 55), a peça só reclama.
 - **Fora do escopo do decisor.** Ligar a decisão ao toque na tela e ao `JogarLance` fica para o passo 42.
 
+### 2.8 Na partida (passo 42)
+- **Registros.** O estado de cada exército é refeito do começo da partida, como a posição (RNF-12). Entram o exército do começo, os lances e os `Registro`, os fatos que não saem só dos lances:
+  - `LanceAnalisado`: a análise do lance, com a melhor avaliação e a do lance jogado;
+  - `DicaMostrada`: quem sugeriu e qual lance;
+  - `DicaAvaliada`: o CPL do lance da dica, quando o jogador jogou outro;
+  - `Recusa`.
+- **Ordem dos eventos.** O `ModeloDaPartida` aplica, a cada lance do exército, a dica seguida ou ignorada e depois a qualidade do lance (CPL). Nos lances do adversário vem o sacrifício resolvido `lances_depois` lances depois da captura; no fim, o resultado. O XP vem do `ModeloDeXp`.
+- **Sacrifício.** Compara a melhor avaliação de antes do lance que deixou a peça ser capturada com a avaliação de `lances_depois` lances depois da captura, as duas do ponto de vista do exército. A avaliação logo depois daquele lance não serve, porque o motor já conta a peça perdida. Também confere se o material voltou.
+- **Quem tem personalidade.** Contra a IA, só o exército do jogador, a partir do exército guardado. No modo local, os dois lados começam do zero e nada é guardado até os perfis (passo 53), por decisão do responsável de 19/11/2026.
+- **Exército guardado.** É gravado na mesma transação de cada lance (RNF-10). Com a partida encerrada, vai já com a regressão entre partidas; desfazer o fim recalcula sem ela. O nível da dica é o do começo da partida.
+- **Desfazer e refazer.** Desfazer tira os registros dos lances desfeitos e os guarda. Refazer **o mesmo lance** no mesmo ponto devolve a análise, a dica e a recusa dele, e o estado volta a ser exatamente o de antes, sem analisar de novo. Outro lance esquece o que foi desfeito.
+- **Toque na peça.** O `PersonalidadeEmJogo.tocar` decide se a peça obedece, reclama ou recusa:
+  - a peça que já recusou neste lance recusa de novo (RF-25);
+  - na recusa, o tabuleiro solta a peça e a faixa avisa: "Galopante recusou. Escolha outra peça.";
+  - a reclamação aparece como "Galopante resmunga, mas vai.".
+
+  O balão, o painel e a moral na tela são do passo 43.
+
 ## 3. Sabedoria
 
 ### 3.1 Níveis

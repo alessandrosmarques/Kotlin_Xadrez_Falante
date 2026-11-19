@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 /** Acesso à tabela `partida`. */
@@ -39,6 +40,7 @@ interface PartidaDao {
             motivoFim = :motivoFim,
             tempoBrancasMs = :tempoBrancasMs,
             tempoPretasMs = :tempoPretasMs,
+            personalidade = :personalidade,
             emAndamento = (:resultado IS NULL),
             encerradaEm = CASE WHEN :resultado IS NULL THEN NULL ELSE COALESCE(encerradaEm, :agora) END
         WHERE id = :id
@@ -52,8 +54,38 @@ interface PartidaDao {
         motivoFim: String?,
         tempoBrancasMs: Long?,
         tempoPretasMs: Long?,
+        personalidade: String?,
         agora: Long,
     )
+
+    /** Grava a confiança e o XP de cada personagem (insere ou substitui). */
+    @Upsert
+    suspend fun guardarPersonagens(personagens: List<PersonagemEntidade>)
+
+    /** Os personagens do exército do [perfilId]. */
+    @Query("SELECT * FROM personagem WHERE perfilId = :perfilId")
+    suspend fun personagens(perfilId: Long): List<PersonagemEntidade>
+
+    /**
+     * Grava a partida (pelo [atualizar]) e o exército na mesma transação (passo 42, RNF-10): o
+     * estado da personalidade nunca fica à frente ou atrás dos lances gravados.
+     */
+    @Transaction
+    @Suppress("LongParameterList") // Repassa as colunas do atualizar
+    suspend fun salvarComExercito(
+        id: Long,
+        lancesUci: String,
+        resultado: String?,
+        motivoFim: String?,
+        tempoBrancasMs: Long?,
+        tempoPretasMs: Long?,
+        personalidade: String?,
+        agora: Long,
+        personagens: List<PersonagemEntidade>,
+    ) {
+        atualizar(id, lancesUci, resultado, motivoFim, tempoBrancasMs, tempoPretasMs, personalidade, agora)
+        if (personagens.isNotEmpty()) guardarPersonagens(personagens)
+    }
 
     /** A partida de id [id]. */
     @Query("SELECT * FROM partida WHERE id = :id")

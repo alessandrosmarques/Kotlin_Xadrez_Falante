@@ -23,6 +23,16 @@ data class TempoNaTela(
 }
 
 /**
+ * A peça tocada reclamou ([recusou] falso: ela vai) ou recusou o lance (passo 42).
+ *
+ * @property quem o nome do personagem.
+ */
+data class AvisoDaPeca(
+    val quem: String,
+    val recusou: Boolean,
+)
+
+/**
  * O que a tela da partida mostra (fluxo unidirecional, doc 04): só leitura, montado pelo
  * [io.github.alessandrosmarques.xadrezbruxo.feature.partida.PartidaViewModel] a partir do
  * [EstadoPartida]. Nenhuma regra é calculada aqui; os valores vêm prontos do domínio.
@@ -38,8 +48,10 @@ data class TempoNaTela(
  * @property pensando o computador está pensando no lance: o tabuleiro fica travado.
  * @property falhaIa o motor não respondeu; a tela oferece tentar de novo.
  * @property cplPorLance perda em centipeões de cada lance do jogador já analisado, pelo índice do
- *   lance na partida (passo 34). Ainda não aparece na tela: alimenta a personalidade no passo 42.
+ *   lance na partida (passo 34). Não aparece na tela: alimenta a personalidade (passo 42).
  * @property dica a última dica, até o próximo lance (passo 41).
+ * @property aviso a peça tocada reclamou ou recusou (passo 42); some no próximo toque ou lance.
+ * @property chaveDaSelecao muda quando a tela precisa soltar a peça selecionada (recusa).
  * @property buscandoDica a peça está pensando na dica (o motor responde em até 1 s).
  */
 data class PartidaUiState(
@@ -62,6 +74,8 @@ data class PartidaUiState(
     val cplPorLance: Map<Int, Int> = emptyMap(),
     val dica: DicaNaTela? = null,
     val buscandoDica: Boolean = false,
+    val aviso: AvisoDaPeca? = null,
+    val chaveDaSelecao: Int = 0,
 ) {
     /** Lances completos, como no placar (um de cada lado conta como um). */
     val lancesCompletos: Int

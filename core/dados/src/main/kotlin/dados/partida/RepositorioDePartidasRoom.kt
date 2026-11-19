@@ -6,6 +6,11 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.PartidaSalva
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResumoDePartida
+import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.FormatoDaPersonalidade
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ConfiancaDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.sabedoria.XpDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -51,20 +56,28 @@ class RepositorioDePartidasRoom(
                 iniciadaEm = agora(),
                 encerradaEm = null,
                 emAndamento = partida.resultado == null,
+                personalidade = partida.personalidade?.let(FormatoDaPersonalidade::escrever),
             ),
         )
 
-    override suspend fun salvar(partida: PartidaSalva) {
-        dao.atualizar(
+    override suspend fun salvar(
+        partida: PartidaSalva,
+        exercito: ExercitoSalvo?,
+    ) {
+        dao.salvarComExercito(
             id = partida.id,
             lancesUci = partida.lances.joinToString(" "),
             resultado = partida.resultado?.notacaoPgn,
             motivoFim = partida.resultado?.codigo,
             tempoBrancasMs = partida.tempoBrancasMs,
             tempoPretasMs = partida.tempoPretasMs,
+            personalidade = partida.personalidade?.let(FormatoDaPersonalidade::escrever),
             agora = agora(),
+            personagens = exercito?.paraLinhas().orEmpty(),
         )
     }
+
+    override suspend fun exercito(): ExercitoSalvo? = dao.personagens(PERFIL_PADRAO).paraExercito()
 
     override suspend fun buscar(id: Long): PartidaSalva? = dao.buscar(id)?.paraDominio()
 
@@ -73,6 +86,23 @@ class RepositorioDePartidasRoom(
     override fun existeEmAndamento(): Flow<Boolean> = dao.existeEmAndamento()
 
     override fun listar(): Flow<List<ResumoDePartida>> = dao.listar().map { linhas -> linhas.map { it.paraResumo() } }
+}
+
+/** O exército como linhas da tabela `personagem`, no perfil padrão. */
+internal fun ExercitoSalvo.paraLinhas(): List<PersonagemEntidade> =
+    IdPersonagem.TODOS.map { PersonagemEntidade(PERFIL_PADRAO, it.codigo, confianca.de(it), xp.de(it)) }
+
+/**
+ * As linhas como exército, ou `null` se não há um completo (nenhum ainda, ou banco restaurado com
+ * personagem faltando ou desconhecido): o jogo começa um exército novo em vez de travar.
+ */
+internal fun List<PersonagemEntidade>.paraExercito(): ExercitoSalvo? {
+    val porPersonagem = mapNotNull { linha -> IdPersonagem.doCodigo(linha.idPeca)?.let { it to linha } }.toMap()
+    if (porPersonagem.keys != IdPersonagem.TODOS.toSet()) return null
+    return ExercitoSalvo(
+        ConfiancaDoExercito(porPersonagem.mapValues { it.value.confianca }),
+        XpDoExercito(porPersonagem.mapValues { it.value.xp.coerceAtLeast(0) }),
+    )
 }
 
 /** Linha da tabela como [ResumoDePartida]. */
@@ -99,6 +129,7 @@ internal fun PartidaEntidade.paraDominio(): PartidaSalva =
         tempoBrancasMs = tempoBrancasMs,
         tempoPretasMs = tempoPretasMs,
         modo = modoDePartida(),
+        personalidade = personalidade?.let(FormatoDaPersonalidade::ler),
     )
 
 /**

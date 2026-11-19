@@ -108,6 +108,22 @@ class MigracoesTest {
     }
 
     @Test
+    fun `deve acrescentar a personalidade vazia e a tabela do exercito na versao 4`() {
+        // Dado: uma partida da versão 3
+        ajudante.createDatabase(3).apply { execSQL(inserirV1("-")) }.close()
+
+        // Quando
+        val v4 = ajudante.runMigrationsAndValidate(4, listOf(MIGRACAO_3_4))
+
+        // Então: a partida continua lá, sem personalidade, e o exército começa vazio
+        val linhas = v4.textos("SELECT lancesUci || '|' || IFNULL(personalidade, 'NULL') FROM partida")
+        val personagens = v4.textos("SELECT COUNT(*) FROM personagem")
+        v4.close()
+        linhas shouldContainExactly listOf("e2e4 e7e5|NULL")
+        personagens shouldContainExactly listOf("0")
+    }
+
+    @Test
     fun `deve haver migracao da versao 1 ate a atual`() {
         ajudante.createDatabase(1).close()
 
