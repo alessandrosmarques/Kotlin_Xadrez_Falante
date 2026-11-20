@@ -9,14 +9,25 @@ plugins {
 
 android {
     namespace = "io.github.alessandrosmarques.xadrezbruxo.dialogo"
+    // Os áudios de exemplo do teste do reprodutor (passo 50) ficam só nos testes, nunca no APK
+    testOptions.unitTests.isIncludeAndroidResources = true
+    sourceSets.getByName("test").assets.srcDir("src/test/assets")
 }
 
 dependencies {
     implementation(project(":core:dominio"))
     implementation(libs.kotlinx.serialization.json)
+
+    // O reprodutor com os assets e o MediaPlayer de verdade, na JVM (passo 50)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.junit)
+    testImplementation(libs.junit4)
+    testRuntimeOnly(libs.junit.vintage.engine)
 }
 
 // O teste do banco lê os JSON direto da pasta: mudar uma fala tem de rodar o teste de novo
 tasks.withType<Test>().configureEach {
     inputs.files(fileTree("src/main/assets/falas")).withPropertyName("bancoDeFalas")
+    // O Robolectric mexe em internos do JDK que o JDK 17+ fecha por padrão (ver ConvencaoAndroidCompose)
+    jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED", "--add-opens=java.base/java.io=ALL-UNNAMED")
 }

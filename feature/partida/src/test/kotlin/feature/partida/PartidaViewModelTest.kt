@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorSomenteTexto
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
@@ -64,6 +65,7 @@ class PartidaViewModelTest {
         pedirDicaDeTeste(),
         requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
         FalasDeTeste(),
+        ReprodutorSomenteTexto,
     )
 
     private fun lance(

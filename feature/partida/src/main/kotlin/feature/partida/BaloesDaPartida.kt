@@ -4,6 +4,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FrequenciaDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.MemoriaDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.PedidoDeFala
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorDeFala
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ValorDaVariavel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EstadoPartida
@@ -30,6 +31,7 @@ import kotlinx.coroutines.launch
  */
 internal class BaloesDaPartida(
     private val falas: Falas,
+    private val reprodutor: ReprodutorDeFala,
     private val escopo: CoroutineScope,
     private val comPersonalidade: (Cor) -> Boolean,
     private val aoMudar: () -> Unit,
@@ -61,7 +63,7 @@ internal class BaloesDaPartida(
         val fala = falas.selecionar(pedido, frequencia, memoria) ?: return
         memoria = memoria.lembrar(quem, fala.id)
         val antes = fila.atual
-        fila = fila.oferecer(BalaoNaTela(fala.id, fala.texto, casa, fala.situacao, ++numero))
+        fila = fila.oferecer(BalaoNaTela(fala.id, fala.texto, casa, fala.situacao, ++numero, fala.textoDoAudio))
         if (fila.atual !== antes) contarTempo()
     }
 
@@ -147,12 +149,23 @@ internal class BaloesDaPartida(
     /** Desfazer ou nova partida: o que se falava não vale mais. */
     fun limpar() {
         tempo?.cancel()
+        reprodutor.parar()
         fila = FilaDeBaloes()
     }
 
+    /**
+     * O balão da tela mudou: o áudio da fala nova toca (ou o antigo para) e o tempo de leitura
+     * começa a contar.
+     */
     private fun contarTempo() {
         tempo?.cancel()
-        val balao = fila.atual ?: return
+        val novo = fila.atual
+        if (novo == null) {
+            reprodutor.parar()
+            return
+        }
+        val balao = novo.copy(comAudio = reprodutor.tocar(novo.id))
+        fila = fila.copy(atual = balao)
         tempo =
             escopo.launch {
                 delay(balao.duracaoMs)

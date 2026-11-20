@@ -132,6 +132,16 @@ Na v1, a interface `ReprodutorDeFala` tem duas implementações:
 
 A escolha segue a configuração "Áudio das falas" (DataStore, desligada por padrão).
 
+**Implementado (passo 50).**
+- **No domínio** (`dominio.fala`): a interface `ReprodutorDeFala`, com `tocar(id)` e `parar()`, e o `ReprodutorSomenteTexto`.
+- **No `:core:dialogo`** (`dialogo.audio`):
+  - `ReprodutorAudioIndexado`: toca `audio/<idioma>/<id>.ogg` quando o áudio está ligado e o arquivo existe;
+  - `FonteDeAudioNosAssets`: lê a lista de cada pasta uma vez, e arquivo ausente nunca é erro;
+  - `TocadorAndroid`: `MediaPlayer` com `USAGE_GAME` e `CONTENT_TYPE_SPEECH`, foco de áudio passageiro (outro app só abaixa o som) e nada no silencioso ou no vibrar. O arquivo que não abre não derruba o app.
+- **Nos balões:** quando o áudio toca, o balão mostra o `textoAudio` (ADR-007) e o tempo de leitura conta sobre ele. A fala interrompida para o áudio.
+- **Configuração:** o `ModuloDialogo` liga o reprodutor com o áudio **desligado**, o padrão da v1. A configuração "Áudio das falas" entra no passo 55.
+- **Para ganhar voz:** basta pôr os `.ogg` em `core/dialogo/src/main/assets/audio/pt-BR/`, com o id da fala no nome. O `.ogg` não é comprimido no APK, por isso o `openFd` funciona.
+
 ### TTS (Android `TextToSpeech`) — depois da v1
 Entra como uma terceira implementação (`ReprodutorTts`), sem mudar quem chama.
 - Inicializar uma vez no `Application` (lazy), com `OnInitListener`; checar `isLanguageAvailable(Locale)`.
