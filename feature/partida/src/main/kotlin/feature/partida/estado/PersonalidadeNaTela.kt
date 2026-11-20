@@ -3,7 +3,6 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.FaixaDeComportamento
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
-import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.SituacaoDoEncerramento
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
@@ -74,7 +73,7 @@ data class PecaNoResumo(
  *
  * @property pecas na ordem do domínio: quem subiu de nível, depois quem ganhou mais XP.
  * @property quemFala o nome de quem faz a fala de encerramento.
- * @property nivelDaFala o nível novo, quando a fala é da subida de nível.
+ * @property fala o texto da fala de encerramento, do banco de falas (passo 48), ou `null` sem fala.
  */
 data class ResumoNaTela(
     val cor: Cor,
@@ -82,6 +81,5 @@ data class ResumoNaTela(
     val moralDepois: Int,
     val pecas: List<PecaNoResumo>,
     val quemFala: String,
-    val situacaoDaFala: SituacaoDoEncerramento,
-    val nivelDaFala: Int,
+    val fala: String?,
 )

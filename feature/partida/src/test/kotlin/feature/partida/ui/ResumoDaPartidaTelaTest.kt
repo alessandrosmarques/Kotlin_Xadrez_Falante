@@ -13,7 +13,6 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PecaNoResumo
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.ResumoNaTela
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
-import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.SituacaoDoEncerramento
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.CoresXadrezBruxo
@@ -49,8 +48,7 @@ class ResumoDaPartidaTelaTest {
                     PecaNoResumo("Cabrito", TipoPeca.PEAO, rosto, 60, 52, 13, 1, 1, sobreviveu = false),
                 ),
             quemFala = "Sir Diagonal",
-            situacaoDaFala = SituacaoDoEncerramento.SUBIU_NIVEL,
-            nivelDaFala = 2,
+            fala = "Nível 2. Como era de esperar.",
         )
 
     // Referência gravada no Windows, CI no Linux: 1 % tolera a suavização das bordas e do texto
@@ -60,7 +58,7 @@ class ResumoDaPartidaTelaTest {
     fun `deve mostrar a fala, a moral, a subida e cada peca para o leitor de tela`() {
         compose.setContent { XadrezBruxoTheme { ResumoDaPartidaTela(resumo, comCor = false) } }
 
-        compose.onNodeWithText("“Subi para o nível 2! Agora enxergo mais longe.”").assertExists()
+        compose.onNodeWithText("“Nível 2. Como era de esperar.”").assertExists()
         compose.onNodeWithText("— Sir Diagonal").assertExists()
         compose.onNodeWithText("Moral 60% → 68%").assertExists()
         compose.onNodeWithText("★ Sir Diagonal subiu para o nível 2!").assertExists()

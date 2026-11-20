@@ -3,6 +3,7 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 import androidx.lifecycle.SavedStateHandle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.FalhaDoMotor
@@ -56,6 +57,7 @@ class PartidaViewModelContraIaTest {
             AnalisadorFalso(),
             pedirDicaDeTeste(),
             requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
+            FalasDeTeste(),
         ).also {
             if (visivel) it.processar(PartidaIntent.Retomar)
         }

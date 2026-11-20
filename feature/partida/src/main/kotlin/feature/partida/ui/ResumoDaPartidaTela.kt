@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.R
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PecaNoResumo
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.ResumoNaTela
-import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.SituacaoDoEncerramento
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.PecaXadrezBruxo
@@ -114,16 +113,10 @@ private fun TituloDoResumo(
 
 @Composable
 private fun FalaDeEncerramento(resumo: ResumoNaTela) {
-    val fala =
-        when (resumo.situacaoDaFala) {
-            SituacaoDoEncerramento.SUBIU_NIVEL -> stringResource(R.string.resumo_fala_subiu_nivel, resumo.nivelDaFala)
-            SituacaoDoEncerramento.VITORIA -> stringResource(R.string.resumo_fala_vitoria)
-            SituacaoDoEncerramento.DERROTA -> stringResource(R.string.resumo_fala_derrota)
-            SituacaoDoEncerramento.EMPATE -> stringResource(R.string.resumo_fala_empate)
-        }
+    val fala = resumo.fala ?: return
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            fala,
+            "“$fala”",
             style = MaterialTheme.typography.bodyLarge,
             fontStyle = FontStyle.Italic,
             color = MaterialTheme.colorScheme.onSurface,

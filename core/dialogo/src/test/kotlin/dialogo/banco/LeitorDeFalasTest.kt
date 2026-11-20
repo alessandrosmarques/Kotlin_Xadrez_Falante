@@ -1,5 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.dialogo.banco
 
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
