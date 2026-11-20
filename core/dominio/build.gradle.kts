@@ -17,7 +17,7 @@ dependencies {
 
 // Simulação de balanceamento (passo 45): centenas de partidas simuladas com a personalidade ligada.
 // Fora do `test` (leva minutos); o relatório sai em build/simulacao/relatorio-balanceamento.md.
-val simularBalanceamento by tasks.registering(Test::class) {
+tasks.register<Test>("simularBalanceamento") {
     description = "Simula partidas com a personalidade e gera o relatório de balanceamento (passo 45)."
     group = "verification"
     val teste = sourceSets["test"]

@@ -31,3 +31,15 @@ tasks.withType<Test>().configureEach {
     // O Robolectric mexe em internos do JDK que o JDK 17+ fecha por padrão (ver ConvencaoAndroidCompose)
     jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED", "--add-opens=java.base/java.io=ALL-UNNAMED")
 }
+
+// Roteiro de gravação e cobertura de áudio das falas (passo 51, doc 06): em build/roteiro/
+tasks.register<GerarRoteiroDeAudioTask>("gerarRoteiroDeAudio") {
+    description = "Gera falas-roteiro.csv (Excel) e cobertura-audio.md a partir do banco de falas (passo 51)."
+    group = "falas"
+    val assetsPrincipais = layout.projectDirectory.dir("src/main/assets")
+    falas.set(assetsPrincipais.dir("falas"))
+    assets.set(assetsPrincipais)
+    audios.from(fileTree(assetsPrincipais.dir("audio")))
+    roteiro.set(layout.buildDirectory.file("roteiro/falas-roteiro.csv"))
+    cobertura.set(layout.buildDirectory.file("roteiro/cobertura-audio.md"))
+}
