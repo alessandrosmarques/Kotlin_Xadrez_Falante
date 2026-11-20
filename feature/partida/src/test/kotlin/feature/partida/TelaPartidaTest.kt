@@ -24,6 +24,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonic
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.TAG_CARTAO_RESULTADO
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.CarregadorDeCatalogos
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Posicao
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.GeometriaTabuleiro
@@ -57,6 +58,7 @@ class TelaPartidaTest {
             requireNotNull(CarregadorDeBalanceamento.doRecurso().valorOuNull()),
             AnalisadorFalso(),
             pedirDicaDeTeste(),
+            requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
         )
 
     @Before

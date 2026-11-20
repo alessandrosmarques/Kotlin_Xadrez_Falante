@@ -9,6 +9,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonico
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.CarregadorDeCatalogos
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
 import io.github.alessandrosmarques.xadrezbruxo.testes.ExtensaoDispatcherPrincipal
 import io.kotest.matchers.maps.shouldBeEmpty
@@ -43,6 +44,7 @@ class PartidaViewModelCplTest {
             balanceamento,
             analisador,
             pedirDicaDeTeste(),
+            requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
         ).also { if (visivel) it.processar(PartidaIntent.Retomar) }
 
     private fun PartidaViewModel.jogar(vararg ucis: String) {

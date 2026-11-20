@@ -10,6 +10,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.ResultadoDoGesto
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.SelecaoDeLance
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Posicao
@@ -29,6 +30,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Tabuleiro
  * @param aoSelecionar avisa a peça selecionada (ou `null`, seleção solta) a cada troca: a peça
  *   tocada pode oferecer uma dica (passo 41) ou recusar (passo 42).
  * @param chaveDaSelecao quando muda, a seleção é solta (a peça tocada recusou o lance).
+ * @param rostos o rosto de cada peça com personalidade (passo 43); as outras usam o do wireframe.
  */
 @Composable
 fun TabuleiroDaPartida(
@@ -41,12 +43,13 @@ fun TabuleiroDaPartida(
     animacoesReduzidas: Boolean = false,
     aoSelecionar: (Casa?) -> Unit = {},
     chaveDaSelecao: Int = 0,
+    rostos: Map<Casa, ExpressaoBase> = emptyMap(),
 ) {
     var selecao by remember(posicao, interativo, chaveDaSelecao) { mutableStateOf(SelecaoDeLance()) }
     // Fica fora do remember(posicao): o lance muda a posição, e a animação precisa sobreviver a isso
     var movimento by remember { mutableStateOf<MovimentoTabuleiro?>(null) }
     val vibracao = LocalHapticFeedback.current
-    val pecas = remember(posicao) { pecasDaPosicao(posicao) }
+    val pecas = remember(posicao, rostos, girado) { pecasDaPosicao(posicao, rostos, girado) }
 
     fun mudar(nova: SelecaoDeLance) {
         if (nova.origem != selecao.origem) aoSelecionar(nova.origem)

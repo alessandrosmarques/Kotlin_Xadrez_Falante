@@ -44,6 +44,21 @@ Versão 0.1, 03/11/2026, aguardando aprovação. Mostra a Italiana após 1.e4 e5
 | Painel da peça | retrato, nome do personagem, identidade (casa de origem), sotaque, confiança (barra vermelha quando baixa e rótulo de humor), sabedoria em 5 estrelas, XP do nível | RF-20, RF-21, RF-26, RF-27, RF-40 |
 | Ações | Dica (destacada), Desfazer, Empate, Desistir, Voz (a Dica entrou no passo 41; no botão compacto o texto encolhe para caber, sem cortar) | RF-04, RF-05, RF-30, RF-34 |
 
+**Implementado (passo 43).**
+- **Barra do adversário:** com o avatar do computador, o rei dele num círculo.
+- **Barra do jogador:** com a moral do exército em azul caneta e a porcentagem.
+- **Painel da peça** (`PainelDaPecaTela`), da última peça tocada, inclusive a que recusou:
+  - retrato com o rosto do humor;
+  - nome, identidade e sotaque;
+  - confiança efetiva em barra, vermelha na desconfiada e na rebelde, azul na neutra e verde na leal, com o rótulo do humor;
+  - estrelas de sabedoria e XP até o próximo nível;
+  - para o leitor de tela, uma frase só.
+- **Tabuleiro:** cada peça com personalidade tem o rosto do temperamento modulado pelo humor.
+- **Espaço:** o espaço entre os blocos ficou mais curto para tudo caber sem rolar no `Pixel_7`; a tela rola em aparelhos baixos ou com fonte grande.
+- **Tabuleiro parado:** o conteúdo é alinhado pelo topo e a faixa tem sempre um espaço reservado. Antes, ao aparecer o painel da peça ou a faixa, o tabuleiro centralizado pulava sob o dedo do jogador; achado no emulador.
+- **Captura de referência:** `feature/partida/src/test/screenshots/painel-da-peca.png`.
+- **Fora da v1 ou para depois:** o balão de fala sobre o tabuleiro chega com as falas (passo 46), e o botão "Voz" fica fora da v1 (sem voz, ADR-007). O aviso de recusa é a faixa escura.
+
 Cores de apoio, usadas só na interface e com moderação: amarelo `#D4A63A` (seleção, XP, estrelas, Dica), vermelho `#B9533F` (confiança baixa, captura) e verde `#6E9A5B` (confiança alta, reservado).
 
 Os nomes ("Galopante", "Arquimago") e os números são só exemplos. Os textos reais vão para `strings.xml` e para o banco de falas.

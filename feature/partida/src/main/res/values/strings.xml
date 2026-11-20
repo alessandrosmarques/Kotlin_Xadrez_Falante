@@ -12,6 +12,24 @@
     <!-- Obediência (passo 42): %1$s é o nome do personagem. O balão e as falas chegam nos passos 43 e 46 -->
     <string name="partida_peca_recusou">%1$s recusou. Escolha outra peça.</string>
     <string name="partida_peca_reclamou">%1$s resmunga, mas vai.</string>
+    <!-- Personalidade na tela (passo 43) -->
+    <string name="partida_moral">Moral do exército</string>
+    <string name="partida_moral_valor">%1$d%%</string>
+    <string name="painel_identidade">%1$s · sotaque %2$s</string>
+    <string name="painel_confianca">Confiança</string>
+    <string name="painel_confianca_valor">%1$d · %2$s</string>
+    <string name="painel_sabedoria">Sabedoria</string>
+    <string name="painel_nivel">nível %1$d</string>
+    <string name="painel_xp">XP</string>
+    <string name="painel_xp_valor">%1$d / %2$d</string>
+    <string name="painel_xp_maximo">%1$d · nível máximo</string>
+    <!-- Para leitores de tela: nome, confiança, humor, nível e XP -->
+    <string name="painel_descricao">%1$s: confiança %2$d, %3$s; sabedoria nível %4$d; %5$d de XP</string>
+    <string name="humor_confiante">confiante</string>
+    <string name="humor_neutro">neutro</string>
+    <string name="humor_desconfiado">desconfiado</string>
+    <string name="humor_bravo">bravo</string>
+    <string name="humor_com_medo">com medo</string>
     <!-- Avisos da dica: %1$s é a casa (c2) -->
     <string name="aviso_peca_ameacada">Cuidado: a peça em %1$s está atacada e sem defesa.</string>
     <string name="aviso_contra_garfo">Cuidado com o garfo da peça em %1$s.</string>

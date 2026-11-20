@@ -1,10 +1,16 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui
 
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Posicao
 import io.github.alessandrosmarques.xadrezbruxo.regras.notacao.Fen
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Boca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Expressao
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Pose
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Sobrancelha
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.CasaTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Deslocamento
 import io.kotest.matchers.nulls.shouldBeNull
@@ -71,5 +77,49 @@ class ConversaoTabuleiroTest {
             listOf(Deslocamento(casa("e1"), casa("g1")), Deslocamento(casa("h1"), casa("f1")))
         movimentoDe(pretas, lance(pretas, "e8c8"), porArrasto = true, numero = 1).deslocamentos shouldBe
             listOf(Deslocamento(casa("e8"), casa("c8"), deslizar = false), Deslocamento(casa("a8"), casa("d8")))
+    }
+
+    @Test
+    fun `deve desenhar o rosto da personalidade e o do wireframe nas outras pecas`() {
+        // O aventureiro olha para a frente: para cima se está embaixo, para baixo se está em cima
+        val aventureiro = ExpressaoBase("nenhuma", "sorriso", "baixo", "frente", palpebra = false, suor = false)
+        val bravo = ExpressaoBase("bravo", "careta", "cintura", "centro", palpebra = false, suor = true)
+        val inicial = Posicao.inicial()
+
+        val pecas = pecasDaPosicao(inicial, mapOf(Casa.de(1, 0) to aventureiro, Casa.de(4, 0) to bravo))
+        val giradas = pecasDaPosicao(inicial, mapOf(Casa.de(1, 0) to aventureiro), girado = true)
+
+        pecas.single { it.coluna == 1 && it.fileira == 0 }.expressao.olharY shouldBe -0.6f
+        giradas.single { it.coluna == 1 && it.fileira == 0 }.expressao.olharY shouldBe 0.6f
+        pecas.single { it.coluna == 4 && it.fileira == 0 }.expressao shouldBe
+            Expressao(sobrancelha = Sobrancelha.BRAVO, boca = Boca.CARETA, pose = Pose.CINTURA, suor = true)
+        pecas.single { it.coluna == 3 && it.fileira == 7 }.expressao shouldBe
+            Expressao.doWireframe(FiguraPeca.DAMA, LadoPeca.PRETO)
+    }
+
+    @Test
+    fun `deve converter todo codigo do catalogo para o desenho`() {
+        ExpressaoBase.SOBRANCELHAS.forEach {
+            ExpressaoBase(
+                it,
+                "sorriso",
+                "baixo",
+                "centro",
+                false,
+                false,
+            ).paraDesenho(true)
+        }
+        ExpressaoBase.BOCAS.forEach { ExpressaoBase("nenhuma", it, "baixo", "centro", false, false).paraDesenho(true) }
+        ExpressaoBase.POSES.forEach {
+            ExpressaoBase(
+                "nenhuma",
+                "sorriso",
+                it,
+                "centro",
+                false,
+                false,
+            ).paraDesenho(true)
+        }
+        ExpressaoBase("nenhuma", "o", "acima", "inquieto", true, false).paraDesenho(false).boca shouldBe Boca.O
     }
 }

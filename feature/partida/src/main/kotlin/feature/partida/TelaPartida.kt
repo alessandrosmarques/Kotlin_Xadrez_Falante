@@ -2,11 +2,16 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +42,7 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.DialogoDesist
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.DialogoEmpate
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.FaixaDeLances
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.IconeMenu
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.PainelDaPecaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.PainelJogador
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.TabuleiroDaPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.textoDaDica
@@ -60,7 +66,13 @@ const val TAG_DICA = "dica"
 const val TAG_FALHA_IA = "falha-ia"
 
 /** Espaço interno da faixa de resultado. */
-private val RespiroDaFaixa = 12.dp
+private val RespiroDaFaixa = 8.dp
+
+/**
+ * Espaço sempre reservado para a faixa sob o tabuleiro: ela aparece e some (recusa, dica,
+ * resultado), e o tabuleiro não pode pular sob o dedo do jogador quando isso acontece.
+ */
+private val AlturaDaFaixa = 44.dp
 
 /**
  * Tela da partida, ligada ao [PartidaViewModel]. O relógio só corre com a tela visível: ao ir
@@ -110,10 +122,14 @@ fun ConteudoDaPartida(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 .safeDrawingPadding()
-                .padding(Medidas.margemTela)
+                // Em tela baixa (ou fonte grande) o painel da peça e as ações continuam alcançáveis
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Medidas.margemTela, vertical = Medidas.espacoItem)
                 // As testTags viram resource-id: o Macrobenchmark acha o tabuleiro de fora do app
                 .semantics { testTagsAsResourceId = true },
-        verticalArrangement = Arrangement.spacedBy(Medidas.espacoItem, Alignment.CenterVertically),
+        // Espaço curto entre os blocos: com o painel da peça, a tela inteira cabe sem rolar (wireframe).
+        // Alinhado pelo topo: o painel da peça e a faixa aparecem e somem, e o tabuleiro não pode pular
+        verticalArrangement = Arrangement.spacedBy(Medidas.espacoItem / 2, Alignment.Top),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -122,10 +138,10 @@ fun ConteudoDaPartida(
         }
         FaixaDeLances(estado.lancesSan)
         Tabuleiro(estado, onIntent)
-        estado.resultado?.let { FaixaDeAviso(textoDoResultado(it), TAG_RESULTADO) }
-        if (estado.resultado == null) FaixaDaDica(estado)
+        EspacoDaFaixa(estado)
         if (estado.falhaIa && estado.resultado == null) AvisoDeFalhaDaIa { onIntent(PartidaIntent.TentarDeNovo) }
-        Painel(estado, embaixo)
+        Painel(estado, embaixo, comMoral = true)
+        estado.personalidade.painel?.let { PainelDaPecaTela(it) }
         Acoes(
             estado = estado,
             aoDesfazer = { onIntent(PartidaIntent.Desfazer) },
@@ -137,6 +153,15 @@ fun ConteudoDaPartida(
     }
     if (mostrarCartao) DialogoDeResultado(estado, onIntent, onVoltar, aoFechar = { mostrarCartao = false })
     Dialogos(dialogo.takeIf { estado.resultado == null }, estado, onIntent, aoFechar = { dialogo = null })
+}
+
+/** A faixa sob o tabuleiro (resultado, recusa, dica), num espaço sempre reservado. */
+@Composable
+private fun EspacoDaFaixa(estado: PartidaUiState) {
+    Box(Modifier.fillMaxWidth().heightIn(min = AlturaDaFaixa), contentAlignment = Alignment.Center) {
+        estado.resultado?.let { FaixaDeAviso(textoDoResultado(it), TAG_RESULTADO) }
+        if (estado.resultado == null) FaixaDaDica(estado)
+    }
 }
 
 /** Cartão de resultado sobre a tela; fechar (ou "Ver tabuleiro") deixa a posição final à vista. */
@@ -204,6 +229,7 @@ private fun Painel(
     estado: PartidaUiState,
     cor: Cor,
     modifier: Modifier = Modifier,
+    comMoral: Boolean = false,
 ) {
     val daVez = estado.resultado == null && estado.vez == cor
     val ehIa = estado.corDaIa == cor
@@ -216,6 +242,8 @@ private fun Painel(
         modifier = modifier,
         nivelIa = estado.nivelIaId?.takeIf { ehIa }?.let { nomeDoNivelIa(it) },
         pensando = ehIa && estado.pensando,
+        // A moral fica no painel de baixo, do lado de quem segura o aparelho (wireframe)
+        moral = estado.personalidade.moral.takeIf { comMoral },
     )
 }
 
@@ -233,6 +261,7 @@ private fun Tabuleiro(
         aoJogar = { lance -> onIntent(PartidaIntent.Jogar(lance)) },
         aoSelecionar = { casa -> onIntent(PartidaIntent.SelecionarPeca(casa)) },
         chaveDaSelecao = estado.chaveDaSelecao,
+        rostos = estado.personalidade.rostos,
     )
 }
 
@@ -284,7 +313,8 @@ private fun FaixaDeAviso(
                 .background(MaterialTheme.colorScheme.onBackground, MaterialTheme.shapes.medium)
                 .padding(horizontal = Medidas.margemTela, vertical = RespiroDaFaixa)
                 .testTag(tag),
-        style = MaterialTheme.typography.bodyLarge,
+        // Letra média: o aviso cabe numa linha e não empurra as ações para fora da tela
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.surface,
         textAlign = TextAlign.Center,
     )

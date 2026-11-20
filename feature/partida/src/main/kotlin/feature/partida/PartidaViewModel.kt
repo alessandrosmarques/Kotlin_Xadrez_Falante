@@ -31,6 +31,8 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaUi
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.TempoNaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraUiState
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.Catalogos
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.obediencia.Obediencia
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
@@ -109,6 +111,7 @@ private const val INTERVALO_DO_RELOGIO_MS = 100L
 @HiltViewModel
 class PartidaViewModel
     @Inject
+    @Suppress("LongParameterList") // O Hilt injeta cada colaborador da partida
     constructor(
         private val estadoSalvo: SavedStateHandle,
         private val repositorio: RepositorioDePartidas,
@@ -117,6 +120,7 @@ class PartidaViewModel
         private val balanceamento: Balanceamento,
         private val analisador: AnalisadorDeLances,
         private val pedirDica: PedirDica,
+        catalogos: Catalogos,
     ) : ViewModel() {
         private val jogarLance = JogarLance()
         private val desfazerLance = DesfazerLance()
@@ -124,6 +128,10 @@ class PartidaViewModel
         private val retomarPartida = RetomarPartida(jogarLance)
 
         private val personalidade = PersonalidadeDaTela(balanceamento.personalidade)
+        private val retrato = RetratoDaPersonalidade(balanceamento.personalidade, catalogos)
+
+        // A última peça tocada fica no painel (passo 43), inclusive a que recusou
+        private var quemNoPainel: Pair<Cor, IdPersonagem>? = null
         private var aviso: AvisoDaPeca? = null
         private var chaveDaSelecao = 0
         private var pecaSelecionada: Casa? = null
@@ -263,6 +271,7 @@ class PartidaViewModel
             aviso = null
             if (casa == null) return
             val reacao = personalidade.tocar(estado, casa)
+            reacao?.let { quemNoPainel = estado.posicao.vez to it.quem }
             when (reacao?.obediencia) {
                 Obediencia.RECUSA -> {
                     // O jogador continua na vez e escolhe outra peça (ADR-004): o tabuleiro solta esta
@@ -637,6 +646,7 @@ class PartidaViewModel
                 cplPorLance = personalidade.atual.cplPorLance,
                 aviso = aviso,
                 chaveDaSelecao = chaveDaSelecao,
+                personalidade = retrato.naTela(personalidade.atual, estado, quemNoPainel),
                 dica = dica,
                 buscandoDica = buscaDaDica?.isActive == true,
                 // RF-04: só há o que desfazer se o jogador já jogou (o par sai junto)
