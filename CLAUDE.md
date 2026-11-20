@@ -1,6 +1,6 @@
 # CLAUDE.md — XadrezBruxo
 
-Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M4 (falas, Etapa 5, passos 46–51) em andamento — Etapas 0–4 concluídas (o passo 43 ainda espera o teste com 3 pessoas); feito o esquema das falas validado no CI (passo 46); próximo, banco de falas pt-BR (passo 47) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
+Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M4 (falas, Etapa 5, passos 46–51) em andamento — Etapas 0–4 concluídas (o passo 43 ainda espera o teste com 3 pessoas); feitos o esquema das falas validado no CI (passo 46) e o banco pt-BR com 287 falas (passo 47, falta a revisão da amostra pelo responsável); próximo, seleção da fala (passo 48) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
 
 ## Leia antes de trabalhar
 - Índice e glossário: [docs/00-indice.md](docs/00-indice.md)

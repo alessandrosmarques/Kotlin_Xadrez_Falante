@@ -45,6 +45,20 @@ Situações: `dica`, `recusa`, `reclamacao`, `captura_feita`, `capturado`, `aler
 - Frequência configurável (RF-34): pouca = só prioridade ≥ 4; normal = ≥ 2; muita = todas.
 - Validação no CI: todo JSON segue o esquema, ids únicos e coerentes com o sotaque e a situação, toda situação tem ≥ 3 frases, só variáveis conhecidas, e `textoAudio` existe quando há variável.
 
+### Banco pt-BR (passo 47)
+- **Tamanho.** Um arquivo por sotaque do catálogo (`carioca`, `nordestino`, `gaucho`, `mineiro`, `caipira`, `italiano`, `ingles`), com 41 falas cada, 287 no total. São 3 por situação e mais 2 do temperamento de algum personagem daquele sotaque: uma dica e uma recusa. O teste do banco exige um arquivo por sotaque ativo.
+- **Tom.** Satírico e carinhoso:
+  - o sotaque aparece no vocabulário ("bah", "uai", "oxente", "mermão", "cumpadi", "mamma mia", "my dear");
+  - não há palavrão, nem disfarçado;
+  - nenhuma piada ridiculariza a origem, a classe ou o jeito de falar (R6).
+
+  O "r" puxado do caipira ficou fora da grafia, porque "porrrta" lia como palavrão.
+- **Variáveis.**
+  - Dica, captura, ameaça, tática, promoção e subida de nível usam variáveis, sempre com `textoAudio`.
+  - A `{tatica}` vem sem artigo na frente ("olha aí: {tatica}!"), porque o nome da tática pode ser masculino ou feminino.
+  - O `{jogador}` ainda não é usado; ele entra com os perfis (passo 53).
+- **Revisão.** O responsável revisa uma amostra de cada sotaque, o critério do passo 47. Corrigir a grafia mantém o id; uma frase com outro sentido ganha id novo.
+
 ### Validador (passo 46)
 - **Onde fica.** O esquema está em `:core:dialogo`, pacote `dialogo.banco`:
   - `SituacaoDaFala`: as 13 situações, com código e prioridade;

@@ -2,6 +2,7 @@ package io.github.alessandrosmarques.xadrezbruxo.dialogo.banco
 
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.CarregadorDeCatalogos
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
+import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.Test
 import java.io.File
