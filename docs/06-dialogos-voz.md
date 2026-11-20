@@ -26,6 +26,7 @@ Arquivos JSON em `core/dialogo/src/main/assets/falas/<idioma>/<sotaque>.json`, u
 - **Áudio por convenção:** `core/dialogo/src/main/assets/audio/<idioma>/<id>.ogg`. Se o arquivo existir e o "Áudio das falas" estiver ligado, a peça toca o áudio e mostra o balão. Senão, só o balão. Arquivo ausente nunca é erro.
 - **`textoAudio`** (obrigatório quando o `texto` tem variável): a versão sem variável que é gravada. Com o áudio ligado, o balão mostra o `textoAudio`, para que o texto e a voz coincidam.
 - **Roteiro:** `falas-roteiro.csv` (id, sotaque, situação, texto, textoAudio) e o relatório de cobertura de áudio são gerados por tarefa do build (plano v1, passo 51).
+- **Fala de encerramento provisória (passo 44):** o resumo da partida mostra uma fala de `subiu_nivel`, `vitoria`, `derrota` ou `empate`. Até a seleção da fala (passo 48), o texto vem de quatro frases genéricas no `strings.xml` (`resumo_fala_*`). Depois, sai do banco, pelo sotaque e pelo temperamento de quem fala.
 - **Tom e velocidade** por sotaque (bloco `voz`) voltam quando o TTS entrar.
 
 ### Sotaque e temperamento

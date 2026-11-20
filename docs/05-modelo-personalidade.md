@@ -260,6 +260,15 @@ XP nunca diminui. Subida de nível gera fala própria e aparece no resumo da par
 
   Mudar a tabela ou a escada muda essa tabela, e a mudança precisa ser consciente.
 
+### 3.5 Resumo da partida (passo 44, RF-28)
+- **De onde sai.** `ModeloDaPartida.resumo` (`personalidade.partida`) refaz o exército do começo e do fim da partida com os mesmos lances e registros do estado que é gravado. Por isso o resumo bate com os eventos. `PersonalidadeEmJogo.resumo` devolve um `ResumoDoExercito` por lado com personalidade (contra a IA, só o do jogador; no modo local, os dois), e só com a partida encerrada.
+- **O que traz.**
+  - Para cada um dos 16 personagens: a confiança no começo e no fim, o XP ganho, o nível antes e depois e se sobreviveu.
+  - A moral antes e depois.
+- **Valores do fim.** Confiança e moral são as do fim da partida, **antes** da regressão entre partidas (§2.1): o resumo mostra o efeito da partida. A regressão só aparece na próxima partida.
+- **Ordem.** Primeiro quem subiu de nível, depois quem ganhou mais XP. No empate vale a ordem do §1.
+- **Fala de encerramento.** Quem abre o resumo fala. Se subiu de nível, a situação é `subiu_nivel`; senão, é o resultado (`vitoria`, `derrota` ou `empate`; o abandono conta como derrota). Até o banco de falas (passos 46–48), o texto vem de quatro frases provisórias no `strings.xml`.
+
 ## 4. Modo local (2 jogadores)
 Cada lado usa o exército do seu perfil; o modelo é aplicado aos dois lados de forma independente. Contra a IA, só o exército do jogador tem personalidade (MVP).
 

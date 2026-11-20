@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.R
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.ResumoNaTela
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BotaoXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.CartaoXadrezBruxo
@@ -56,10 +59,11 @@ private val Empate = Expressao(sobrancelha = Sobrancelha.NEUTRO, boca = Boca.TOR
 /**
  * Resultado da partida (passo 26) no estilo do wireframe: os dois reis reagem ao fim (quem venceu
  * comemora, quem perdeu fica cabisbaixo, no empate os dois ficam sem graça), o título do tipo de
- * fim, o motivo, o placar do PGN e o número de lances. O resumo de confiança e XP das peças entra
- * no passo 44.
+ * fim, o motivo, o placar do PGN e o número de lances. Abaixo, o resumo de cada exército com
+ * personalidade (passo 44): fala de encerramento, moral, níveis e confiança e XP de cada peça.
  *
  * @param lances número de lances completos da partida (um de cada lado conta como um).
+ * @param resumo um por exército com personalidade; vazio, o cartão fica só com o resultado.
  */
 @Composable
 fun CartaoDeResultado(
@@ -69,10 +73,13 @@ fun CartaoDeResultado(
     aoVerTabuleiro: () -> Unit,
     aoMenu: () -> Unit,
     modifier: Modifier = Modifier,
+    resumo: List<ResumoNaTela> = emptyList(),
 ) {
     CartaoXadrezBruxo(
         modifier
             .fillMaxWidth()
+            // Com fonte grande o resumo pode passar da altura da tela; os botões continuam alcançáveis
+            .verticalScroll(rememberScrollState())
             .testTag(TAG_CARTAO_RESULTADO)
             // O leitor de tela anuncia o fim da partida assim que o cartão aparece
             .semantics { liveRegion = LiveRegionMode.Polite },
@@ -103,12 +110,22 @@ fun CartaoDeResultado(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        // Empilhados em largura total: "Ver tabuleiro" não cabe ao lado de outro botão em telas de 360 dp
-        val largura = Modifier.fillMaxWidth()
-        BotaoXadrezBruxo(stringResource(R.string.partida_nova), aoNovaPartida, largura, destaque = true)
-        BotaoXadrezBruxo(stringResource(R.string.resultado_ver_tabuleiro), aoVerTabuleiro, largura)
-        BotaoXadrezBruxo(stringResource(R.string.partida_voltar), aoMenu, largura)
+        resumo.forEach { ResumoDaPartidaTela(it, comCor = resumo.size > 1) }
+        BotoesDoResultado(aoNovaPartida, aoVerTabuleiro, aoMenu)
     }
+}
+
+@Composable
+private fun BotoesDoResultado(
+    aoNovaPartida: () -> Unit,
+    aoVerTabuleiro: () -> Unit,
+    aoMenu: () -> Unit,
+) {
+    // Empilhados em largura total: "Ver tabuleiro" não cabe ao lado de outro botão em telas de 360 dp
+    val largura = Modifier.fillMaxWidth()
+    BotaoXadrezBruxo(stringResource(R.string.partida_nova), aoNovaPartida, largura, destaque = true)
+    BotaoXadrezBruxo(stringResource(R.string.resultado_ver_tabuleiro), aoVerTabuleiro, largura)
+    BotaoXadrezBruxo(stringResource(R.string.partida_voltar), aoMenu, largura)
 }
 
 @Composable

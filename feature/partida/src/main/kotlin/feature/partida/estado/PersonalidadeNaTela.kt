@@ -3,6 +3,7 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.FaixaDeComportamento
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.SituacaoDoEncerramento
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
@@ -45,4 +46,42 @@ data class PersonalidadeNaTela(
     val moral: Int? = null,
     val rostos: Map<Casa, ExpressaoBase> = emptyMap(),
     val painel: PainelDaPeca? = null,
+)
+
+/**
+ * Uma peça no resumo da partida (passo 44): de onde a confiança e o XP saíram e aonde chegaram.
+ *
+ * @property rosto o rosto do humor com a confiança do fim.
+ */
+data class PecaNoResumo(
+    val nome: String,
+    val tipo: TipoPeca,
+    val rosto: ExpressaoBase,
+    val confiancaAntes: Int,
+    val confiancaDepois: Int,
+    val xpGanho: Int,
+    val nivelAntes: Int,
+    val nivelDepois: Int,
+    val sobreviveu: Boolean,
+) {
+    /** Se a peça subiu de nível nesta partida. */
+    val subiu: Boolean
+        get() = nivelDepois > nivelAntes
+}
+
+/**
+ * O resumo de um exército no fim da partida (passo 44, RF-28), pronto para desenhar.
+ *
+ * @property pecas na ordem do domínio: quem subiu de nível, depois quem ganhou mais XP.
+ * @property quemFala o nome de quem faz a fala de encerramento.
+ * @property nivelDaFala o nível novo, quando a fala é da subida de nível.
+ */
+data class ResumoNaTela(
+    val cor: Cor,
+    val moralAntes: Int,
+    val moralDepois: Int,
+    val pecas: List<PecaNoResumo>,
+    val quemFala: String,
+    val situacaoDaFala: SituacaoDoEncerramento,
+    val nivelDaFala: Int,
 )

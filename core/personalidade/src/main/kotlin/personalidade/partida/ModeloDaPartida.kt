@@ -18,6 +18,7 @@ import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.LanceEspecial
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Posicao
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
+import kotlin.math.roundToInt
 
 /**
  * Um fato da partida que não sai só dos lances: vem do motor ou do jogador (passo 42). Com os
@@ -142,6 +143,66 @@ class ModeloDaPartida(private val balanceamento: BalanceamentoDaPersonalidade) {
     }
 
     /**
+     * O resumo do exército da [cor] numa partida encerrada com o [desfecho] (passo 44, RF-28): cada
+     * personagem com a confiança, o XP e o nível do começo e do fim, a moral antes e depois e quem
+     * faz a fala de encerramento. Sai do mesmo [estado] que é guardado, então bate com os eventos.
+     *
+     * A fala é de quem aparece primeiro no resumo: quem subiu de nível comenta a subida (doc 05
+     * §3.3); sem subida, quem mais ganhou XP comenta o resultado.
+     */
+    @Suppress("LongParameterList") // Os mesmos dados do estado, mais o desfecho obrigatório
+    fun resumo(
+        inicio: ExercitoSalvo,
+        cor: Cor,
+        inicial: Posicao,
+        lances: List<Lance>,
+        registros: List<Registro>,
+        desfecho: Desfecho,
+    ): ResumoDoExercito {
+        val comeco = estado(inicio, cor, inicial, emptyList(), emptyList())
+        val fim = estado(inicio, cor, inicial, lances, registros, desfecho)
+        val pecas =
+            IdPersonagem.TODOS
+                .map { resumoDaPeca(it, inicio, fim) }
+                // sortedWith é estável: o empate fica na ordem do doc 05 §1
+                .sortedWith(PRIMEIRO_QUEM_SUBIU_E_QUEM_GANHOU_MAIS)
+        val destaque = pecas.first()
+        val situacao =
+            when {
+                destaque.subiuDeNivel -> SituacaoDoEncerramento.SUBIU_NIVEL
+                desfecho == Desfecho.VITORIA -> SituacaoDoEncerramento.VITORIA
+                desfecho == Desfecho.EMPATE -> SituacaoDoEncerramento.EMPATE
+                else -> SituacaoDoEncerramento.DERROTA
+            }
+        return ResumoDoExercito(
+            cor = cor,
+            desfecho = desfecho,
+            moralAntes = confiancas.moral(inicio.confianca, comeco.vivas).roundToInt(),
+            moralDepois = confiancas.moral(fim.confianca, fim.vivas).roundToInt(),
+            pecas = pecas,
+            fala = FalaDeEncerramento(destaque.id, situacao, destaque.nivelDepois),
+        )
+    }
+
+    private fun resumoDaPeca(
+        id: IdPersonagem,
+        inicio: ExercitoSalvo,
+        fim: EstadoDoExercito,
+    ): ResumoDaPeca {
+        val escada = balanceamento.sabedoria
+        return ResumoDaPeca(
+            id = id,
+            confiancaAntes = inicio.confianca.de(id),
+            confiancaDepois = fim.confianca.de(id),
+            xpAntes = inicio.xp.de(id),
+            xpDepois = fim.xp.de(id),
+            nivelAntes = escada.nivelPara(inicio.xp.de(id)).nivel,
+            nivelDepois = escada.nivelPara(fim.xp.de(id)).nivel,
+            sobreviveu = id in fim.vivas,
+        )
+    }
+
+    /**
      * O exército para guardar depois de uma partida encerrada: a confiança regride em direção à
      * inicial (doc 05 §2.1) e o XP fica.
      */
@@ -241,6 +302,10 @@ class ModeloDaPartida(private val balanceamento: BalanceamentoDaPersonalidade) {
 
     private fun valorDe(tipo: TipoPeca): Int = balanceamento.xp.valorDaPeca[tipo] ?: 0
 }
+
+/** A ordem do resumo: quem subiu mais níveis, depois quem ganhou mais XP. */
+private val PRIMEIRO_QUEM_SUBIU_E_QUEM_GANHOU_MAIS: Comparator<ResumoDaPeca> =
+    compareByDescending<ResumoDaPeca> { it.nivelDepois - it.nivelAntes }.thenByDescending { it.xpGanho }
 
 /** As posições e identidades antes de cada lance (e depois do último), calculadas uma vez. */
 private class Caminho(

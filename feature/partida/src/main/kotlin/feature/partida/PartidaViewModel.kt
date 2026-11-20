@@ -647,6 +647,7 @@ class PartidaViewModel
                 aviso = aviso,
                 chaveDaSelecao = chaveDaSelecao,
                 personalidade = retrato.naTela(personalidade.atual, estado, quemNoPainel),
+                resumo = retrato.resumo(personalidade.atual, estado),
                 dica = dica,
                 buscandoDica = buscaDaDica?.isActive == true,
                 // RF-04: só há o que desfazer se o jogador já jogou (o par sai junto)

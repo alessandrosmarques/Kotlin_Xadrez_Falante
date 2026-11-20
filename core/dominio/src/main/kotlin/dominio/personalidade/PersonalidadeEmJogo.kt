@@ -13,6 +13,7 @@ import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.EstadoDoEx
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ModeloDaPartida
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.Registro
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ResumoDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 
@@ -73,6 +74,27 @@ class PersonalidadeEmJogo(balanceamento: BalanceamentoDaPersonalidade) {
             lado.registros,
             partida.resultado?.desfechoPara(cor),
         )
+    }
+
+    /**
+     * O resumo de cada exército com personalidade numa partida encerrada (passo 44, RF-28), na
+     * ordem dos lados; vazio enquanto a partida não acabou.
+     */
+    fun resumo(
+        personalidade: PersonalidadeDaPartida,
+        partida: EstadoPartida,
+    ): List<ResumoDoExercito> {
+        val resultado = partida.resultado ?: return emptyList()
+        return personalidade.lados.map { lado ->
+            modelo.resumo(
+                lado.inicio,
+                lado.cor,
+                partida.inicial,
+                partida.lances,
+                lado.registros,
+                resultado.desfechoPara(lado.cor),
+            )
+        }
     }
 
     /**

@@ -54,6 +54,14 @@ Versão 0.1, 03/11/2026, aguardando aprovação. Mostra a Italiana após 1.e4 e5
   - estrelas de sabedoria e XP até o próximo nível;
   - para o leitor de tela, uma frase só.
 - **Tabuleiro:** cada peça com personalidade tem o rosto do temperamento modulado pelo humor.
+
+**Resumo da partida (passo 44).** Fica no cartão de resultado, abaixo do placar (`ResumoDaPartidaTela`):
+- a fala de encerramento em itálico, com o nome de quem fala em azul caneta;
+- a moral antes e depois, em verde quando sobe e em vermelho quando cai;
+- cada subida de nível em ouro, com estrela;
+- a lista das peças, com retrato pequeno no rosto do fim, nome, confiança de antes e de depois (na mesma regra de cor) e XP ganho em ouro. A peça capturada leva a marca "capturada". A lista rola numa altura fixa, e os botões ficam à vista.
+- Para o leitor de tela, cada peça é uma frase só.
+- No modo local há um resumo por exército, com a cor no título.
 - **Espaço:** o espaço entre os blocos ficou mais curto para tudo caber sem rolar no `Pixel_7`; a tela rola em aparelhos baixos ou com fonte grande.
 - **Tabuleiro parado:** o conteúdo é alinhado pelo topo e a faixa tem sempre um espaço reservado. Antes, ao aparecer o painel da peça ou a faixa, o tabuleiro centralizado pulava sob o dedo do jogador; achado no emulador.
 - **Captura de referência:** `feature/partida/src/test/screenshots/painel-da-peca.png`.

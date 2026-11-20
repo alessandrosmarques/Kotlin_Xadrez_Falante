@@ -119,6 +119,25 @@ class PersonalidadeDaPartidaTest {
         emJogo.exercitoParaGuardar(emJogo.nova(ModoDePartida.DoisJogadores, exercito(20)), emAndamento).shouldBeNull()
     }
 
+    /** Passo 44: o resumo só existe com a partida encerrada e bate com o exército guardado. */
+    @Test
+    fun `deve resumir cada lado so com a partida encerrada`() {
+        val contraIa = emJogo.nova(ModoDePartida.ContraIa(1, Cor.PRETA), exercito(20))
+        val local = comRegistros(partida("e2e4", "e7e5", "g1f3", "b8c6").lances)
+        val emAndamento = partida("e2e4", "e7e5", "g1f3", "b8c6")
+        val encerrada = requireNotNull(EncerrarPartida()(emAndamento, Encerramento.Abandonar(Cor.BRANCA)).valorOuNull())
+
+        emJogo.resumo(contraIa, emAndamento) shouldBe emptyList()
+        val doJogador = emJogo.resumo(contraIa, encerrada).single()
+        doJogador.cor shouldBe Cor.BRANCA
+        doJogador.desfecho shouldBe Desfecho.ABANDONO
+        doJogador.pecas.single { it.id == id("rei-e1") }.confiancaDepois shouldBe 12
+        val guardado = requireNotNull(emJogo.exercitoParaGuardar(contraIa, encerrada))
+        doJogador.pecas.forEach { it.xpDepois shouldBe guardado.xp.de(it.id) }
+        emJogo.resumo(local, encerrada).map { it.cor to it.desfecho } shouldBe
+            listOf(Cor.BRANCA to Desfecho.ABANDONO, Cor.PRETA to Desfecho.VITORIA)
+    }
+
     @Test
     fun `deve recusar de novo a mesma peca no mesmo lance e nunca a obrigada`() {
         val inicio = partida(semente = 11L)

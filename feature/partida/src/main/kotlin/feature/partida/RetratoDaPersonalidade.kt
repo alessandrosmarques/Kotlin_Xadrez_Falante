@@ -4,7 +4,9 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EstadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeDaPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeEmJogo
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PainelDaPeca
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PecaNoResumo
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PersonalidadeNaTela
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.ResumoNaTela
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.balanceamento.BalanceamentoDaPersonalidade
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.Catalogos
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
@@ -13,6 +15,7 @@ import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ModeloDe
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.EstadoDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ResumoDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
@@ -33,6 +36,52 @@ internal class RetratoDaPersonalidade(
     // A tela é montada a cada décimo de segundo (relógio): o retrato só é refeito se algo mudou
     private var retrato:
         Pair<Triple<EstadoPartida, PersonalidadeDaPartida, Pair<Cor, IdPersonagem>?>, PersonalidadeNaTela>? = null
+
+    // O resumo só muda quando a partida acaba ou é desfeita
+    private var resumo: Pair<Pair<EstadoPartida, PersonalidadeDaPartida>, List<ResumoNaTela>>? = null
+
+    /**
+     * O resumo de cada exército com personalidade, com a partida encerrada (passo 44); vazio
+     * enquanto ela não acabou.
+     */
+    fun resumo(
+        personalidade: PersonalidadeDaPartida,
+        partida: EstadoPartida,
+    ): List<ResumoNaTela> {
+        if (!partida.acabou) return emptyList()
+        resumo?.let { (chave, valor) -> if (chave.first === partida && chave.second === personalidade) return valor }
+        return emJogo.resumo(personalidade, partida).map(::resumoNaTela).also {
+            resumo =
+                (partida to personalidade) to it
+        }
+    }
+
+    private fun resumoNaTela(exercito: ResumoDoExercito): ResumoNaTela =
+        ResumoNaTela(
+            cor = exercito.cor,
+            moralAntes = exercito.moralAntes,
+            moralDepois = exercito.moralDepois,
+            pecas =
+                exercito.pecas.map { peca ->
+                    val personagem = catalogos.personagem(peca.id)
+                    // No fim não há ameaça: o rosto é só o da confiança com que a peça terminou
+                    val humor = Humor.de(confiancas.faixa(peca.confiancaDepois.toDouble()), ameacada = false)
+                    PecaNoResumo(
+                        nome = personagem.nome,
+                        tipo = peca.id.tipo,
+                        rosto = Humor.modular(catalogos.temperamentoDe(personagem).expressaoBase, humor),
+                        confiancaAntes = peca.confiancaAntes,
+                        confiancaDepois = peca.confiancaDepois,
+                        xpGanho = peca.xpGanho,
+                        nivelAntes = peca.nivelAntes,
+                        nivelDepois = peca.nivelDepois,
+                        sobreviveu = peca.sobreviveu,
+                    )
+                },
+            quemFala = catalogos.personagem(exercito.fala.quem).nome,
+            situacaoDaFala = exercito.fala.situacao,
+            nivelDaFala = exercito.fala.nivel,
+        )
 
     /**
      * O que a tela mostra da personalidade (passo 43): a moral do exército em foco (o de quem joga,
