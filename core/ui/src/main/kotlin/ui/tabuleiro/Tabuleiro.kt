@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -106,6 +107,8 @@ private const val LETRAS_DAS_COLUNAS = "abcdefgh"
  * @param animacoesReduzidas sem deslize, queda nem pulinho (configuração do jogador).
  * @param promocao peão esperando a escolha da promoção: mostra o balão com as 4 peças (passo 23).
  * @param aoEscolherPromocao peça escolhida no balão.
+ * @param fala a peça que está falando: balão sobre ela, um por vez, nunca junto da promoção (passo 49).
+ * @param aoFecharFala o jogador tocou no balão da fala.
  */
 @Composable
 fun Tabuleiro(
@@ -120,6 +123,8 @@ fun Tabuleiro(
     animacoesReduzidas: Boolean = false,
     promocao: PromocaoPendente? = null,
     aoEscolherPromocao: (FiguraPeca) -> Unit = {},
+    fala: FalaNoTabuleiro? = null,
+    aoFecharFala: () -> Unit = {},
 ) {
     val (desenhos, capturada, sustos) = lembrarDesenhos(pecas, movimento)
     val animacoes = lembrarAnimacoes(movimento, destaques.selecionada, animacoesReduzidas)
@@ -153,6 +158,8 @@ fun Tabuleiro(
                 .pintarTabuleiro(pintura, camadas, animacoes) { arrasto },
         )
         promocao?.let { BalaoDePromocaoSobreACasa(geometria, it, aoEscolherPromocao) }
+        // Um balão por vez (passo 49): a escolha da promoção vem antes de qualquer fala
+        if (promocao == null) fala?.let { BalaoDeFalaSobreACasa(geometria, it, aoFecharFala) }
     }
 }
 
@@ -535,5 +542,18 @@ private fun PreviaTabuleiro() {
 private fun PreviaTabuleiroGirado() {
     XadrezBruxoTheme {
         Tabuleiro(posicaoInicialDoWireframe(), Modifier.background(CoresXadrezBruxo.Papel), girado = true)
+    }
+}
+
+/** O balão da fala sobre a peça que fala, acima da cabeça dela (passo 49). */
+@Composable
+private fun BoxScope.BalaoDeFalaSobreACasa(
+    geometria: GeometriaTabuleiro,
+    fala: FalaNoTabuleiro,
+    aoFechar: () -> Unit,
+) {
+    val largura = with(LocalDensity.current) { (LARGURA_DO_BALAO_EM_CASAS * geometria.casa).toDp() }
+    BalaoSobreACasa(geometria, fala.casa, folgaAcima = CABECA_DA_PECA) {
+        BalaoDeFala(fala.texto, aoFechar, larguraMaxima = largura)
     }
 }

@@ -45,6 +45,19 @@ Situações: `dica`, `recusa`, `reclamacao`, `captura_feita`, `capturado`, `aler
 - Frequência configurável (RF-34): pouca = só prioridade ≥ 4; normal = ≥ 2; muita = todas.
 - Validação no CI: todo JSON segue o esquema, ids únicos e coerentes com o sotaque e a situação, toda situação tem ≥ 3 frases, só variáveis conhecidas, e `textoAudio` existe quando há variável.
 
+### Balões (passo 49)
+- **Um balão por vez** (`FilaDeBaloes`, no `:feature:partida`). A fala mais importante interrompe a da tela, que some. A igual ou menos importante espera numa vaga só, e a mais nova fica com a vaga se for tão importante quanto a que esperava. A recusa (5) sempre aparece na hora.
+- **Tempo de leitura:** 1,2 s + 55 ms por caractere, entre 2,5 s e 7 s. Tocar no balão fecha e chama o próximo.
+- **Quem fala o quê** (`BaloesDaPartida`), só as peças com personalidade:
+  - **ao tocar na peça:** a recusa ou a reclamação;
+  - **ao dar dica:** a dica (com `{destino}`), a tática do adversário ou a peça ameaçada, conforme o que a dica viu;
+  - **no lance de quem tem personalidade:** a promoção, a captura ou o xeque, nessa ordem;
+  - **na captura:** a peça capturada se despede;
+  - **no lance do adversário:** a peça que acabou de ficar atacada e sem defesa avisa (alerta, prioridade 4).
+- **Frequência padrão:** "normal", até as configurações (passo 55). Nela os comentários de prioridade 1 (captura, xeque, promoção) ficam calados.
+- **Tela:** o balão fica sobre o tabuleiro (`Tabuleiro(fala = …)` do `:core:ui`), acima da cabeça da peça, ou abaixo dela na metade de cima da tela. O rabicho aponta a casa, e a largura máxima é de 5,2 casas. Ele usa o mesmo posicionamento do balão da promoção (`BalaoSobreACasa`) e nunca aparece junto com ele. O leitor de tela anuncia a fala. A faixa sob o tabuleiro continua com a recusa, a reclamação e a dica completa.
+- **Desfazer e nova partida** limpam a fila.
+
 ### Seleção (passo 48)
 - **Onde fica.** Os tipos e a interface `Falas` ficam no `:core:dominio` (`dominio.fala`):
   - `SituacaoDaFala` e `Prioridade`;

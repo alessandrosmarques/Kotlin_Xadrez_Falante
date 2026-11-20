@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
@@ -24,6 +25,7 @@ import io.github.alessandrosmarques.xadrezbruxo.testes.ExtensaoDispatcherPrincip
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.jupiter.api.Test
@@ -161,6 +163,17 @@ class PartidaViewModelPersonalidadeTest {
         // Então
         recusou.shouldNotBeNull()
         viewModel.uiState.value.chaveDaSelecao shouldBe 1
+        // A recusa sempre fala, por cima de qualquer reclamação de antes (passo 49)
+        val balao =
+            viewModel.uiState.value.balao
+                .shouldNotBeNull()
+        balao.situacao shouldBe SituacaoDaFala.RECUSA
+        balao.texto shouldBe "recusa"
+        balao.casa shouldBe recusou.casaInicial(Cor.BRANCA)
+        // Tocar no balão fecha a recusa (uma reclamação que esperava pode vir em seguida)
+        viewModel.processar(PartidaIntent.FecharBalao)
+        viewModel.uiState.value.balao
+            ?.situacao shouldNotBe SituacaoDaFala.RECUSA
         gravada.personalidade
             ?.lados
             ?.single()

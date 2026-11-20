@@ -37,6 +37,9 @@ sealed interface PartidaIntent {
     /** O botão "Dica": a peça selecionada aconselha, ou a mais sábia se nenhuma estiver (passo 41). */
     data object PedirDica : PartidaIntent
 
+    /** O jogador tocou no balão de fala: ele fecha (passo 49). */
+    data object FecharBalao : PartidaIntent
+
     /** A tela saiu de vista (app em segundo plano): o relógio para. */
     data object Pausar : PartidaIntent
 

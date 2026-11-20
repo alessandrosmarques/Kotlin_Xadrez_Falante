@@ -45,11 +45,13 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.IconeMenu
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.PainelDaPecaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.PainelJogador
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.TabuleiroDaPartida
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.paraTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.textoDaDica
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.textoDoResultado
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BotaoXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.nomeDoNivelIa
+import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.FalaNoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
 
@@ -263,6 +265,8 @@ private fun Tabuleiro(
         aoSelecionar = { casa -> onIntent(PartidaIntent.SelecionarPeca(casa)) },
         chaveDaSelecao = estado.chaveDaSelecao,
         rostos = estado.personalidade.rostos,
+        fala = estado.balao?.let { FalaNoTabuleiro(it.casa.paraTabuleiro(), it.texto) },
+        aoFecharFala = { onIntent(PartidaIntent.FecharBalao) },
     )
 }
 
