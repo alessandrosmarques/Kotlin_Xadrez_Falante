@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorSomenteTexto
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.FalhaDoMotor
@@ -58,6 +59,7 @@ class PartidaViewModelContraIaTest {
             pedirDicaDeTeste(),
             requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
             FalasDeTeste(),
+            ReprodutorSomenteTexto,
         ).also {
             if (visivel) it.processar(PartidaIntent.Retomar)
         }

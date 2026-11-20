@@ -18,6 +18,8 @@ private const val MAXIMO_MS = 7_000L
  *
  * @property casa onde a peça que fala está (ou estava, se acabou de ser capturada).
  * @property numero muda a cada balão novo, para a tela saber que é outra fala.
+ * @property textoDoAudio o que se grava; com o áudio tocando, é o que o balão mostra (ADR-007).
+ * @property comAudio o áudio da fala está tocando (passo 50).
  */
 data class BalaoNaTela(
     val id: String,
@@ -25,14 +27,20 @@ data class BalaoNaTela(
     val casa: Casa,
     val situacao: SituacaoDaFala,
     val numero: Long = 0,
+    val textoDoAudio: String = texto,
+    val comAudio: Boolean = false,
 ) {
+    /** O texto do balão: com o áudio tocando, o mesmo que se ouve. */
+    val textoNaTela: String
+        get() = if (comAudio) textoDoAudio else texto
+
     /** A prioridade na fila: a recusa (5) passa na frente de tudo. */
     val prioridade: Int
         get() = situacao.prioridade
 
     /** Quanto tempo o balão fica, proporcional ao tamanho do texto. */
     val duracaoMs: Long
-        get() = (BASE_MS + POR_CARACTERE_MS * texto.length).coerceIn(MINIMO_MS, MAXIMO_MS)
+        get() = (BASE_MS + POR_CARACTERE_MS * textoNaTela.length).coerceIn(MINIMO_MS, MAXIMO_MS)
 }
 
 /**

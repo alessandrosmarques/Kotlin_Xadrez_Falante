@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.PedirDica
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorDeFala
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ValorDaVariavel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioIa
@@ -127,6 +128,7 @@ class PartidaViewModel
         private val pedirDica: PedirDica,
         catalogos: Catalogos,
         falas: Falas,
+        reprodutor: ReprodutorDeFala,
     ) : ViewModel() {
         private val jogarLance = JogarLance()
         private val desfazerLance = DesfazerLance()
@@ -136,7 +138,12 @@ class PartidaViewModel
         private val personalidade = PersonalidadeDaTela(balanceamento.personalidade)
         private val retrato = RetratoDaPersonalidade(balanceamento.personalidade, catalogos, falas)
         private val baloes =
-            BaloesDaPartida(falas, viewModelScope, comPersonalidade = { personalidade.atual.lado(it) != null }) {
+            BaloesDaPartida(
+                falas,
+                reprodutor,
+                viewModelScope,
+                comPersonalidade = { personalidade.atual.lado(it) != null },
+            ) {
                 publicar()
             }
 

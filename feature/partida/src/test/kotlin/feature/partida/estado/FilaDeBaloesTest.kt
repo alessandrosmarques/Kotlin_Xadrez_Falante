@@ -88,4 +88,20 @@ class FilaDeBaloesTest {
         balao(SituacaoDaFala.DICA, "a".repeat(60)).duracaoMs shouldBe 1_200L + 55L * 60
         balao(SituacaoDaFala.DICA, "a".repeat(500)).duracaoMs shouldBe 7_000L
     }
+
+    /** ADR-007: com o áudio tocando, o balão mostra o que se ouve (passo 50). */
+    @Test
+    fun `deve mostrar o textoAudio quando o audio toca`() {
+        val semAudio =
+            BalaoNaTela(
+                "gaucho.dica.001",
+                "Me bota em é quatro!",
+                e4,
+                SituacaoDaFala.DICA,
+                textoDoAudio = "Me bota ali!",
+            )
+
+        semAudio.textoNaTela shouldBe "Me bota em é quatro!"
+        semAudio.copy(comAudio = true).textoNaTela shouldBe "Me bota ali!"
+    }
 }

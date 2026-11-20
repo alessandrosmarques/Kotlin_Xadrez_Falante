@@ -265,7 +265,7 @@ private fun Tabuleiro(
         aoSelecionar = { casa -> onIntent(PartidaIntent.SelecionarPeca(casa)) },
         chaveDaSelecao = estado.chaveDaSelecao,
         rostos = estado.personalidade.rostos,
-        fala = estado.balao?.let { FalaNoTabuleiro(it.casa.paraTabuleiro(), it.texto) },
+        fala = estado.balao?.let { FalaNoTabuleiro(it.casa.paraTabuleiro(), it.textoNaTela) },
         aoFecharFala = { onIntent(PartidaIntent.FecharBalao) },
     )
 }

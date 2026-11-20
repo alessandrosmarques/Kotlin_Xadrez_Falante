@@ -6,10 +6,14 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.alessandrosmarques.xadrezbruxo.dialogo.audio.FonteDeAudioNosAssets
+import io.github.alessandrosmarques.xadrezbruxo.dialogo.audio.ReprodutorAudioIndexado
+import io.github.alessandrosmarques.xadrezbruxo.dialogo.audio.TocadorAndroid
 import io.github.alessandrosmarques.xadrezbruxo.dialogo.banco.LeitorDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.dialogo.selecao.LeituraDeCasas
 import io.github.alessandrosmarques.xadrezbruxo.dialogo.selecao.SeletorDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorDeFala
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.Catalogos
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
 import javax.inject.Singleton
@@ -60,4 +64,21 @@ object ModuloDialogo {
             }
         return SeletorDeFalas(banco, catalogos, LeituraDeCasas.deJson(ler("leitura/$IDIOMA.json")))
     }
+
+    /**
+     * O áudio das falas (passo 50, ADR-007): toca `audio/<idioma>/<id>.ogg` quando existe e o áudio
+     * está ligado. A configuração "Áudio das falas" entra no passo 55; até lá fica desligada, o
+     * padrão da v1.
+     */
+    @Provides
+    @Singleton
+    fun reprodutor(
+        @ApplicationContext contexto: Context,
+    ): ReprodutorDeFala =
+        ReprodutorAudioIndexado(
+            fonte = FonteDeAudioNosAssets(contexto.assets),
+            tocador = TocadorAndroid(contexto),
+            audioLigado = { false },
+            idioma = IDIOMA,
+        )
 }

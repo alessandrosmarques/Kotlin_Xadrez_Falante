@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorSomenteTexto
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorFalso
@@ -60,6 +61,7 @@ class PartidaViewModelPersonalidadeTest {
             pedirDicaDeTeste(),
             requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
             FalasDeTeste(),
+            ReprodutorSomenteTexto,
         ).also { it.processar(PartidaIntent.Retomar) }
 
     private fun casa(nome: String): Casa = requireNotNull(Casa.doNome(nome))

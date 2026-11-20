@@ -5,6 +5,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Carregador
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.MotorDeDicasFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorSomenteTexto
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
@@ -47,6 +48,7 @@ class PartidaViewModelDicaTest {
             pedirDicaDeTeste(motor),
             requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
             FalasDeTeste(),
+            ReprodutorSomenteTexto,
         ).also { it.processar(PartidaIntent.Retomar) }
 
     private fun casa(nome: String): Casa = requireNotNull(Casa.doNome(nome))
@@ -120,6 +122,7 @@ class PartidaViewModelDicaTest {
                 pedirDicaDeTeste(motor),
                 requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
                 FalasDeTeste(),
+                ReprodutorSomenteTexto,
             ).also { it.processar(PartidaIntent.Retomar) }
 
         viewModel.processar(PartidaIntent.PedirDica)
