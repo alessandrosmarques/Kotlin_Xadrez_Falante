@@ -17,16 +17,16 @@
       "maxima": 100,
       "regressao_entre_partidas": 0.2,
       "peso_lideranca": { "peao": 1, "cavalo": 3, "bispo": 3, "torre": 4, "dama": 6, "rei": 6 },
-      "peso_da_moral": 0.3,
-      "faixas": { "leal": 70, "neutra": 40, "desconfiada": 20 },
-      "chance_de_reclamar_desconfiada": 0.6,
-      "recusa": { "base": 0.1, "fator": 0.5, "expoente": 2, "lances_entre_recusas": 3 },
+      "peso_da_moral": 0.2,
+      "faixas": { "leal": 70, "neutra": 40, "desconfiada": 30 },
+      "chance_de_reclamar_desconfiada": 0.35,
+      "recusa": { "base": 0.2, "fator": 0.5, "expoente": 2, "lances_entre_recusas": 6 },
       "por_cpl": [
         { "ate": 10, "peca_movida": 3 },
         { "ate": 50, "peca_movida": 1 },
         { "ate": 100, "peca_movida": -2 },
         { "ate": 300, "peca_movida": -5 },
-        { "peca_movida": -10, "demais": -2 }
+        { "peca_movida": -10, "demais": -1 }
       ],
       "dica": { "seguida": 4, "ignorada_perda_minima_cp": 100, "ignorada": -6, "respeito_diferenca_maxima_cp": 30, "respeito": 1 },
       "sacrificio_a_toa": { "queda_minima_cp": 150, "lances_depois": 2, "raio_casas": 2, "vizinhas": -6, "demais": -2 },

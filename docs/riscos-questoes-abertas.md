@@ -3,7 +3,7 @@
 ## Riscos
 | # | Risco | Prob. | Impacto | Mitigação |
 |---|---|---|---|---|
-| R1 | Recusas frustram o jogador e ele abandona o app | Média | Alto | Limite de 1 recusa/3 lances, obediência forçada, regressão da confiança entre partidas, opção “Recusas desligadas”, playtests no M3 |
+| R1 | Recusas frustram o jogador e ele abandona o app | Média | Alto | Limite de 1 recusa/6 lances (simulação do passo 45), obediência forçada, regressão da confiança entre partidas, opção “Recusas desligadas”, playtests no M3 |
 | R2 | Aparelho sem voz pt-BR offline ou com voz robótica | Média | Médio | Fallback só texto, link para instalar voz, sotaque carregado no texto |
 | R3 | Execução do binário Stockfish bloqueada em alguma versão/fabricante do Android | Baixa | Alto | Empacotar como `lib*.so` em `nativeLibraryDir` (padrão usado por apps de xadrez abertos); plano B: compilar como biblioteca e chamar via JNI |
 | R4 | Tamanho do app por causa da NNUE | Média | Médio | AAB por ABI; avaliar rede menor ou versão do Stockfish adequada |

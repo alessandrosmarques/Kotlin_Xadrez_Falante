@@ -37,8 +37,8 @@ Caminhos:
 
 ## Como interpretar (para explicar ao usuário)
 - **Confiança (0–100)** de cada peça no jogador; a **moral** é a média ponderada do exército e contagia todas as peças.
-- Confiança efetiva < 40: a peça **reclama mas obedece**; < 20: pode **recusar**. No app, a recusa obriga o jogador a escolher outra peça; numa partida já jogada, o relatório marca “teria recusado” e segue.
-- A recusa nunca acontece quando a peça é a única que pode se mover, e no máximo uma vez a cada 3 lances.
+- Confiança efetiva < 40: a peça **reclama mas obedece**; < 30: pode **recusar**. No app, a recusa obriga o jogador a escolher outra peça; numa partida já jogada, o relatório marca “teria recusado” e segue.
+- A recusa nunca acontece quando a peça é a única que pode se mover, e no máximo uma vez a cada 6 lances.
 - **Sabedoria** (Aprendiz → Arquimago) cresce com XP. Iniciados alertam ameaças a si mesmos, Adeptos alertam pelas outras peças e Magos nomeiam táticas (garfo).
 - Peça capturada também ganha XP: aprende com o erro.
 

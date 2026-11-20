@@ -4,16 +4,16 @@
     "inicial": 60,
     "regressao_entre_partidas": 0.2,
     "peso_lideranca": { "P": 1, "N": 3, "B": 3, "R": 4, "Q": 6, "K": 6 },
-    "mistura_moral": 0.3,
-    "faixas": { "leal": 70, "neutra": 40, "desconfiada": 20 },
-    "chance_reclamar_desconfiada": 0.6,
-    "recusa": { "base": 0.1, "fator": 0.5, "intervalo_minimo_lances": 3 },
+    "mistura_moral": 0.2,
+    "faixas": { "leal": 70, "neutra": 40, "desconfiada": 30 },
+    "chance_reclamar_desconfiada": 0.35,
+    "recusa": { "base": 0.2, "fator": 0.5, "intervalo_minimo_lances": 6 },
     "cpl": [
       { "ate": 10, "delta": 3, "rotulo": "excelente" },
       { "ate": 50, "delta": 1, "rotulo": "bom" },
       { "ate": 100, "delta": -2, "rotulo": "imprecisão" },
       { "ate": 300, "delta": -5, "rotulo": "erro" },
-      { "ate": null, "delta": -10, "rotulo": "capivarada", "delta_demais": -2 }
+      { "ate": null, "delta": -10, "rotulo": "capivarada", "delta_demais": -1 }
     ],
     "sacrificio_a_toa": { "queda_cp": 150, "raio": 2, "delta_vizinhas": -6, "delta_demais": -2 },
     "sacrificio_com_proposito": 1,
