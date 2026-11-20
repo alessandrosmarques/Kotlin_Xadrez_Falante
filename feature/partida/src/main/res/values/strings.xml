@@ -121,6 +121,23 @@
     <string name="resultado_empate_tempo">O tempo acabou, mas o outro lado não tinha como dar mate.</string>
     <!-- Placar do PGN e duração: "0-1 · 2 lances" -->
     <string name="resultado_placar">%1$s · %2$s</string>
+    <!-- Resumo da partida (passo 44, RF-28) -->
+    <string name="resumo_titulo">Como o exército saiu</string>
+    <string name="resumo_titulo_cor">Exército das %1$s</string>
+    <string name="resumo_moral">Moral %1$d%% → %2$d%%</string>
+    <string name="resumo_subiu">★ %1$s subiu para o nível %2$d!</string>
+    <string name="resumo_confianca">%1$d → %2$d</string>
+    <string name="resumo_xp">+%1$d XP</string>
+    <string name="resumo_capturada">capturada</string>
+    <string name="resumo_fala_autor">— %1$s</string>
+    <string name="resumo_peca_descricao">%1$s: confiança de %2$d para %3$d, %4$d de XP ganho%5$s</string>
+    <string name="resumo_peca_descricao_subiu">, subiu para o nível %1$d</string>
+    <string name="resumo_peca_descricao_capturada">, capturada</string>
+    <!-- Falas de encerramento provisórias: no passo 48 saem do banco de falas (doc 06), pelo sotaque -->
+    <string name="resumo_fala_vitoria">“Essa vitória foi de todos nós!”</string>
+    <string name="resumo_fala_derrota">“Hoje não deu. Na próxima a gente se acerta.”</string>
+    <string name="resumo_fala_empate">“Nem lá, nem cá: ficou tudo igual.”</string>
+    <string name="resumo_fala_subiu_nivel">“Subi para o nível %1$d! Agora enxergo mais longe.”</string>
     <plurals name="resultado_lances">
         <item quantity="one">%d lance</item>
         <item quantity="other">%d lances</item>

@@ -180,6 +180,7 @@ private fun DialogoDeResultado(
             aoNovaPartida = { onIntent(PartidaIntent.NovaPartida) },
             aoVerTabuleiro = aoFechar,
             aoMenu = onVoltar,
+            resumo = estado.resumo,
         )
     }
 }

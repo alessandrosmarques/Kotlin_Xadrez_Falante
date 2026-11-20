@@ -15,6 +15,7 @@ import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.Registro
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.SituacaoDoEncerramento
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.sabedoria.XpDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
@@ -211,5 +212,38 @@ class PartidaViewModelPersonalidadeTest {
         painel.nivel shouldBe 2
         painel.xpDoProximo shouldBe 300
         viewModel.uiState.value.personalidade.rostos[casa("g1")] shouldBe painel.rosto
+    }
+
+    /** Critério do passo 44: o resumo bate com o exército que a partida grava. */
+    @Test
+    fun `deve mostrar o resumo so no fim e batendo com o exercito gravado`() {
+        // Dado: o bispo de f1 a 5 XP do nível 2
+        val bispo = requireNotNull(IdPersonagem.doCodigo("bispo-f1"))
+        repositorio.exercitoGuardado =
+            ExercitoSalvo(
+                ConfiancaDoExercito(IdPersonagem.TODOS.associateWith { 60 }),
+                XpDoExercito(IdPersonagem.TODOS.associateWith { 0 } + (bispo to 95)),
+            )
+        val viewModel = novoViewModel()
+        viewModel.jogar("e2e4")
+        viewModel.uiState.value.resumo shouldBe emptyList()
+
+        // Quando
+        viewModel.processar(PartidaIntent.Abandonar(Cor.BRANCA))
+
+        // Então: o XP do resumo é o gravado; a confiança é a do fim, antes da regressão
+        val resumo =
+            viewModel.uiState.value.resumo
+                .single()
+        resumo.cor shouldBe Cor.BRANCA
+        resumo.pecas.size shouldBe 16
+        resumo.moralAntes shouldBe 60
+        resumo.pecas.first().nome shouldBe "Sir Diagonal"
+        resumo.pecas.first().subiu shouldBe true
+        resumo.quemFala shouldBe "Sir Diagonal"
+        resumo.situacaoDaFala shouldBe SituacaoDoEncerramento.SUBIU_NIVEL
+        val guardado = repositorio.exercitoGuardado.shouldNotBeNull()
+        resumo.pecas.sumOf { it.xpGanho } shouldBe guardado.xp.valores.values
+            .sum() - 95
     }
 }
