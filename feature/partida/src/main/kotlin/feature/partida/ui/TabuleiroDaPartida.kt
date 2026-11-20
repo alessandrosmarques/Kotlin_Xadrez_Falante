@@ -14,6 +14,7 @@ import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.Expressao
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Posicao
+import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.FalaNoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.MovimentoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Tabuleiro
 
@@ -44,6 +45,8 @@ fun TabuleiroDaPartida(
     aoSelecionar: (Casa?) -> Unit = {},
     chaveDaSelecao: Int = 0,
     rostos: Map<Casa, ExpressaoBase> = emptyMap(),
+    fala: FalaNoTabuleiro? = null,
+    aoFecharFala: () -> Unit = {},
 ) {
     var selecao by remember(posicao, interativo, chaveDaSelecao) { mutableStateOf(SelecaoDeLance()) }
     // Fica fora do remember(posicao): o lance muda a posição, e a animação precisa sobreviver a isso
@@ -82,5 +85,7 @@ fun TabuleiroDaPartida(
         promocao = promocaoDe(selecao, posicao),
         // Depois da escolha o peão sai da casa de origem: desliza mesmo se chegou arrastado
         aoEscolherPromocao = { figura -> aplicar(selecao.escolherPromocao(figura.paraTipo()), porArrasto = false) },
+        fala = fala,
+        aoFecharFala = aoFecharFala,
     )
 }

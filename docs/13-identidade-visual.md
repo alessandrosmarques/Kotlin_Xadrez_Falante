@@ -55,6 +55,8 @@ Versão 0.1, 03/11/2026, aguardando aprovação. Mostra a Italiana após 1.e4 e5
   - para o leitor de tela, uma frase só.
 - **Tabuleiro:** cada peça com personalidade tem o rosto do temperamento modulado pelo humor.
 
+**Balão de fala (passo 49).** O papel é claro, com contorno de nanquim, cantos redondos de 14 dp e o mesmo rabicho do balão da promoção. O texto fica no corpo médio, centralizado, em até 3 linhas. O balão aparece sobre a cabeça da peça que fala, e só um por vez. Captura de referência: `feature/partida/src/test/screenshots/balao-de-fala.png`.
+
 **Resumo da partida (passo 44).** Fica no cartão de resultado, abaixo do placar (`ResumoDaPartidaTela`):
 - a fala de encerramento em itálico, com o nome de quem fala em azul caneta;
 - a moral antes e depois, em verde quando sobe e em vermelho quando cai;

@@ -55,6 +55,7 @@ data class AvisoDaPeca(
  * @property personalidade moral, rostos e o painel da peça tocada (passo 43).
  * @property buscandoDica a peça está pensando na dica (o motor responde em até 1 s).
  * @property resumo o resumo de cada exército com personalidade, no fim da partida (passo 44).
+ * @property balao a fala de uma peça, num balão sobre ela (passo 49); um por vez.
  */
 data class PartidaUiState(
     val posicao: Posicao,
@@ -80,6 +81,7 @@ data class PartidaUiState(
     val chaveDaSelecao: Int = 0,
     val personalidade: PersonalidadeNaTela = PersonalidadeNaTela(),
     val resumo: List<ResumoNaTela> = emptyList(),
+    val balao: BalaoNaTela? = null,
 ) {
     /** Lances completos, como no placar (um de cada lado conta como um). */
     val lancesCompletos: Int

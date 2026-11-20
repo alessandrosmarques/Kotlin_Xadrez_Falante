@@ -7,6 +7,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.PedirDica
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ValorDaVariavel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioIa
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorDeLances
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.NivelIa
@@ -33,6 +35,8 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.TempoNaTe
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraUiState
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.Catalogos
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.dica.Alerta
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.dica.Dica
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.obediencia.Obediencia
 import io.github.alessandrosmarques.xadrezbruxo.regras.Resultado
@@ -131,6 +135,10 @@ class PartidaViewModel
 
         private val personalidade = PersonalidadeDaTela(balanceamento.personalidade)
         private val retrato = RetratoDaPersonalidade(balanceamento.personalidade, catalogos, falas)
+        private val baloes =
+            BaloesDaPartida(falas, viewModelScope, comPersonalidade = { personalidade.atual.lado(it) != null }) {
+                publicar()
+            }
 
         // A última peça tocada fica no painel (passo 43), inclusive a que recusou
         private var quemNoPainel: Pair<Cor, IdPersonagem>? = null
@@ -180,6 +188,10 @@ class PartidaViewModel
                     visivel = true
                 }
 
+                PartidaIntent.FecharBalao -> {
+                    baloes.fechar()
+                }
+
                 else -> {
                     if (carregada) aplicarIntent(intent) else return
                 }
@@ -194,7 +206,7 @@ class PartidaViewModel
         /** Seleção e dica não mudam a partida: não precisam ser gravadas. */
         private fun mudaAPartida(intent: PartidaIntent): Boolean =
             intent != PartidaIntent.Retomar && intent !is PartidaIntent.SelecionarPeca &&
-                intent != PartidaIntent.PedirDica
+                intent != PartidaIntent.PedirDica && intent != PartidaIntent.FecharBalao
 
         override fun onCleared() {
             pararDePensar()
@@ -224,8 +236,8 @@ class PartidaViewModel
 
                 is PartidaIntent.SelecionarPeca, PartidaIntent.PedirDica -> tratarDica(intent)
 
-                // Tratados em processar(), antes de a partida carregar
-                PartidaIntent.Pausar, PartidaIntent.Retomar -> Unit
+                // Tratados em processar(): não dependem da partida carregada
+                PartidaIntent.Pausar, PartidaIntent.Retomar, PartidaIntent.FecharBalao -> Unit
             }
         }
 
@@ -278,6 +290,8 @@ class PartidaViewModel
                 Obediencia.RECUSA -> {
                     // O jogador continua na vez e escolhe outra peça (ADR-004): o tabuleiro solta esta
                     aviso = AvisoDaPeca(pedirDica.nomeDe(reacao.quem), recusou = true)
+                    // A recusa sempre fala (prioridade mais alta da fila, passo 49)
+                    baloes.falar(SituacaoDaFala.RECUSA, reacao.quem, casa, estado)
                     pecaSelecionada = null
                     chaveDaSelecao++
                     gravar()
@@ -286,6 +300,7 @@ class PartidaViewModel
 
                 Obediencia.RECLAMA -> {
                     aviso = AvisoDaPeca(pedirDica.nomeDe(reacao.quem), recusou = false)
+                    baloes.falar(SituacaoDaFala.RECLAMACAO, reacao.quem, casa, estado)
                 }
 
                 Obediencia.OBEDECE, null -> {
@@ -312,10 +327,26 @@ class PartidaViewModel
                     dica = nova?.let { it.paraTela(pedirDica.nomeDe(it.quem), alvo.posicao, espontanea) }
                     // A dica com lance entra nos registros: seguida ou ignorada mexe na confiança
                     nova?.let { personalidade.registrarDica(alvo, it) }
+                    nova?.let { falarDica(it, alvo) }
                     buscaDaDica = null
                     gravar()
                     publicar()
                 }
+        }
+
+        /** A peça que deu a dica fala: a tática ou a ameaça que ela viu, ou o lance que sugere. */
+        private fun falarDica(
+            dica: Dica,
+            partida: EstadoPartida,
+        ) {
+            val situacao =
+                when {
+                    dica.alertas.any { it is Alerta.TaticaContra } -> SituacaoDaFala.TATICA
+                    dica.alertas.any { it is Alerta.PecaAmeacada } -> SituacaoDaFala.ALERTA_AMEACA
+                    else -> SituacaoDaFala.DICA
+                }
+            val destino = dica.lance?.let { mapOf("destino" to ValorDaVariavel.NaCasa(it.destino)) }.orEmpty()
+            baloes.falar(situacao, dica.quem, dica.casa, partida, destino)
         }
 
         /** Some com a dica (e cancela a que estava sendo pensada). */
@@ -331,6 +362,7 @@ class PartidaViewModel
             val antes = estado
             aplicar(jogarLance(estado, intent.lance)) { it.aposLance(agora()) }
             if (estado === antes) return
+            baloes.aoLance(antes, estado)
             // Refazer o mesmo lance devolve a análise dele: não precisa analisar de novo
             personalidade.aoJogar(indice, intent.lance)
             if (personalidade.precisaAnalisar(estado, indice)) filaDeAnalise.addLast(indice)
@@ -389,6 +421,7 @@ class PartidaViewModel
         private fun agora(): Long = relogioMonotonico.agora()
 
         private fun desfazer() {
+            baloes.limpar()
             // Desfazer a queda da bandeira traria de volta um relógio zerado, que cairia de novo
             if (estado.resultado is ResultadoPartida.TempoEsgotado) return
             pararDePensar()
@@ -432,6 +465,7 @@ class PartidaViewModel
         }
 
         private fun prepararNova() {
+            baloes.limpar()
             estado = EstadoPartida.doHistorico(semente = Random.nextLong())
             modo = modoDaNovaPartida(estado.semente)
             relogio = if (controle.temRelogio) Relogio.novo(controle) else null
@@ -497,7 +531,9 @@ class PartidaViewModel
             when (resposta) {
                 is Resultado.Sucesso -> {
                     personalidade.aoJogar(estado.lances.size, resposta.valor)
+                    val antes = estado
                     aplicar(jogarLance(estado, resposta.valor)) { it.aposLance(agora()) }
+                    if (estado !== antes) baloes.aoLance(antes, estado)
                 }
 
                 is Resultado.Falha -> {
@@ -647,6 +683,7 @@ class PartidaViewModel
                 falhaIa = falhaIa,
                 cplPorLance = personalidade.atual.cplPorLance,
                 aviso = aviso,
+                balao = baloes.atual,
                 chaveDaSelecao = chaveDaSelecao,
                 personalidade = retrato.naTela(personalidade.atual, estado, quemNoPainel),
                 resumo = retrato.resumo(personalidade.atual, estado),

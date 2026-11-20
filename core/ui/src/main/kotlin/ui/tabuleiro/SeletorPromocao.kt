@@ -1,6 +1,5 @@
 package io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,18 +8,11 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -29,7 +21,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.alessandrosmarques.xadrezbruxo.ui.R
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
@@ -102,11 +93,7 @@ private fun nomeDa(figura: FiguraPeca): Int =
         FiguraPeca.PEAO, FiguraPeca.REI -> error("o peão não promove a $figura (FIDE 3.7.5.1)")
     }
 
-/**
- * Põe o balão da promoção sobre a casa do tabuleiro: abaixo dela quando a casa está na metade de
- * cima da tela (a 8ª fileira, com as brancas embaixo), acima quando está na de baixo, e sempre
- * dentro da largura do tabuleiro. Um rabicho, como nos balões de fala, aponta para a casa.
- */
+/** Põe o balão da promoção sobre a casa de chegada do peão (ver [BalaoSobreACasa]). */
 @Composable
 internal fun BoxScope.BalaoDePromocaoSobreACasa(
     geometria: GeometriaTabuleiro,
@@ -114,68 +101,8 @@ internal fun BoxScope.BalaoDePromocaoSobreACasa(
     aoEscolher: (FiguraPeca) -> Unit,
 ) {
     val larguraDaPeca = with(LocalDensity.current) { (PECA_NO_BALAO * geometria.casa).toDp() }
-    val canto = geometria.cantoDaCasa(promocao.casa.coluna, promocao.casa.fileira)
-    val abaixoDaCasa = geometria.fileiraNaTela(promocao.casa.fileira) >= CASAS / 2
-    Layout(
-        content = {
-            SeletorPromocao(promocao.lado, aoEscolher, larguraDaPeca = larguraDaPeca)
-            Rabicho(apontaParaCima = abaixoDaCasa, Modifier.size(RABICHO_LARGURA, RABICHO_ALTURA))
-        },
-        modifier = Modifier.matchParentSize(),
-    ) { medidos, restricoes ->
-        val livre = restricoes.copy(minWidth = 0, minHeight = 0)
-        val balao = medidos[0].measure(livre)
-        val rabicho = medidos[1].measure(livre)
-        val centro = canto.x + geometria.casa / 2
-        val x = (centro - balao.width / 2f).toInt().coerceIn(0, (restricoes.maxWidth - balao.width).coerceAtLeast(0))
-        // O balão encosta na borda da casa e o rabicho avança para dentro dela, apontando a casa
-        // de promoção (e não a de origem do peão); um terço do rabicho cobre o contorno do balão
-        val sobra = rabicho.height / PARTES_DO_RABICHO_DENTRO
-        val yBalao =
-            if (abaixoDaCasa) {
-                (canto.y + geometria.casa).toInt()
-            } else {
-                (canto.y - balao.height).toInt()
-            }.coerceAtLeast(0)
-        val yRabicho = if (abaixoDaCasa) yBalao - rabicho.height + sobra else yBalao + balao.height - sobra
-        layout(restricoes.maxWidth, restricoes.maxHeight) {
-            balao.place(IntOffset(x, yBalao))
-            rabicho.place(IntOffset((centro - rabicho.width / 2f).toInt(), yRabicho))
-        }
-    }
-}
-
-private val RABICHO_LARGURA = 22.dp
-private val RABICHO_ALTURA = 14.dp
-
-/** Um terço do rabicho fica sobre o contorno do balão, para os dois parecerem uma peça só. */
-private const val PARTES_DO_RABICHO_DENTRO = 3
-
-/** Rabicho do balão: triângulo claro com dois lados de nanquim, apontando para a casa. */
-@Composable
-private fun Rabicho(
-    apontaParaCima: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val traco = with(LocalDensity.current) { Medidas.contorno.toPx() }
-    Canvas(modifier) {
-        val ponta = if (apontaParaCima) Offset(size.width / 2, 0f) else Offset(size.width / 2, size.height)
-        val baseY = if (apontaParaCima) size.height else 0f
-        val triangulo =
-            Path().apply {
-                moveTo(0f, baseY)
-                lineTo(ponta.x, ponta.y)
-                lineTo(size.width, baseY)
-                close()
-            }
-        drawPath(triangulo, CoresXadrezBruxo.Claro)
-        val lados =
-            Path().apply {
-                moveTo(0f, baseY)
-                lineTo(ponta.x, ponta.y)
-                lineTo(size.width, baseY)
-            }
-        drawPath(lados, CoresXadrezBruxo.Tinta, style = Stroke(traco, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    BalaoSobreACasa(geometria, promocao.casa) {
+        SeletorPromocao(promocao.lado, aoEscolher, larguraDaPeca = larguraDaPeca)
     }
 }
 
