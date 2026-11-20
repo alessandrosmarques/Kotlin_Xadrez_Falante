@@ -55,6 +55,15 @@ Sotaque e temperamento são **bases independentes** ([ADR-008](adr/ADR-008-catal
 
 A expressão do rosto em jogo é a expressão base do temperamento, modulada pelo humor (confiança efetiva).
 
+**Implementado (passo 43).** `Humor` (`personalidade.humor`) sai da faixa da confiança efetiva: leal é confiante, neutra é neutro, desconfiada é desconfiado e rebelde é bravo. A peça atacada e sem defesa fica **com medo**, na frente de qualquer faixa. `Humor.modular` muda só o que o humor mostra e mantém o resto do temperamento, para cada personagem seguir reconhecível:
+- **neutro:** a própria base;
+- **confiante:** sorri (o sorriso torto do irônico fica torto) e não sua;
+- **desconfiado:** sobrancelha preocupada e boca reta;
+- **bravo:** sobrancelha brava, careta, mãos na cintura e olhos abertos;
+- **com medo:** sobrancelha preocupada, boca em "o", braços para cima e suor.
+
+As peças sem personalidade (as do computador) ficam com o rosto do wireframe.
+
 ### 1.2 Elenco inicial (`elenco.json`)
 Aprovado pelo responsável em 04/11/2026.
 

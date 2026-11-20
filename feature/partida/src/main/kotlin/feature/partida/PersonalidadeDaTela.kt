@@ -6,17 +6,28 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ModoDePartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeDaPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeEmJogo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.ReacaoAoToque
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PainelDaPeca
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PersonalidadeNaTela
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.balanceamento.BalanceamentoDaPersonalidade
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.Catalogos
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ConfiancaDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.FaixaDeComportamento
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ModeloDeConfianca
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.dica.Dica
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.EstadoDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.Registro
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.sabedoria.XpDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
+import io.github.alessandrosmarques.xadrezbruxo.regras.taticas.DetectorDeTaticas
+import kotlin.math.roundToInt
 
 /**
  * A personalidade da partida aberta na tela (passo 42): guarda a [PersonalidadeDaPartida] e o

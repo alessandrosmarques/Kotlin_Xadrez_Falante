@@ -1,6 +1,7 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui
 
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.SelecaoDeLance
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
@@ -8,8 +9,12 @@ import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.LanceEspecial
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Peca
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Posicao
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Boca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Expressao
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Pose
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Sobrancelha
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.CasaTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Deslocamento
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.DestaquesTabuleiro
@@ -28,23 +33,54 @@ internal fun CasaTabuleiro.paraCasa(): Casa = Casa.de(coluna, fileira)
 /** Casa das regras para a casa do desenho. */
 internal fun Casa.paraTabuleiro(): CasaTabuleiro = CasaTabuleiro(coluna, fileira)
 
-/** Peças da [Posicao] para o tabuleiro desenhar, com a expressão padrão de cada figura. */
-internal fun pecasDaPosicao(posicao: Posicao): List<PecaNaCasa> =
+/**
+ * Peças da [Posicao] para o tabuleiro desenhar. Quem tem personalidade usa o rosto dela
+ * ([rostos], passo 43); as outras peças (as do computador) ficam com a expressão do wireframe.
+ *
+ * @param girado as pretas estão embaixo: o "olhar para a frente" de cada lado muda de sentido.
+ */
+internal fun pecasDaPosicao(
+    posicao: Posicao,
+    rostos: Map<Casa, ExpressaoBase> = emptyMap(),
+    girado: Boolean = false,
+): List<PecaNaCasa> =
     posicao.pecas.map { (casa, peca) ->
-        // TODO(passo-43): expressão pela confiança e pelo temperamento do personagem
-        PecaNaCasa(
-            casa.coluna,
-            casa.fileira,
-            figura(peca.tipo),
-            if (peca.cor ==
-                Cor.BRANCA
-            ) {
-                LadoPeca.BRANCO
-            } else {
-                LadoPeca.PRETO
-            },
-        )
+        val lado = if (peca.cor == Cor.BRANCA) LadoPeca.BRANCO else LadoPeca.PRETO
+        val figura = figura(peca.tipo)
+        val embaixo = (peca.cor == Cor.BRANCA) != girado
+        val expressao = rostos[casa]?.paraDesenho(embaixo) ?: Expressao.doWireframe(figura, lado)
+        PecaNaCasa(casa.coluna, casa.fileira, figura, lado, expressao)
     }
+
+/** Quanto o olho vai para a frente (para cima, se a peça está embaixo) ou se mexe inquieto. */
+private const val OLHAR_PARA_A_FRENTE = 0.6f
+private const val OLHAR_INQUIETO_X = 0.7f
+private const val OLHAR_INQUIETO_Y = -0.3f
+
+/**
+ * O rosto do catálogo (códigos do doc 05 §1.1) no desenho do `:core:ui`. Os códigos são os nomes
+ * das constantes do desenho em minúsculas, conferidos pelo carregador dos catálogos; o olhar é a
+ * intenção (centro, frente, inquieto), que vira direção conforme o lado da peça na tela.
+ *
+ * @param embaixo a peça está do lado de baixo da tela (para ela, a frente é para cima).
+ */
+internal fun ExpressaoBase.paraDesenho(embaixo: Boolean): Expressao {
+    val (x, y) =
+        when (olhar) {
+            "frente" -> 0f to if (embaixo) -OLHAR_PARA_A_FRENTE else OLHAR_PARA_A_FRENTE
+            "inquieto" -> OLHAR_INQUIETO_X to OLHAR_INQUIETO_Y
+            else -> 0f to 0f
+        }
+    return Expressao(
+        olharX = x,
+        olharY = y,
+        sobrancelha = Sobrancelha.entries.first { it.name.lowercase() == sobrancelha },
+        boca = Boca.entries.first { it.name.lowercase() == boca },
+        pose = Pose.entries.first { it.name.lowercase() == pose },
+        palpebra = palpebra,
+        suor = suor,
+    )
+}
 
 /** Destaques da seleção atual e do último lance. */
 internal fun destaquesDe(
@@ -143,7 +179,7 @@ internal fun FiguraPeca.paraTipo(): TipoPeca =
         FiguraPeca.REI -> TipoPeca.REI
     }
 
-private fun figura(tipo: TipoPeca): FiguraPeca =
+internal fun figura(tipo: TipoPeca): FiguraPeca =
     when (tipo) {
         TipoPeca.PEAO -> FiguraPeca.PEAO
         TipoPeca.CAVALO -> FiguraPeca.CAVALO

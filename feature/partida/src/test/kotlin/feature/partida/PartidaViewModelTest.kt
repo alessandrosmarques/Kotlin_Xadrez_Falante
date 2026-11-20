@@ -12,6 +12,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonic
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.CarregadorDeCatalogos
 import io.github.alessandrosmarques.xadrezbruxo.regras.fim.Reivindicacao
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
@@ -60,6 +61,7 @@ class PartidaViewModelTest {
         balanceamento,
         AnalisadorFalso(),
         pedirDicaDeTeste(),
+        requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
     )
 
     private fun lance(

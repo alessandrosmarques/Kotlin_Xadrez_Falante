@@ -9,7 +9,9 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonico
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.CarregadorDeCatalogos
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ConfiancaDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.Registro
@@ -53,6 +55,7 @@ class PartidaViewModelPersonalidadeTest {
             balanceamento,
             analisador,
             pedirDicaDeTeste(),
+            requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
         ).also { it.processar(PartidaIntent.Retomar) }
 
     private fun casa(nome: String): Casa = requireNotNull(Casa.doNome(nome))
@@ -173,5 +176,40 @@ class PartidaViewModelPersonalidadeTest {
 
         retomada.uiState.value.cplPorLance shouldBe viewModel.uiState.value.cplPorLance
         gravada.personalidade shouldBe antes
+    }
+
+    @Test
+    fun `deve mostrar a moral, os rostos e o painel da peca tocada`() {
+        // Dado: o exército guardado com o cavalo de g1 desconfiado e o resto confiante
+        val cavalo = requireNotNull(IdPersonagem.doCodigo("cavalo-g1"))
+        repositorio.exercitoGuardado =
+            ExercitoSalvo(
+                ConfiancaDoExercito(IdPersonagem.TODOS.associateWith { 80 } + (cavalo to 10)),
+                XpDoExercito(IdPersonagem.TODOS.associateWith { 0 } + (cavalo to 140)),
+            )
+        val viewModel = novoViewModel()
+        val antes = viewModel.uiState.value.personalidade
+
+        // Quando
+        viewModel.processar(PartidaIntent.SelecionarPeca(casa("g1")))
+
+        // Então: a moral é das 16 vivas, só as brancas (do jogador) têm rosto da personalidade
+        // (37 × 80 + 3 × 10) / 40 = 74,75 (o cavalo pesa 3)
+        antes.moral shouldBe 75
+        antes.rostos.keys.all { it.fileira <= 1 } shouldBe true
+        antes.rostos.size shouldBe 16
+        antes.painel.shouldBeNull()
+        val painel =
+            viewModel.uiState.value.personalidade.painel
+                .shouldNotBeNull()
+        painel.nome shouldBe "Galopante"
+        painel.codigo shouldBe "cavalo-g1"
+        painel.sotaque shouldBe "Gaúcho"
+        // ce = 0,7 × 10 + 0,3 × 74,75 ≈ 29: desconfiado, nível 2 (140 XP), rumo aos 300
+        painel.confianca shouldBe 29
+        painel.humor shouldBe Humor.DESCONFIADO
+        painel.nivel shouldBe 2
+        painel.xpDoProximo shouldBe 300
+        viewModel.uiState.value.personalidade.rostos[casa("g1")] shouldBe painel.rosto
     }
 }

@@ -52,6 +52,7 @@ data class AvisoDaPeca(
  * @property dica a última dica, até o próximo lance (passo 41).
  * @property aviso a peça tocada reclamou ou recusou (passo 42); some no próximo toque ou lance.
  * @property chaveDaSelecao muda quando a tela precisa soltar a peça selecionada (recusa).
+ * @property personalidade moral, rostos e o painel da peça tocada (passo 43).
  * @property buscandoDica a peça está pensando na dica (o motor responde em até 1 s).
  */
 data class PartidaUiState(
@@ -76,6 +77,7 @@ data class PartidaUiState(
     val buscandoDica: Boolean = false,
     val aviso: AvisoDaPeca? = null,
     val chaveDaSelecao: Int = 0,
+    val personalidade: PersonalidadeNaTela = PersonalidadeNaTela(),
 ) {
     /** Lances completos, como no placar (um de cada lado conta como um). */
     val lancesCompletos: Int
