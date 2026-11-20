@@ -1,6 +1,6 @@
 # CLAUDE.md — XadrezBruxo
 
-Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M3 em andamento — Etapas 0–3 concluídas; Etapa 4 (personalidade e jogabilidade, passos 36–45) com o `balanceamento.json` completo (passo 36), os catálogos e personagens (passo 37) a confiança e moral (passo 38) a obediência e recusa (passo 39), o XP e sabedoria (passo 40), as dicas filtradas pela sabedoria (passo 41) a integração no fluxo do lance (passo 42) e a personalidade visível na tela (passo 43, falta o teste com 3 pessoas) o resumo da partida (passo 44) e a simulação de balanceamento (passo 45); próximo, esquema das falas (passo 46, Etapa 5) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
+Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M4 (falas, Etapa 5, passos 46–51) em andamento — Etapas 0–4 concluídas (o passo 43 ainda espera o teste com 3 pessoas); feito o esquema das falas validado no CI (passo 46); próximo, banco de falas pt-BR (passo 47) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
 
 ## Leia antes de trabalhar
 - Índice e glossário: [docs/00-indice.md](docs/00-indice.md)
@@ -10,7 +10,7 @@ Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **F
 - Padrões de código: [docs/15-padroes-codigo.md](docs/15-padroes-codigo.md) — nomes, KDoc, comentários do porquê, erros, coroutines, Compose, determinismo, testes e checklist de jogabilidade. Configurações em `.editorconfig` (ktlint) e `config/detekt/detekt.yml`.
 - Plano da v1: [docs/14-plano-v1.md](docs/14-plano-v1.md) — 60 passos com critério de pronto; siga a ordem. Ao concluir um passo, atualize a seção **Andamento** do doc (é a fonte oficial do progresso). Quando o responsável pedir, liste as etapas e os passos, com o último concluído e o próximo.
 - Personagens: nome fixo por casa de origem. Sotaque e temperamento vêm de **catálogos independentes** (`sotaques.json`, `temperamentos.json`), referenciados por id no `elenco.json` (ADR-008, doc 05 §1.1–1.2). Item novo = entrada no catálogo, sem código. Os arquivos ficam em `core/personalidade/src/main/resources/catalogo/` (`CarregadorDeCatalogos`), e quem é cada peça no tabuleiro sai de `Identidades.aposLances` (o peão promovido mantém o personagem).
-- Falas: **sem voz na v1**. Toda fala tem `id` estável e áudio opcional em `audio/<idioma>/<id>.ogg` (ADR-007).
+- Falas: **sem voz na v1**. Toda fala tem `id` estável e áudio opcional em `audio/<idioma>/<id>.ogg` (ADR-007). O banco fica em `core/dialogo/src/main/assets/falas/<idioma>/<sotaque>.json`; o `LeitorDeFalas` o valida e o `BancoDeFalasTest` quebra o CI com a lista do que corrigir (doc 06).
 - Decisões: [docs/adr/](docs/adr/)
 - Papéis da equipe de agentes: [docs/12-equipe.md](docs/12-equipe.md)
 

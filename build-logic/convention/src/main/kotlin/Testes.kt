@@ -1,5 +1,7 @@
 import org.gradle.api.Project
 import org.gradle.api.tasks.testing.Test
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.gradle.kotlin.dsl.withType
 
 /** Módulo com os utilitários de teste compartilhados (semente fixa, posições por FEN, dispatcher). */
@@ -13,6 +15,11 @@ private const val MODULO_TESTES = ":core:testes"
 internal fun Project.configurarTestes() {
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        // A mensagem inteira da falha no log do CI: o validador do banco de falas explica cada erro nela
+        testLogging {
+            events(TestLogEvent.FAILED)
+            exceptionFormat = TestExceptionFormat.FULL
+        }
     }
     val bom = dependencies.platform(libs.biblioteca("junit-bom"))
     dependencies.add("testImplementation", bom)

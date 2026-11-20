@@ -45,6 +45,29 @@ Situações: `dica`, `recusa`, `reclamacao`, `captura_feita`, `capturado`, `aler
 - Frequência configurável (RF-34): pouca = só prioridade ≥ 4; normal = ≥ 2; muita = todas.
 - Validação no CI: todo JSON segue o esquema, ids únicos e coerentes com o sotaque e a situação, toda situação tem ≥ 3 frases, só variáveis conhecidas, e `textoAudio` existe quando há variável.
 
+### Validador (passo 46)
+- **Onde fica.** O esquema está em `:core:dialogo`, pacote `dialogo.banco`:
+  - `SituacaoDaFala`: as 13 situações, com código e prioridade;
+  - `VariaveisDaFala`;
+  - `Fala` e `FalasDoSotaque`.
+
+  O `LeitorDeFalas` lê os arquivos e devolve as falas ou a lista de problemas.
+- **Quando roda.** O `BancoDeFalasTest` valida todos os arquivos de `core/dialogo/src/main/assets/falas/` contra os catálogos de sotaques e temperamentos. Ele roda no `test` do CI. Um JSON com erro quebra o build, e o log mostra uma linha por problema, com o arquivo, a fala e o que corrigir. Exemplo:
+  ```
+  Banco de falas com 2 problema(s):
+  - pt-BR/gaucho.json, gaucho.dica.001: variável {casa} desconhecida; as permitidas são {peca}, {origem}, ...
+  - id 'gaucho.dica.001' repetido no banco: cada fala tem um id só seu
+  ```
+- **Regras.**
+  - **Esquema:** campo a mais ou a menos é erro, para pegar erros de digitação. O `_sobre` é aceito.
+  - **Arquivo:** fica em `<idioma>/<sotaque>.json`, coerente com o conteúdo, e o sotaque existe no catálogo.
+  - **Id:** no formato `<sotaque>.<situacao>.<nnn>`, coerente com o arquivo e com a situação, e único no banco.
+  - **Situações:** as 13, com pelo menos 3 frases cada.
+  - **Variáveis:** só as conhecidas, com as chaves em par.
+  - **`textoAudio`:** obrigatório quando o texto tem variável, e ele mesmo sem variável.
+  - **Temperamentos:** existem no catálogo.
+  - **Texto:** não é vazio nem repetido no sotaque e tem no máximo **80 caracteres**, para caber num balão de duas linhas. Cada variável conta como 12, o tamanho de um nome ou de uma casa por extenso. O limite será conferido na tela no passo 49.
+
 ## 2. Sotaques do MVP
 Esta tabela é o conteúdo inicial do catálogo `sotaques.json`; o catálogo é a fonte da verdade.
 | Id | Descrição | Base de voz |
