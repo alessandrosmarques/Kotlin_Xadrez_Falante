@@ -21,17 +21,17 @@ internal fun regrasDeConfiancaDoDoc05() =
         maxima = 100,
         regressaoEntrePartidas = 0.2,
         pesoDeLideranca = PESOS,
-        pesoDaMoral = 0.3,
-        faixas = FaixasDeConfianca(leal = 70, neutra = 40, desconfiada = 20),
-        chanceDeReclamar = 0.6,
-        recusa = RegrasDeRecusa(base = 0.1, fator = 0.5, expoente = 2.0, lancesEntreRecusas = 3),
+        pesoDaMoral = 0.2,
+        faixas = FaixasDeConfianca(leal = 70, neutra = 40, desconfiada = 30),
+        chanceDeReclamar = 0.35,
+        recusa = RegrasDeRecusa(base = 0.2, fator = 0.5, expoente = 2.0, lancesEntreRecusas = 6),
         porCpl =
             listOf(
                 FaixaDeCpl(10, 3),
                 FaixaDeCpl(50, 1),
                 FaixaDeCpl(100, -2),
                 FaixaDeCpl(300, -5),
-                FaixaDeCpl(null, -10, demais = -2),
+                FaixaDeCpl(null, -10, demais = -1),
             ),
         dica =
             VariacoesDaDica(

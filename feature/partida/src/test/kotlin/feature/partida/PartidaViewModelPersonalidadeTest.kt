@@ -185,7 +185,7 @@ class PartidaViewModelPersonalidadeTest {
         val cavalo = requireNotNull(IdPersonagem.doCodigo("cavalo-g1"))
         repositorio.exercitoGuardado =
             ExercitoSalvo(
-                ConfiancaDoExercito(IdPersonagem.TODOS.associateWith { 80 } + (cavalo to 10)),
+                ConfiancaDoExercito(IdPersonagem.TODOS.associateWith { 80 } + (cavalo to 20)),
                 XpDoExercito(IdPersonagem.TODOS.associateWith { 0 } + (cavalo to 140)),
             )
         val viewModel = novoViewModel()
@@ -195,8 +195,8 @@ class PartidaViewModelPersonalidadeTest {
         viewModel.processar(PartidaIntent.SelecionarPeca(casa("g1")))
 
         // Então: a moral é das 16 vivas, só as brancas (do jogador) têm rosto da personalidade
-        // (37 × 80 + 3 × 10) / 40 = 74,75 (o cavalo pesa 3)
-        antes.moral shouldBe 75
+        // (37 × 80 + 3 × 20) / 40 = 75,5 (o cavalo pesa 3)
+        antes.moral shouldBe 76
         antes.rostos.keys.all { it.fileira <= 1 } shouldBe true
         antes.rostos.size shouldBe 16
         antes.painel.shouldBeNull()
@@ -206,8 +206,8 @@ class PartidaViewModelPersonalidadeTest {
         painel.nome shouldBe "Galopante"
         painel.codigo shouldBe "cavalo-g1"
         painel.sotaque shouldBe "Gaúcho"
-        // ce = 0,7 × 10 + 0,3 × 74,75 ≈ 29: desconfiado, nível 2 (140 XP), rumo aos 300
-        painel.confianca shouldBe 29
+        // ce = 0,8 × 20 + 0,2 × 75,5 = 31,1: desconfiado, nível 2 (140 XP), rumo aos 300
+        painel.confianca shouldBe 31
         painel.humor shouldBe Humor.DESCONFIADO
         painel.nivel shouldBe 2
         painel.xpDoProximo shouldBe 300

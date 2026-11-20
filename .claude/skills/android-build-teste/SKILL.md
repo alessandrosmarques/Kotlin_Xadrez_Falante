@@ -66,6 +66,8 @@ python ferramentas\perft-divide.py "<FEN>" 3       # divide do oráculo, para co
 .\gradlew.bat :core:motor:verificarStockfish  # confere os .so versionados (roda sozinho antes do build)
 .\gradlew.bat :core:motor:connectedDebugAndroidTest # o motor no emulador: uciok, bestmove, quit, o ClienteUci e o tempo de cada nível da IA
 # mini-torneio dos níveis (~25 min, doc 09): acrescente "-Pandroid.testInstrumentationRunnerArguments.class=io.github.alessandrosmarques.xadrezbruxo.motor.ia.TorneioDeNiveisTest" "-Pandroid.testInstrumentationRunnerArguments.torneio=true"
+# simulação de balanceamento da personalidade (~2 min, JVM, doc 05 §2.6): relatório em core/dominio/build/simulacao/
+.\gradlew.bat :core:dominio:simularBalanceamento
 ```
 Detalhes, mudança na fonte e teste no emulador: `third_party/stockfish/LEIA-ME.md` (ADR-010). Os `.so` são versionados; `packaging.jniLibs.useLegacyPackaging = true` no `app` e no `core/motor`. Falha no `verificarStockfish`? Alguém trocou um binário sem o `-Instalar`.
 

@@ -48,7 +48,7 @@ class ModeloDaPartidaTest {
         bom.confianca.de(id("peao-e2")) shouldBe 63
         bom.confianca.de(id("rei-e1")) shouldBe 60
         capivarada.confianca.de(id("peao-e2")) shouldBe 50
-        capivarada.confianca.de(id("rei-e1")) shouldBe 58
+        capivarada.confianca.de(id("rei-e1")) shouldBe 59
     }
 
     @Test
@@ -141,9 +141,9 @@ class ModeloDaPartidaTest {
 
         val proxima = modelo.paraAProxima(fim)
 
-        // Peão: 60 − 10 − 5 = 45 → 45 + 0,2 × 15 = 48; os outros: 60 − 2 − 5 = 53 → 54,4 → 54
+        // Peão: 60 − 10 − 5 = 45 → 45 + 0,2 × 15 = 48; os outros: 60 − 1 − 5 = 54 → 55,2 → 55
         proxima.confianca.de(id("peao-e2")) shouldBe 48
-        proxima.confianca.de(id("rei-e1")) shouldBe 54
+        proxima.confianca.de(id("rei-e1")) shouldBe 55
         proxima.xp shouldBe fim.xp
     }
 

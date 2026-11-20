@@ -48,8 +48,8 @@ class ModeloDeConfiancaTest {
             100 to (-2 to 0),
             101 to (-5 to 0),
             300 to (-5 to 0),
-            301 to (-10 to -2),
-            2_000 to (-10 to -2),
+            301 to (-10 to -1),
+            2_000 to (-10 to -1),
         ).map { (cpl, esperado) ->
             DynamicTest.dynamicTest("CPL $cpl → $esperado") {
                 val depois =
@@ -201,17 +201,17 @@ class ModeloDeConfiancaTest {
     /** Doc 05 §2.2: "um exército desconfiado arrasta até as peças leais (afeta outras peças)". */
     @Test
     fun `deve puxar a confianca efetiva pela moral nos dois sentidos`() {
-        // Rei leal (90) num exército desconfiado (10): M = 22, ce = 0,7 × 90 + 0,3 × 22 = 69,6
-        val desconfiado = exercito(10, "rei-e1" to 90)
+        // Rei leal (80) num exército desconfiado (10): M = 20,5, ce = 0,8 × 80 + 0,2 × 20,5 = 68,1
+        val desconfiado = exercito(10, "rei-e1" to 80)
         val ceDoRei = modelo.efetiva(desconfiado, id("rei-e1"), todasVivas)
 
-        // Peão magoado (10) num exército confiante (80): M = 78,25, ce = 7 + 23,475 = 30,475
-        val confiante = exercito(80, "peao-a2" to 10)
+        // Peão magoado (20) num exército confiante (80): M = 78,5, ce = 16 + 15,7 = 31,7
+        val confiante = exercito(80, "peao-a2" to 20)
         val ceDoPeao = modelo.efetiva(confiante, id("peao-a2"), todasVivas)
 
-        ceDoRei shouldBe (69.6 plusOrMinus 1e-9)
+        ceDoRei shouldBe (68.1 plusOrMinus 1e-9)
         modelo.faixa(ceDoRei) shouldBe FaixaDeComportamento.NEUTRA
-        ceDoPeao shouldBe (30.475 plusOrMinus 1e-9)
+        ceDoPeao shouldBe (31.7 plusOrMinus 1e-9)
         modelo.faixa(ceDoPeao) shouldBe FaixaDeComportamento.DESCONFIADA
     }
 
@@ -223,16 +223,17 @@ class ModeloDeConfiancaTest {
         val faixaAntes = modelo.faixa(modelo.efetiva(antes, peao, todasVivas))
 
         val depois =
-            (1..3).fold(antes) { exercito, _ ->
+            (1..5).fold(antes) { exercito, _ ->
                 modelo.aplicar(exercito, EventoDeConfianca.LanceAvaliado(id("dama-d1"), 900), todasVivas)
             }
 
         faixaAntes shouldBe FaixaDeComportamento.NEUTRA
-        depois.de(peao) shouldBe 39
+        // 45 − 5 × 1 = 40; a dama cai a 0 e a moral a 34: ce = 0,8 × 40 + 0,2 × 34 = 38,8
+        depois.de(peao) shouldBe 40
         modelo.faixa(modelo.efetiva(depois, peao, todasVivas)) shouldBe FaixaDeComportamento.DESCONFIADA
     }
 
-    /** Doc 05 §2.4: ≥ 70 leal, 40–69 neutra, 20–39 desconfiada, < 20 rebelde. */
+    /** Doc 05 §2.4: ≥ 70 leal, 40–69 neutra, 30–39 desconfiada, < 30 rebelde (passo 45). */
     @TestFactory
     fun `deve reproduzir a tabela de faixas de comportamento`() =
         listOf(
@@ -241,8 +242,8 @@ class ModeloDeConfiancaTest {
             69.99 to FaixaDeComportamento.NEUTRA,
             40.0 to FaixaDeComportamento.NEUTRA,
             39.99 to FaixaDeComportamento.DESCONFIADA,
-            20.0 to FaixaDeComportamento.DESCONFIADA,
-            19.99 to FaixaDeComportamento.REBELDE,
+            30.0 to FaixaDeComportamento.DESCONFIADA,
+            29.99 to FaixaDeComportamento.REBELDE,
             0.0 to FaixaDeComportamento.REBELDE,
         ).map { (ce, faixa) -> DynamicTest.dynamicTest("ce $ce → $faixa") { modelo.faixa(ce) shouldBe faixa } }
 

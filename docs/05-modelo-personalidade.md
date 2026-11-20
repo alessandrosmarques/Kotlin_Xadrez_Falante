@@ -109,7 +109,7 @@ Distribuição: caipira 3, nordestino 3, carioca 2, gaúcho 2, mineiro 2, italia
 
 ### 2.2 Moral e contágio
 - **Moral** `M` = média das confianças das peças **vivas**, ponderada por peso de liderança: peão 1, cavalo 3, bispo 3, torre 4, dama 6, rei 6.
-- **Confiança efetiva** de cada peça: `ce = 0,7 × c + 0,3 × M`. É o valor usado em reclamação e recusa.
+- **Confiança efetiva** de cada peça: `ce = 0,8 × c + 0,2 × M` (era 0,7/0,3 até o passo 45). É o valor usado em reclamação e recusa.
 - Assim, um exército desconfiado arrasta até as peças leais (afeta outras peças), e uma peça magoada se recupera num exército confiante.
 
 ### 2.3 Gatilhos
@@ -121,7 +121,7 @@ A qualidade do lance usa o **CPL** (perda em centipeões em relação ao melhor 
 | Lance bom (CPL ≤ 50) | peça movida | +1 |
 | Imprecisão (CPL ≤ 100) | peça movida | −2 |
 | Erro (CPL ≤ 300) | peça movida | −5 |
-| Capivarada (CPL > 300) | peça movida −10; todas as outras −2 | |
+| Capivarada (CPL > 300) | peça movida −10; todas as outras −1 (era −2 até o passo 45) | |
 | Seguiu a dica da peça | peça que deu a dica | +4 |
 | Ignorou a dica e o lance jogado foi ≥ 100 cp pior que a dica | peça que deu a dica | −6 |
 | Ignorou a dica, mas jogou tão bem quanto (diferença < 30 cp) | peça que deu a dica | +1 (respeito) |
@@ -137,16 +137,64 @@ A qualidade do lance usa o **CPL** (perda em centipeões em relação ao melhor 
 |---|---|---|
 | ≥ 70 | Leal | Fala com entusiasmo; dicas espontâneas mais frequentes. |
 | 40–69 | Neutra | Comportamento padrão. |
-| 20–39 | Desconfiada | Ao ser movida, **reclama mas obedece** (chance de reclamar 60%). |
-| < 20 | Rebelde | Pode **recusar**. Quando obedece, sempre reclama. |
+| 30–39 | Desconfiada | Ao ser movida, **reclama mas obedece** (chance de reclamar 35%). |
+| < 30 | Rebelde | Pode **recusar**. Quando obedece, sempre reclama. |
 
 ### 2.5 Recusa
-- Só para `ce < 20`. Probabilidade: `p = 0,5 × ((20 − ce) / 20)^2 + 0,1` (ce 19 → ~10%; ce 0 → 60%).
+- Só para `ce < 30`. Probabilidade: `p = 0,5 × ((30 − ce) / 30)^2 + 0,2` (ce 29 → ~20%; ce 0 → 70%).
 - **Obediência forçada** (nunca recusa): a peça tem o único lance legal da posição; ou é a única peça com lances legais; ou o jogador está em xeque e todos os lances que saem do xeque são dessa peça.
-- **Limite de frustração**: no máximo 1 recusa a cada 3 lances do jogador; nunca 2 recusas no mesmo lance.
+- **Limite de frustração**: no máximo 1 recusa a cada 6 lances do jogador; nunca 2 recusas no mesmo lance.
 - **Determinismo**: o sorteio usa `Random(semente_partida xor hash(idPeça) xor ply)`. Tocar de novo a mesma peça no mesmo lance dá o mesmo resultado; desfazer e refazer também.
 - Efeito: a peça fica bloqueada **neste lance**; o jogador continua na vez e escolhe outra. A recusa não é um lance e não conta para relógio além do tempo gasto.
 - Configuração de acessibilidade: “Recusas desligadas” (as peças só reclamam). Ver [riscos](riscos-questoes-abertas.md).
+
+### 2.6 Simulação de balanceamento (passo 45)
+**Como roda.** `.\gradlew.bat :core:dominio:simularBalanceamento` (fora do `test`; cerca de 2 min). Opcional: `-PsimulacaoCarreiras=4 -PsimulacaoPartidas=100`. O relatório sai em `core/dominio/build/simulacao/relatorio-balanceamento.md`.
+
+**O que simula.** A `Simulacao` (testes do `:core:dominio`, pacote `simulacao`) joga carreiras de partidas seguidas com o mesmo exército guardado, pelo mesmo caminho do app:
+- o toque na peça, que obedece, reclama ou recusa (se recusa, o jogador escolhe outra);
+- a análise de cada lance do jogador;
+- o fim da partida;
+- a regressão da confiança entre partidas.
+
+Os jogadores são o `JogadorSimulado`, uma busca de 2 meios-lances por material, sem motor. Ele sorteia o lance pela diferença para o melhor, com uma temperatura em centipeões:
+- **fraco:** 200;
+- **médio:** 100;
+- **forte:** 40.
+
+O adversário não tem personalidade e joga como o médio, porque o jogador escolhe um nível da IA parecido com o dele. A simulação não pede dicas. Como a dica seguida dá confiança, ela é pessimista para quem pede dicas.
+
+**Faixa acordada.** O jogador médio deve ter de 1 a 3 recusas por partida. Num exército bem tratado, nenhuma. O fraco fica limitado pelo intervalo entre recusas.
+
+**Resultado** (20/11/2026, 4 carreiras × 100 partidas por perfil, cerca de 45 lances do jogador por partida):
+
+| Perfil | CPL médio | V/E/D % | Recusas/partida | Partidas sem recusa | Reclamações/40 lances | Moral no início |
+|---|---|---|---|---|---|---|
+| Fraco | 104 | 16/3/82 | 5,3 | 3% | 35 | 21 |
+| Médio | 62 | 43/4/53 | **1,7** | 49% | 12 | 46 |
+| Forte | 21 | 74/3/24 | 0,0 | 100% | 0 | 86 |
+
+Com os números de antes (rebelde < 20, `ce = 0,7c + 0,3M`, recusa base 0,1, 1 a cada 3 lances, reclamar 60%, capivarada −2 nas outras), contra um adversário um pouco mais forte, o médio tinha 0,8 recusa e 14,5 reclamações por partida, abaixo da faixa e com balões demais. O fraco tinha 5 recusas.
+
+**Mudanças do passo 45:**
+- faixa rebelde abaixo de 30;
+- peso da moral 0,2;
+- base da recusa 0,2;
+- no máximo 1 recusa a cada 6 lances;
+- chance de reclamar 35%;
+- capivarada tira 1 das outras peças.
+
+**Progressão (médio).** Partida em que a mediana dos personagens chega a cada nível:
+
+| Tipo | Nível 2 | Nível 3 | Nível 4 | Nível 5 |
+|---|---|---|---|---|
+| Peão | 5 | 13 | 29 | 57 |
+| Cavalo/bispo | 5 | 12–13 | 26 | 52–53 |
+| Torre | 4 | 10 | 23 | 45 |
+| Dama | 3 | 7 | 13 | 22 |
+| Rei | 2 | 7 | 16 | 35 |
+
+A progressão de XP não mudou: os números de XP e a escada ficaram como estavam.
 
 ### 2.6 Implementado (passo 38)
 - **Onde fica.** `ModeloDeConfianca` (`personalidade.confianca`) aplica os números das `RegrasDeConfianca` (`balanceamento.json`).
@@ -155,7 +203,7 @@ A qualidade do lance usa o **CPL** (perda em centipeões em relação ao melhor 
   - Desfazer é refazer pelo histórico (passo 42).
 - **Quem conta como "todas".** Nos eventos da partida, são as peças vivas do exército (`PecaEmJogo`: tipo atual e casa). No fim da partida, são os 16, porque todos jogaram.
 - **Vizinhas no sacrifício à toa.** São as peças a até `raio_casas` da casa da captura, medindo como o rei anda.
-- **Moral e confiança efetiva.** A moral usa o tipo atual da peça, então o peão promovido a dama pesa 6. `efetiva` aplica `ce = 0,7 × c + 0,3 × M`, e `faixa` dá a faixa do §2.4.
+- **Moral e confiança efetiva.** A moral usa o tipo atual da peça, então o peão promovido a dama pesa 6. `efetiva` aplica `ce = 0,8 × c + 0,2 × M`, e `faixa` dá a faixa do §2.4.
 - **Entre partidas.** `entrePartidas` faz a regressão de 20% em direção a 60, arredondando.
 - **Classificar o sacrifício.** `classificarSacrificio(queda, recuperouMaterial)` diz se a captura foi à toa, com propósito ou nenhum dos dois. Medir a queda com o motor fica para a integração no fluxo do lance (passo 42).
 

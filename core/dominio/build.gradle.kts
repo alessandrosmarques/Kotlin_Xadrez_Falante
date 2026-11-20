@@ -14,3 +14,22 @@ dependencies {
     api(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
 }
+
+// Simulação de balanceamento (passo 45): centenas de partidas simuladas com a personalidade ligada.
+// Fora do `test` (leva minutos); o relatório sai em build/simulacao/relatorio-balanceamento.md.
+val simularBalanceamento by tasks.registering(Test::class) {
+    description = "Simula partidas com a personalidade e gera o relatório de balanceamento (passo 45)."
+    group = "verification"
+    val teste = sourceSets["test"]
+    testClassesDirs = teste.output.classesDirs
+    classpath = teste.runtimeClasspath
+    useJUnitPlatform()
+    filter { includeTestsMatching("*SimulacaoDeBalanceamentoTest.relatorio*") }
+    systemProperty("simulacao", "true")
+    listOf("simulacaoCarreiras", "simulacaoPartidas").forEach { nome ->
+        providers.gradleProperty(nome).orNull?.let { systemProperty(nome, it) }
+    }
+    // O relatório é o resultado: roda sempre que pedido
+    outputs.upToDateWhen { false }
+    testLogging.showStandardStreams = true
+}

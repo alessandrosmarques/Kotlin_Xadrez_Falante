@@ -161,8 +161,8 @@ class CarregadorDeBalanceamentoTest {
 
         personalidade.confianca.inicial shouldBe 60
         personalidade.confianca.pesoDeLideranca[TipoPeca.DAMA] shouldBe 6
-        personalidade.confianca.recusa.lancesEntreRecusas shouldBe 3
-        personalidade.confianca.faixaDoCpl(301).demais shouldBe -2
+        personalidade.confianca.recusa.lancesEntreRecusas shouldBe 6
+        personalidade.confianca.faixaDoCpl(301).demais shouldBe -1
         personalidade.sabedoria.nivelPara(700).id shouldBe "mago"
         personalidade.sabedoria.niveis
             .last()
@@ -175,7 +175,7 @@ class CarregadorDeBalanceamentoTest {
         val nivel = nivel(1, "a", skill = 0, movetime = 100)
         val casos =
             listOf(
-                "\"base\":0.1" to "\"base\":1.5",
+                "\"base\":0.2" to "\"base\":1.5",
                 "\"inicial\":60" to "\"inicial\":160",
                 "\"captura_por_valor\":3" to "\"captura_por_valor\":-3",
                 "\"xp_minimo\":300" to "\"xp_minimo\":50",

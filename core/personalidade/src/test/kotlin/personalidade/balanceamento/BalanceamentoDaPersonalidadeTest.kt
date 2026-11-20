@@ -30,8 +30,8 @@ class BalanceamentoDaPersonalidadeTest {
         regras.faixaDoCpl(10).pecaMovida shouldBe 3
         regras.faixaDoCpl(11).pecaMovida shouldBe 1
         regras.faixaDoCpl(300).pecaMovida shouldBe -5
-        // Capivarada: a peça perde 10 e todas as outras 2
-        regras.faixaDoCpl(301) shouldBe FaixaDeCpl(null, -10, demais = -2)
+        // Capivarada: a peça perde 10 e todas as outras 1
+        regras.faixaDoCpl(301) shouldBe FaixaDeCpl(null, -10, demais = -1)
     }
 
     @Test

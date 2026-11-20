@@ -76,7 +76,7 @@ class DecisorDeObedienciaTest {
         decisor.obrigacao(Posicao.inicial(), casa("g1")).shouldBeNull()
     }
 
-    /** Critério do passo 39: a peça obrigada nunca recusa, nem com confiança zero (chance de 60%). */
+    /** Critério do passo 39: a peça obrigada nunca recusa, nem com confiança zero (chance de 70%). */
     @TestFactory
     fun `nunca deve recusar quando a peca e obrigada`() =
         listOf(
@@ -109,17 +109,17 @@ class DecisorDeObedienciaTest {
             }
 
         decisoes.toSet() shouldBe setOf(Obediencia.RECUSA, Obediencia.RECLAMA)
-        (decisoes.count { it == Obediencia.RECUSA } / 4_000.0) shouldBe (0.6 plusOrMinus 0.03)
+        (decisoes.count { it == Obediencia.RECUSA } / 4_000.0) shouldBe (0.7 plusOrMinus 0.03)
     }
 
-    /** Doc 05 §2.5: `p = 0,5 × ((20 − ce) / 20)^2 + 0,1` (ce 19 → ~10%; ce 0 → 60%). */
+    /** Doc 05 §2.5 (passo 45): `p = 0,5 × ((30 − ce) / 30)^2 + 0,2` (ce 29 → ~20%; ce 0 → 70%). */
     @Test
     fun `deve calcular a chance de recusa do doc 05`() {
-        decisor.chanceDeRecusa(0.0) shouldBe (0.6 plusOrMinus 1e-9)
-        decisor.chanceDeRecusa(-5.0) shouldBe (0.6 plusOrMinus 1e-9)
-        decisor.chanceDeRecusa(10.0) shouldBe (0.225 plusOrMinus 1e-9)
-        decisor.chanceDeRecusa(19.0) shouldBe (0.10125 plusOrMinus 1e-9)
-        decisor.chanceDeRecusa(20.0) shouldBe 0.0
+        decisor.chanceDeRecusa(0.0) shouldBe (0.7 plusOrMinus 1e-9)
+        decisor.chanceDeRecusa(-5.0) shouldBe (0.7 plusOrMinus 1e-9)
+        decisor.chanceDeRecusa(15.0) shouldBe (0.325 plusOrMinus 1e-9)
+        decisor.chanceDeRecusa(27.0) shouldBe (0.205 plusOrMinus 1e-9)
+        decisor.chanceDeRecusa(30.0) shouldBe 0.0
         decisor.chanceDeRecusa(85.0) shouldBe 0.0
     }
 
@@ -127,7 +127,7 @@ class DecisorDeObedienciaTest {
     fun `deve reclamar sem recusar na faixa desconfiada e obedecer nas faixas leal e neutra`() {
         val desconfiada =
             (0L until 4_000L).map {
-                decisor.decidir(id("peao-e2"), ce = 30.0, contexto = livre(it), obrigacao = null)
+                decisor.decidir(id("peao-e2"), ce = 35.0, contexto = livre(it), obrigacao = null)
             }
         val neutra =
             (0L until 500L).map {
@@ -149,7 +149,7 @@ class DecisorDeObedienciaTest {
             }
 
         desconfiada.toSet() shouldBe setOf(Obediencia.RECLAMA, Obediencia.OBEDECE)
-        (desconfiada.count { it == Obediencia.RECLAMA } / 4_000.0) shouldBe (0.6 plusOrMinus 0.03)
+        (desconfiada.count { it == Obediencia.RECLAMA } / 4_000.0) shouldBe (0.35 plusOrMinus 0.03)
         neutra.toSet() shouldBe setOf(Obediencia.OBEDECE)
         leal.toSet() shouldBe setOf(Obediencia.OBEDECE)
     }
@@ -177,7 +177,7 @@ class DecisorDeObedienciaTest {
     }
 
     @Test
-    fun `nao deve recusar de novo antes de 3 lances do jogador nem duas vezes no mesmo lance`() {
+    fun `nao deve recusar de novo antes de 6 lances do jogador nem duas vezes no mesmo lance`() {
         fun recusas(desde: Int?) =
             (0L until 1_000L).count {
                 val contexto = ContextoDoToque(semente = it, ply = 20, lancesDesdeAUltimaRecusa = desde)
@@ -186,8 +186,8 @@ class DecisorDeObedienciaTest {
 
         recusas(desde = 0) shouldBe 0
         recusas(desde = 1) shouldBe 0
-        recusas(desde = 2) shouldBe 0
-        (recusas(desde = 3) > 0) shouldBe true
+        recusas(desde = 5) shouldBe 0
+        (recusas(desde = 6) > 0) shouldBe true
         (recusas(desde = null) > 0) shouldBe true
     }
 
