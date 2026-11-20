@@ -3,6 +3,7 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 import androidx.lifecycle.SavedStateHandle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
@@ -15,7 +16,6 @@ import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.Registro
-import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.SituacaoDoEncerramento
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.sabedoria.XpDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
@@ -57,6 +57,7 @@ class PartidaViewModelPersonalidadeTest {
             analisador,
             pedirDicaDeTeste(),
             requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
+            FalasDeTeste(),
         ).also { it.processar(PartidaIntent.Retomar) }
 
     private fun casa(nome: String): Casa = requireNotNull(Casa.doNome(nome))
@@ -241,7 +242,8 @@ class PartidaViewModelPersonalidadeTest {
         resumo.pecas.first().nome shouldBe "Sir Diagonal"
         resumo.pecas.first().subiu shouldBe true
         resumo.quemFala shouldBe "Sir Diagonal"
-        resumo.situacaoDaFala shouldBe SituacaoDoEncerramento.SUBIU_NIVEL
+        // A fala sai do banco (passo 48), pela situação e com o nível novo
+        resumo.fala shouldBe "subiu_nivel nivel=2"
         val guardado = repositorio.exercitoGuardado.shouldNotBeNull()
         resumo.pecas.sumOf { it.xpGanho } shouldBe guardado.xp.valores.values
             .sum() - 95

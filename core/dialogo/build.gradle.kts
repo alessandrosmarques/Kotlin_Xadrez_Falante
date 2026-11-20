@@ -1,6 +1,8 @@
 // Banco de falas, seleção e reprodutor de fala com áudio opcional (doc 06, ADR-007).
 plugins {
     alias(libs.plugins.xadrezbruxo.android.library)
+    // O seletor de falas injetado como a interface Falas do domínio (passo 48)
+    alias(libs.plugins.xadrezbruxo.android.hilt)
     // Leitura e validação do banco de falas em JSON (passo 46)
     alias(libs.plugins.kotlin.serialization)
 }

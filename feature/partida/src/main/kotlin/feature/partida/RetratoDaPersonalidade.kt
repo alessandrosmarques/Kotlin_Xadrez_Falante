@@ -1,5 +1,10 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FrequenciaDeFalas
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.PedidoDeFala
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ValorDaVariavel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EstadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeDaPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeEmJogo
@@ -15,6 +20,7 @@ import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ModeloDe
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.EstadoDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.FalaDeEncerramento
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ResumoDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
@@ -29,6 +35,7 @@ import kotlin.math.roundToInt
 internal class RetratoDaPersonalidade(
     private val balanceamento: BalanceamentoDaPersonalidade,
     private val catalogos: Catalogos,
+    private val falas: Falas,
 ) {
     private val emJogo = PersonalidadeEmJogo(balanceamento)
     private val confiancas = ModeloDeConfianca(balanceamento.confianca)
@@ -50,13 +57,16 @@ internal class RetratoDaPersonalidade(
     ): List<ResumoNaTela> {
         if (!partida.acabou) return emptyList()
         resumo?.let { (chave, valor) -> if (chave.first === partida && chave.second === personalidade) return valor }
-        return emJogo.resumo(personalidade, partida).map(::resumoNaTela).also {
-            resumo =
-                (partida to personalidade) to it
-        }
+        return emJogo
+            .resumo(personalidade, partida)
+            .map { resumoNaTela(it, partida) }
+            .also { resumo = (partida to personalidade) to it }
     }
 
-    private fun resumoNaTela(exercito: ResumoDoExercito): ResumoNaTela =
+    private fun resumoNaTela(
+        exercito: ResumoDoExercito,
+        partida: EstadoPartida,
+    ): ResumoNaTela =
         ResumoNaTela(
             cor = exercito.cor,
             moralAntes = exercito.moralAntes,
@@ -79,9 +89,28 @@ internal class RetratoDaPersonalidade(
                     )
                 },
             quemFala = catalogos.personagem(exercito.fala.quem).nome,
-            situacaoDaFala = exercito.fala.situacao,
-            nivelDaFala = exercito.fala.nivel,
+            fala = falaDeEncerramento(exercito.fala, partida),
         )
+
+    /**
+     * A fala de encerramento pelo banco (passo 48), no sotaque e no temperamento de quem fala. O
+     * resumo não é balão: mostra a fala mesmo com a frequência baixa.
+     */
+    private fun falaDeEncerramento(
+        fala: FalaDeEncerramento,
+        partida: EstadoPartida,
+    ): String? {
+        val situacao = SituacaoDaFala.doCodigo(fala.situacao.codigo) ?: return null
+        val pedido =
+            PedidoDeFala(
+                situacao = situacao,
+                quem = fala.quem,
+                semente = partida.semente,
+                ply = partida.lances.size,
+                variaveis = mapOf("nivel" to ValorDaVariavel.Texto(fala.nivel.toString())),
+            )
+        return falas.selecionar(pedido, FrequenciaDeFalas.MUITA)?.texto
+    }
 
     /**
      * O que a tela mostra da personalidade (passo 43): a moral do exército em foco (o de quem joga,

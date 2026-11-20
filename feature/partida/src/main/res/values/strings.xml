@@ -133,11 +133,6 @@
     <string name="resumo_peca_descricao">%1$s: confiança de %2$d para %3$d, %4$d de XP ganho%5$s</string>
     <string name="resumo_peca_descricao_subiu">, subiu para o nível %1$d</string>
     <string name="resumo_peca_descricao_capturada">, capturada</string>
-    <!-- Falas de encerramento provisórias: no passo 48 saem do banco de falas (doc 06), pelo sotaque -->
-    <string name="resumo_fala_vitoria">“Essa vitória foi de todos nós!”</string>
-    <string name="resumo_fala_derrota">“Hoje não deu. Na próxima a gente se acerta.”</string>
-    <string name="resumo_fala_empate">“Nem lá, nem cá: ficou tudo igual.”</string>
-    <string name="resumo_fala_subiu_nivel">“Subi para o nível %1$d! Agora enxergo mais longe.”</string>
     <plurals name="resultado_lances">
         <item quantity="one">%d lance</item>
         <item quantity="other">%d lances</item>

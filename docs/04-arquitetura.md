@@ -19,7 +19,7 @@
 ├── :core:regras         ← Kotlin/JVM puro: Posicao (0x88, ADR-009), Lance, gerador de lances FIDE, FEN, PGN, detector de táticas
 ├── :core:personalidade  ← Kotlin/JVM puro: confiança, moral, recusa, sabedoria, XP (doc 05)
 ├── :core:motor          ← Android: processo Stockfish, cliente UCI, níveis de ELO, análise MultiPV
-├── :core:dialogo        ← Android: banco de frases, seleção de fala, TextToSpeech
+├── :core:dialogo        ← Android: banco de frases, seleção de fala, reprodutor de fala
 ├── :core:dados          ← Android: Room (perfis, personagens, partidas), DataStore (configurações)
 ├── :core:testes         ← Kotlin/JVM puro, só em testImplementation: semente fixa, posições por FEN, dispatcher de teste
 ├── :benchmark           ← com.android.test: Macrobenchmark no aparelho (quadros das animações), fora do CI
@@ -31,7 +31,7 @@ Regras de dependência (verificadas no CI):
 - `:core:dominio` → `:core:regras`, `:core:personalidade` (só interfaces para motor, diálogo e dados).
 - `:core:personalidade` → `:core:regras` (desde o passo 36: tipos de peça e, nos passos 38 a 41, posições e lances). Os dois são Kotlin/JVM puros.
 - `:core:regras` e `:core:personalidade` **não dependem de nada do Android** (testes rápidos na JVM, reaproveitáveis).
-- `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`. O motor implementa o `AdversarioIa` (`AdversarioStockfish`, passo 33) o `AnalisadorDeLances` (`AnalisadorStockfish`, passo 34) e o `MotorDeDicas` (`DicasStockfish`, passo 41, no processo da análise), ligados pelo Hilt em `ModuloMotor`; as features só conhecem as interfaces. O caso de uso `PedirDica` (passo 41) é montado no `:app` (`ModuloBalanceamento`), com o motor, o balanceamento e os catálogos.
+- `:core:motor`, `:core:dialogo`, `:core:dados` implementam as interfaces do `:core:dominio`. O motor implementa o `AdversarioIa` (`AdversarioStockfish`, passo 33) o `AnalisadorDeLances` (`AnalisadorStockfish`, passo 34) e o `MotorDeDicas` (`DicasStockfish`, passo 41, no processo da análise), ligados pelo Hilt em `ModuloMotor`; as features só conhecem as interfaces. O `:core:dialogo` implementa `Falas` (`SeletorDeFalas`, passo 48) no `ModuloDialogo`, com o banco dos assets. O caso de uso `PedirDica` (passo 41) é montado no `:app` (`ModuloBalanceamento`), com o motor, o balanceamento e os catálogos.
 
 A tarefa Gradle `verificarArquitetura` (em `build-logic/convention/src/main/kotlin/Arquitetura.kt`, aplicada a todo módulo pelos plugins de convenção e ligada ao `check`) falha o build quando:
 - uma `:feature:*` depende de módulo fora de `:core:dominio` e `:core:ui`;

@@ -26,7 +26,7 @@ Arquivos JSON em `core/dialogo/src/main/assets/falas/<idioma>/<sotaque>.json`, u
 - **Áudio por convenção:** `core/dialogo/src/main/assets/audio/<idioma>/<id>.ogg`. Se o arquivo existir e o "Áudio das falas" estiver ligado, a peça toca o áudio e mostra o balão. Senão, só o balão. Arquivo ausente nunca é erro.
 - **`textoAudio`** (obrigatório quando o `texto` tem variável): a versão sem variável que é gravada. Com o áudio ligado, o balão mostra o `textoAudio`, para que o texto e a voz coincidam.
 - **Roteiro:** `falas-roteiro.csv` (id, sotaque, situação, texto, textoAudio) e o relatório de cobertura de áudio são gerados por tarefa do build (plano v1, passo 51).
-- **Fala de encerramento provisória (passo 44):** o resumo da partida mostra uma fala de `subiu_nivel`, `vitoria`, `derrota` ou `empate`. Até a seleção da fala (passo 48), o texto vem de quatro frases genéricas no `strings.xml` (`resumo_fala_*`). Depois, sai do banco, pelo sotaque e pelo temperamento de quem fala.
+- **Fala de encerramento (passos 44 e 48):** o resumo da partida mostra uma fala de `subiu_nivel`, `vitoria`, `derrota` ou `empate`. Ela sai do banco, pelo sotaque e pelo temperamento de quem fala, mesmo com a frequência baixa, porque o resumo não é balão. As frases provisórias do `strings.xml` saíram no passo 48.
 - **Tom e velocidade** por sotaque (bloco `voz`) voltam quando o TTS entrar.
 
 ### Sotaque e temperamento
@@ -44,6 +44,22 @@ Situações: `dica`, `recusa`, `reclamacao`, `captura_feita`, `capturado`, `aler
 - Sorteio determinístico (semente da partida) entre as frases da situação, evitando repetir as últimas 3 do personagem.
 - Frequência configurável (RF-34): pouca = só prioridade ≥ 4; normal = ≥ 2; muita = todas.
 - Validação no CI: todo JSON segue o esquema, ids únicos e coerentes com o sotaque e a situação, toda situação tem ≥ 3 frases, só variáveis conhecidas, e `textoAudio` existe quando há variável.
+
+### Seleção (passo 48)
+- **Onde fica.** Os tipos e a interface `Falas` ficam no `:core:dominio` (`dominio.fala`):
+  - `SituacaoDaFala` e `Prioridade`;
+  - `FrequenciaDeFalas`;
+  - `PedidoDeFala` e `ValorDaVariavel`;
+  - `FalaEscolhida` e `MemoriaDeFalas`.
+
+  O `:core:dialogo` implementa a interface com o `SeletorDeFalas`. O `ModuloDialogo` (Hilt) lê o banco dos assets e o valida uma vez. As telas só conhecem a interface (doc 04). Nos testes, o dublê `FalasDeTeste` dos test fixtures do domínio.
+- **Regra**, nesta ordem:
+  1. **Frequência:** pouca deixa só prioridade ≥ 4; normal, ≥ 2; muita, todas.
+  2. **Candidatas:** as falas da situação no sotaque de quem fala. As do temperamento dele pesam 3; as gerais pesam 1; as de outro temperamento ficam fora.
+  3. **Sem repetir:** saem as 3 últimas do personagem. Se não sobrar nenhuma, só a última sai.
+  4. **Sorteio determinístico:** usa a semente da partida, o lance, quem fala e a situação.
+  5. **Variáveis:** cada uma é preenchida. Com uma variável sem valor, a fala usa o `textoAudio`.
+- **Casas por extenso.** "e4" vira "é quatro", pela tabela `assets/leitura/pt-BR.json` (colunas "á"…"agá", fileiras "um"…"oito").
 
 ### Banco pt-BR (passo 47)
 - **Tamanho.** Um arquivo por sotaque do catálogo (`carioca`, `nordestino`, `gaucho`, `mineiro`, `caipira`, `italiano`, `ingles`), com 41 falas cada, 287 no total. São 3 por situação e mais 2 do temperamento de algum personagem daquele sotaque: uma dica e uma recusa. O teste do banco exige um arquivo por sotaque ativo.

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.PedirDica
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioIa
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AnalisadorDeLances
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.NivelIa
@@ -121,6 +122,7 @@ class PartidaViewModel
         private val analisador: AnalisadorDeLances,
         private val pedirDica: PedirDica,
         catalogos: Catalogos,
+        falas: Falas,
     ) : ViewModel() {
         private val jogarLance = JogarLance()
         private val desfazerLance = DesfazerLance()
@@ -128,7 +130,7 @@ class PartidaViewModel
         private val retomarPartida = RetomarPartida(jogarLance)
 
         private val personalidade = PersonalidadeDaTela(balanceamento.personalidade)
-        private val retrato = RetratoDaPersonalidade(balanceamento.personalidade, catalogos)
+        private val retrato = RetratoDaPersonalidade(balanceamento.personalidade, catalogos, falas)
 
         // A última peça tocada fica no painel (passo 43), inclusive a que recusou
         private var quemNoPainel: Pair<Cor, IdPersonagem>? = null
