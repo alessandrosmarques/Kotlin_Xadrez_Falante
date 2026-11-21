@@ -25,8 +25,8 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
 /** Identificador do balão de fala, para os testes de tela. */
 const val TAG_BALAO_DE_FALA = "balao-de-fala"
 
-/** Linhas do balão: as falas cabem em duas (passo 47); a terceira é folga para fonte grande. */
-private const val LINHAS_DO_BALAO = 3
+/** Linhas do balão: as falas cabem em duas (passo 47); as outras são folga para nome longo e fonte grande. */
+private const val LINHAS_DO_BALAO = 4
 
 /** Quanto o balão sobe além da casa, em casas: a cabeça da peça passa da borda de cima dela. */
 internal const val CABECA_DA_PECA = 0.55f

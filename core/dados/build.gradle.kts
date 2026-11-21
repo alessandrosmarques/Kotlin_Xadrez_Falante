@@ -24,6 +24,8 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    // Configurações do jogador (doc 08, passo 52)
+    implementation(libs.androidx.datastore.preferences)
 
     // Banco em memória na JVM com Robolectric, para os testes rodarem no CI sem emulador
     testImplementation(libs.robolectric)

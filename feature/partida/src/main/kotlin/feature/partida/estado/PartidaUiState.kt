@@ -56,6 +56,7 @@ data class AvisoDaPeca(
  * @property buscandoDica a peça está pensando na dica (o motor responde em até 1 s).
  * @property resumo o resumo de cada exército com personalidade, no fim da partida (passo 44).
  * @property balao a fala de uma peça, num balão sobre ela (passo 49); um por vez.
+ * @property guia o passo da primeira partida guiada na tela (passo 52); com ele, o tabuleiro espera.
  */
 data class PartidaUiState(
     val posicao: Posicao,
@@ -82,6 +83,7 @@ data class PartidaUiState(
     val personalidade: PersonalidadeNaTela = PersonalidadeNaTela(),
     val resumo: List<ResumoNaTela> = emptyList(),
     val balao: BalaoNaTela? = null,
+    val guia: GuiaNaTela? = null,
 ) {
     /** Lances completos, como no placar (um de cada lado conta como um). */
     val lancesCompletos: Int
@@ -93,7 +95,7 @@ data class PartidaUiState(
 
     /** Se o jogador pode tocar no tabuleiro: partida em andamento e, contra a IA, na vez dele. */
     val tabuleiroLiberado: Boolean
-        get() = resultado == null && vez != corDaIa
+        get() = resultado == null && vez != corDaIa && guia == null
 }
 
 /** Estado de tela do [EstadoPartida]. */

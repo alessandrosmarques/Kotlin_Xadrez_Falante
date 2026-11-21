@@ -2,6 +2,8 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.ConfiguracoesEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorSomenteTexto
@@ -62,6 +64,7 @@ class PartidaViewModelPersonalidadeTest {
             requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
             FalasDeTeste(),
             ReprodutorSomenteTexto,
+            ConfiguracoesEmMemoria(Configuracoes(guiaVisto = true)),
         ).also { it.processar(PartidaIntent.Retomar) }
 
     private fun casa(nome: String): Casa = requireNotNull(Casa.doNome(nome))

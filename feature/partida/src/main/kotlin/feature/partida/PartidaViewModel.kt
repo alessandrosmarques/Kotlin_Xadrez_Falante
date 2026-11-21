@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.RepositorioDeConfiguracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.PedirDica
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorDeFala
@@ -30,11 +31,13 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RetomarPartida
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.AvisoDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.DicaNaTela
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.GuiaNaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaUiState
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.TempoNaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.paraUiState
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.roteiroDoGuia
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.Catalogos
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.dica.Alerta
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.dica.Dica
@@ -49,6 +52,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -129,6 +133,7 @@ class PartidaViewModel
         catalogos: Catalogos,
         falas: Falas,
         reprodutor: ReprodutorDeFala,
+        private val configuracoes: RepositorioDeConfiguracoes,
     ) : ViewModel() {
         private val jogarLance = JogarLance()
         private val desfazerLance = DesfazerLance()
@@ -154,6 +159,9 @@ class PartidaViewModel
         private var pecaSelecionada: Casa? = null
         private var dica: DicaNaTela? = null
         private var buscaDaDica: Job? = null
+
+        // A primeira partida guiada (passo 52): os passos que faltam, o da tela primeiro
+        private var guia: List<GuiaNaTela> = emptyList()
 
         private var controle = ControleDeTempo.doCodigo(estadoSalvo[ARGUMENTO_CONTROLE_DE_TEMPO])
         private var girar: Boolean = estadoSalvo[ARGUMENTO_GIRAR] ?: false
@@ -199,6 +207,14 @@ class PartidaViewModel
                     baloes.fechar()
                 }
 
+                PartidaIntent.AvancarGuia -> {
+                    avancarGuia(pular = false)
+                }
+
+                PartidaIntent.PularGuia -> {
+                    avancarGuia(pular = true)
+                }
+
                 else -> {
                     if (carregada) aplicarIntent(intent) else return
                 }
@@ -213,7 +229,7 @@ class PartidaViewModel
         /** Seleção e dica não mudam a partida: não precisam ser gravadas. */
         private fun mudaAPartida(intent: PartidaIntent): Boolean =
             intent != PartidaIntent.Retomar && intent !is PartidaIntent.SelecionarPeca &&
-                intent != PartidaIntent.PedirDica && intent != PartidaIntent.FecharBalao
+                intent != PartidaIntent.PedirDica && intent !in INTENTS_DA_FALA
 
         override fun onCleared() {
             pararDePensar()
@@ -244,7 +260,9 @@ class PartidaViewModel
                 is PartidaIntent.SelecionarPeca, PartidaIntent.PedirDica -> tratarDica(intent)
 
                 // Tratados em processar(): não dependem da partida carregada
-                PartidaIntent.Pausar, PartidaIntent.Retomar, PartidaIntent.FecharBalao -> Unit
+                PartidaIntent.Pausar, PartidaIntent.Retomar, PartidaIntent.FecharBalao,
+                PartidaIntent.AvancarGuia, PartidaIntent.PularGuia,
+                -> Unit
             }
         }
 
@@ -509,10 +527,28 @@ class PartidaViewModel
                 prepararNova()
                 gravacoes.withLock { guardarId(repositorio.iniciar(paraGravar())) }
             }
+            talvezGuiar()
             carregada = true
             sincronizarRelogio()
             publicar()
             talvezPensar()
+        }
+
+        /**
+         * Na primeira partida com personalidade, ainda sem lance, as peças se apresentam (passo 52).
+         * Ver ou pular grava que o guia já foi visto.
+         */
+        private suspend fun talvezGuiar() {
+            if (estado.lances.isNotEmpty() || configuracoes.configuracoes.first().guiaVisto) return
+            val cor = (modo as? ModoDePartida.ContraIa)?.corDoJogador ?: Cor.BRANCA
+            if (personalidade.atual.lado(cor) == null) return
+            guia = roteiroDoGuia(cor, pedirDica::nomeDe)
+        }
+
+        private fun avancarGuia(pular: Boolean) {
+            if (guia.isEmpty()) return
+            guia = if (pular) emptyList() else guia.drop(1)
+            if (guia.isEmpty()) viewModelScope.launch { configuracoes.atualizar { it.copy(guiaVisto = true) } }
         }
 
         /** Se é a vez do computador, com a partida na tela e em andamento, ele começa a pensar. */
@@ -691,6 +727,7 @@ class PartidaViewModel
                 cplPorLance = personalidade.atual.cplPorLance,
                 aviso = aviso,
                 balao = baloes.atual,
+                guia = guia.firstOrNull(),
                 chaveDaSelecao = chaveDaSelecao,
                 personalidade = retrato.naTela(personalidade.atual, estado, quemNoPainel),
                 resumo = retrato.resumo(personalidade.atual, estado),
@@ -701,3 +738,6 @@ class PartidaViewModel
             )
         }
     }
+
+/** Intents que só mexem no balão ou no guia, nunca na partida. */
+private val INTENTS_DA_FALA = setOf(PartidaIntent.FecharBalao, PartidaIntent.AvancarGuia, PartidaIntent.PularGuia)

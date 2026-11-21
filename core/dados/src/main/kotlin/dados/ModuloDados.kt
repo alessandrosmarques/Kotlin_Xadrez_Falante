@@ -1,6 +1,10 @@
 package io.github.alessandrosmarques.xadrezbruxo.dados
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import dagger.Binds
 import dagger.Module
@@ -8,8 +12,10 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.alessandrosmarques.xadrezbruxo.dados.config.RepositorioDeConfiguracoesDataStore
 import io.github.alessandrosmarques.xadrezbruxo.dados.partida.PartidaDao
 import io.github.alessandrosmarques.xadrezbruxo.dados.partida.RepositorioDePartidasRoom
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.RepositorioDeConfiguracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import javax.inject.Singleton
 
@@ -31,6 +37,13 @@ object ModuloBanco {
     /** Acesso às partidas. */
     @Provides
     fun partidaDao(banco: BancoXadrezBruxo): PartidaDao = banco.partidaDao()
+
+    /** As configurações (passo 52): um arquivo só, em `files/datastore/configuracoes.preferences_pb`. */
+    @Provides
+    @Singleton
+    fun configuracoes(
+        @ApplicationContext contexto: Context,
+    ): DataStore<Preferences> = PreferenceDataStoreFactory.create { contexto.preferencesDataStoreFile("configuracoes") }
 }
 
 /** Liga as interfaces de repositório do domínio às implementações com Room (doc 04). */
@@ -41,4 +54,9 @@ abstract class ModuloRepositorios {
     @Binds
     @Singleton
     abstract fun partidas(repositorio: RepositorioDePartidasRoom): RepositorioDePartidas
+
+    /** Configurações no DataStore. */
+    @Binds
+    @Singleton
+    abstract fun configuracoes(repositorio: RepositorioDeConfiguracoesDataStore): RepositorioDeConfiguracoes
 }

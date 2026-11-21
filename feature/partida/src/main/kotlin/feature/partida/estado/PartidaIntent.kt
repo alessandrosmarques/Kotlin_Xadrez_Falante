@@ -40,6 +40,12 @@ sealed interface PartidaIntent {
     /** O jogador tocou no balão de fala: ele fecha (passo 49). */
     data object FecharBalao : PartidaIntent
 
+    /** O jogador tocou no balão da primeira partida guiada: vem o próximo passo (passo 52). */
+    data object AvancarGuia : PartidaIntent
+
+    /** O jogador pulou a primeira partida guiada. */
+    data object PularGuia : PartidaIntent
+
     /** A tela saiu de vista (app em segundo plano): o relógio para. */
     data object Pausar : PartidaIntent
 

@@ -33,6 +33,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EstadoPartida
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.AssuntoDoGuia
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.GuiaNaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaIntent
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PartidaUiState
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.TempoNaTela
@@ -140,7 +142,7 @@ fun ConteudoDaPartida(
         }
         FaixaDeLances(estado.lancesSan)
         Tabuleiro(estado, onIntent)
-        EspacoDaFaixa(estado)
+        EspacoDaFaixa(estado, onIntent)
         if (estado.falhaIa && estado.resultado == null) AvisoDeFalhaDaIa { onIntent(PartidaIntent.TentarDeNovo) }
         Painel(estado, embaixo, comMoral = true)
         estado.personalidade.painel?.let { PainelDaPecaTela(it) }
@@ -159,10 +161,17 @@ fun ConteudoDaPartida(
 
 /** A faixa sob o tabuleiro (resultado, recusa, dica), num espaço sempre reservado. */
 @Composable
-private fun EspacoDaFaixa(estado: PartidaUiState) {
+private fun EspacoDaFaixa(
+    estado: PartidaUiState,
+    onIntent: (PartidaIntent) -> Unit,
+) {
     Box(Modifier.fillMaxWidth().heightIn(min = AlturaDaFaixa), contentAlignment = Alignment.Center) {
         estado.resultado?.let { FaixaDeAviso(textoDoResultado(it), TAG_RESULTADO) }
-        if (estado.resultado == null) FaixaDaDica(estado)
+        when {
+            estado.resultado != null -> Unit
+            estado.guia != null -> PularGuia(estado.guia, onIntent)
+            else -> FaixaDaDica(estado)
+        }
     }
 }
 
@@ -265,8 +274,9 @@ private fun Tabuleiro(
         aoSelecionar = { casa -> onIntent(PartidaIntent.SelecionarPeca(casa)) },
         chaveDaSelecao = estado.chaveDaSelecao,
         rostos = estado.personalidade.rostos,
-        fala = estado.balao?.let { FalaNoTabuleiro(it.casa.paraTabuleiro(), it.textoNaTela) },
-        aoFecharFala = { onIntent(PartidaIntent.FecharBalao) },
+        // O guia (passo 52) fala por cima de tudo: enquanto ele está na tela, a partida espera
+        fala = falaDoTabuleiro(estado),
+        aoFecharFala = { onIntent(if (estado.guia != null) PartidaIntent.AvancarGuia else PartidaIntent.FecharBalao) },
     )
 }
 
@@ -381,4 +391,43 @@ private fun PreviaTelaPartida() {
                 .paraUiState(tempo = TempoNaTela(brancasMs = 522_000, pretasMs = 555_000, correndo = true))
         ConteudoDaPartida(estado, onIntent = {}, onVoltar = {})
     }
+}
+
+/** Identificador do botão de pular a primeira partida guiada, para os testes. */
+const val TAG_PULAR_GUIA = "pular-guia"
+
+/** O balão do tabuleiro: o passo do guia, se houver; senão, a fala da peça. */
+@Composable
+private fun falaDoTabuleiro(estado: PartidaUiState): FalaNoTabuleiro? {
+    val guia = estado.guia
+    if (guia != null) return FalaNoTabuleiro(guia.casa.paraTabuleiro(), textoDoGuia(guia))
+    return estado.balao?.let { FalaNoTabuleiro(it.casa.paraTabuleiro(), it.textoNaTela) }
+}
+
+/** A frase de cada passo do guia, com o nome de quem explica. */
+@Composable
+private fun textoDoGuia(guia: GuiaNaTela): String =
+    stringResource(
+        when (guia.assunto) {
+            AssuntoDoGuia.OPINIAO -> R.string.guia_opiniao
+            AssuntoDoGuia.CONFIANCA -> R.string.guia_confianca
+            AssuntoDoGuia.RECUSA -> R.string.guia_recusa
+            AssuntoDoGuia.DICA -> R.string.guia_dica
+            AssuntoDoGuia.ROSTO -> R.string.guia_rosto
+        },
+        guia.quem,
+    )
+
+/** Na faixa, durante o guia: em que passo está e o botão de pular. */
+@Composable
+private fun PularGuia(
+    guia: GuiaNaTela,
+    onIntent: (PartidaIntent) -> Unit,
+) {
+    BotaoXadrezBruxo(
+        stringResource(R.string.guia_pular, guia.numero, guia.total),
+        { onIntent(PartidaIntent.PularGuia) },
+        Modifier.testTag(TAG_PULAR_GUIA),
+        compacto = true,
+    )
 }

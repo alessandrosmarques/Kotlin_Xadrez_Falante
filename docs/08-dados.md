@@ -34,6 +34,13 @@ Banco `xadrezbruxo.db` (`BancoXadrezBruxo`, versão 3 desde o passo 33) com a ta
 ## Configurações (DataStore)
 `vozAtiva`, `volumeVoz`, `frequenciaFalas`, `recusasAtivas`, `desfazerPermitido`, `temaTabuleiro`, `girarTabuleiro`, `idioma`, `perfilAtivo`, `vozEstrangeiraOpcional`.
 
+**Implementado (passo 52).**
+- **Domínio:** a interface `RepositorioDeConfiguracoes` (`dominio.config`), com `configuracoes: Flow<Configuracoes>` e `atualizar`.
+- **`:core:dados`:** o `RepositorioDeConfiguracoesDataStore` (DataStore Preferences, arquivo `files/datastore/configuracoes.preferences_pb`).
+- **Chave gravada por enquanto:** `guiaVisto`, a primeira partida guiada. As outras chegam com as configurações (passo 55). Cada chave tem nome estável, e o que falta no arquivo fica no padrão.
+- **Backup:** o DataStore entrou nas regras de backup e de transferência (`regras_de_backup.xml`, `regras_de_extracao.xml`), ao lado do banco.
+- **Testes:** dublê `ConfiguracoesEmMemoria` nos test fixtures do domínio; `RepositorioDeConfiguracoesDataStoreTest`.
+
 ## Migrações
 - `exportSchema = true`, esquemas versionados em `core/dados/schemas/`, `AutoMigration` quando possível e teste de migração (`MigrationTestHelper`) para cada versão.
 - Implementado (passo 29.1): `VERSAO_DO_BANCO` em `BancoXadrezBruxo.kt` e a lista `MIGRACOES` em `core/dados/.../Migracoes.kt`, ligada no `ModuloBanco`. **Sem `fallbackToDestructiveMigration`**: faltando migração, o app falha em vez de apagar as partidas sem avisar.
