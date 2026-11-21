@@ -15,6 +15,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Pose
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Sobrancelha
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.rostoPorCodigo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.CasaTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Deslocamento
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.DestaquesTabuleiro
@@ -52,11 +53,6 @@ internal fun pecasDaPosicao(
         PecaNaCasa(casa.coluna, casa.fileira, figura, lado, expressao)
     }
 
-/** Quanto o olho vai para a frente (para cima, se a peça está embaixo) ou se mexe inquieto. */
-private const val OLHAR_PARA_A_FRENTE = 0.6f
-private const val OLHAR_INQUIETO_X = 0.7f
-private const val OLHAR_INQUIETO_Y = -0.3f
-
 /**
  * O rosto do catálogo (códigos do doc 05 §1.1) no desenho do `:core:ui`. Os códigos são os nomes
  * das constantes do desenho em minúsculas, conferidos pelo carregador dos catálogos; o olhar é a
@@ -64,23 +60,8 @@ private const val OLHAR_INQUIETO_Y = -0.3f
  *
  * @param embaixo a peça está do lado de baixo da tela (para ela, a frente é para cima).
  */
-internal fun ExpressaoBase.paraDesenho(embaixo: Boolean): Expressao {
-    val (x, y) =
-        when (olhar) {
-            "frente" -> 0f to if (embaixo) -OLHAR_PARA_A_FRENTE else OLHAR_PARA_A_FRENTE
-            "inquieto" -> OLHAR_INQUIETO_X to OLHAR_INQUIETO_Y
-            else -> 0f to 0f
-        }
-    return Expressao(
-        olharX = x,
-        olharY = y,
-        sobrancelha = Sobrancelha.entries.first { it.name.lowercase() == sobrancelha },
-        boca = Boca.entries.first { it.name.lowercase() == boca },
-        pose = Pose.entries.first { it.name.lowercase() == pose },
-        palpebra = palpebra,
-        suor = suor,
-    )
-}
+internal fun ExpressaoBase.paraDesenho(embaixo: Boolean): Expressao =
+    rostoPorCodigo(sobrancelha, boca, pose, olhar, palpebra, suor, embaixo)
 
 /** Destaques da seleção atual e do último lance. */
 internal fun destaquesDe(

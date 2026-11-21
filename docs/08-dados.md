@@ -53,6 +53,16 @@ Banco `xadrezbruxo.db` (`BancoXadrezBruxo`, versão 3 desde o passo 33) com a ta
   - **compartilhados:** a partida em andamento (continua havendo no máximo uma no aparelho, e "Continuar" abre com o perfil dela), o histórico e a primeira partida guiada;
   - **modo local:** segue sem exército guardado (decisão de 19/11/2026).
 
+**Exército fora da partida (passo 54, RF-40, RF-42 e RF-45).**
+- **Domínio:** `RepositorioDoExercito` (`dominio.exercito`), com quatro operações:
+  - `apelidos`;
+  - `renomear` (vazio volta ao nome do elenco, até 20 caracteres);
+  - `reiniciar`, que apaga a confiança e o XP do perfil e mantém os apelidos;
+  - `historico`: vitórias, empates e derrotas do perfil contra a IA, pelo lado do jogador; o abandono conta como derrota.
+- **Room, versão 6:** tabela `apelido` (`perfilId`, `idPeca`, `nome`) e `RepositorioDoExercitoRoom`.
+- **Na partida:** o apelido aparece no painel, nos avisos, no guia e no resumo da partida contra a IA.
+- **Testes:** dublê `ExercitoEmMemoria`.
+
 ## Migrações
 - `exportSchema = true`, esquemas versionados em `core/dados/schemas/`, `AutoMigration` quando possível e teste de migração (`MigrationTestHelper`) para cada versão.
 - Implementado (passo 29.1): `VERSAO_DO_BANCO` em `BancoXadrezBruxo.kt` e a lista `MIGRACOES` em `core/dados/.../Migracoes.kt`, ligada no `ModuloBanco`. **Sem `fallbackToDestructiveMigration`**: faltando migração, o app falha em vez de apagar as partidas sem avisar.
@@ -60,6 +70,7 @@ Banco `xadrezbruxo.db` (`BancoXadrezBruxo`, versão 3 desde o passo 33) com a ta
   - 2 → 3 (passo 33): `ALTER TABLE partida ADD COLUMN corIa TEXT`; as partidas antigas (todas do modo local) ficam com `NULL`.
   - 3 → 4 (passo 42): a personalidade da partida e a tabela `personagem`.
   - 4 → 5 (passo 53): a tabela `perfil`, com o perfil 1 sem nome.
+  - 5 → 6 (passo 54): a tabela `apelido`.
   - Nada gravado usa o nome de uma constante Kotlin: cada enum gravado tem um código fixo (`ControleDeTempo.codigo`, `ResultadoPartida.codigo`), com teste que trava a lista.
 - Como subir de versão: mude a entidade, suba `VERSAO_DO_BANCO`, rode o build (gera `schemas/.../N.json`, versionado), crie a `Migration` (ou `AutoMigration`), inclua em `MIGRACOES` e escreva o teste no `MigracoesTest`. O teste `deve haver migracao da versao 1 ate a atual` falha se faltar um elo da cadeia.
 - `MigracoesTest` (Robolectric, no CI): `MigrationTestHelper` com os esquemas como assets só dos testes. Usa o `AndroidSQLiteDriver`, porque o driver de compatibilidade do Room recusa o caminho do Windows (compara com `/`); por isso as migrações implementam as duas APIs do Room (`MigracaoSql`), com o mesmo SQL.

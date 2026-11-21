@@ -31,11 +31,14 @@ import kotlin.math.roundToInt
 /**
  * O retrato da personalidade para a tela (passo 43): moral, rostos e o painel da peça tocada, a
  * partir da [PersonalidadeDaPartida] e dos catálogos. Toda regra é do domínio; aqui só se junta.
+ *
+ * @param nomeDe o nome do personagem na tela: o apelido do perfil, se houver (passo 54).
  */
 internal class RetratoDaPersonalidade(
     private val balanceamento: BalanceamentoDaPersonalidade,
     private val catalogos: Catalogos,
     private val falas: Falas,
+    private val nomeDe: (IdPersonagem) -> String = { catalogos.personagem(it).nome },
 ) {
     private val emJogo = PersonalidadeEmJogo(balanceamento)
     private val confiancas = ModeloDeConfianca(balanceamento.confianca)
@@ -77,7 +80,7 @@ internal class RetratoDaPersonalidade(
                     // No fim não há ameaça: o rosto é só o da confiança com que a peça terminou
                     val humor = Humor.de(confiancas.faixa(peca.confiancaDepois.toDouble()), ameacada = false)
                     PecaNoResumo(
-                        nome = personagem.nome,
+                        nome = nomeDe(peca.id),
                         tipo = peca.id.tipo,
                         rosto = Humor.modular(catalogos.temperamentoDe(personagem).expressaoBase, humor),
                         confiancaAntes = peca.confiancaAntes,
@@ -88,7 +91,7 @@ internal class RetratoDaPersonalidade(
                         sobreviveu = peca.sobreviveu,
                     )
                 },
-            quemFala = catalogos.personagem(exercito.fala.quem).nome,
+            quemFala = nomeDe(exercito.fala.quem),
             fala = falaDeEncerramento(exercito.fala, partida),
         )
 
@@ -175,7 +178,7 @@ internal class RetratoDaPersonalidade(
         val escada = balanceamento.sabedoria
         val nivel = escada.nivelPara(estado.xpNoInicio.de(id))
         return PainelDaPeca(
-            nome = personagem.nome,
+            nome = nomeDe(id),
             codigo = id.codigo,
             sotaque = catalogos.sotaqueDe(personagem).nome,
             tipo = tipo,

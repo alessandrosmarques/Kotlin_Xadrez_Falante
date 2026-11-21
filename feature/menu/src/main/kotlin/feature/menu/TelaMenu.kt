@@ -45,6 +45,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
  * @param onNovaPartida recebe a escolha do jogador: ritmo, giro e, contra a IA, nível e cor.
  * @param onContinuar abre a partida em andamento.
  * @param onHistorico abre a lista de partidas jogadas (passo 28).
+ * @param onExercito abre a tela do exército do perfil que joga (passo 54).
  */
 @Composable
 fun TelaMenu(
@@ -52,6 +53,7 @@ fun TelaMenu(
     onContinuar: () -> Unit,
     onHistorico: () -> Unit,
     modifier: Modifier = Modifier,
+    onExercito: () -> Unit = {},
     viewModel: MenuViewModel = hiltViewModel(),
 ) {
     val podeContinuar by viewModel.podeContinuar.collectAsStateWithLifecycle()
@@ -66,6 +68,7 @@ fun TelaMenu(
         perfis = perfis,
         aoEscolherPerfil = viewModel::escolherPerfil,
         aoCriarPerfil = viewModel::criarPerfil,
+        onExercito = onExercito,
     )
 }
 
@@ -89,6 +92,7 @@ fun ConteudoDoMenu(
     perfis: PerfisNoMenu = PerfisNoMenu(),
     aoEscolherPerfil: (Long) -> Unit = {},
     aoCriarPerfil: (String) -> Unit = {},
+    onExercito: () -> Unit = {},
 ) {
     var escolha by rememberSaveable(stateSaver = EscolhaDaPartida.Saver) {
         mutableStateOf(EscolhaDaPartida(ControleDeTempo.SEM_RELOGIO, girar = false))
@@ -125,6 +129,8 @@ fun ConteudoDoMenu(
         )
         Spacer(modifier = Modifier.height(Medidas.espacoItem))
         BotaoXadrezBruxo(stringResource(R.string.menu_historico), onHistorico)
+        Spacer(modifier = Modifier.height(Medidas.espacoItem))
+        BotaoXadrezBruxo(stringResource(R.string.menu_exercito), onExercito)
     }
 }
 

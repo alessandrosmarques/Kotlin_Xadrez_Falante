@@ -89,12 +89,24 @@ val MIGRACAO_4_5: Migration =
             ),
     )
 
+/** 5 → 6 (passo 54): os apelidos dos personagens, por perfil (RF-42). */
+val MIGRACAO_5_6: Migration =
+    MigracaoSql(
+        deVersao = 5,
+        paraVersao = 6,
+        comandos =
+            listOf(
+                "CREATE TABLE IF NOT EXISTS `apelido` (`perfilId` INTEGER NOT NULL, `idPeca` TEXT NOT NULL, " +
+                    "`nome` TEXT NOT NULL, PRIMARY KEY(`perfilId`, `idPeca`))",
+            ),
+    )
+
 /**
  * Todas as migrações, em ordem. Não há `fallbackToDestructiveMigration`: sem migração, o app
  * falha em vez de apagar as partidas do jogador sem avisar. Cada versão nova entra aqui, com teste
  * no `MigracoesTest`.
  */
-val MIGRACOES: Array<Migration> = arrayOf(MIGRACAO_1_2, MIGRACAO_2_3, MIGRACAO_3_4, MIGRACAO_4_5)
+val MIGRACOES: Array<Migration> = arrayOf(MIGRACAO_1_2, MIGRACAO_2_3, MIGRACAO_3_4, MIGRACAO_4_5, MIGRACAO_5_6)
 
 /** O SQL que cria o perfil 1, o mesmo da migração 4 → 5. */
 private const val INSERIR_PERFIL_PADRAO = "INSERT INTO perfil (id, nome) VALUES (1, '')"

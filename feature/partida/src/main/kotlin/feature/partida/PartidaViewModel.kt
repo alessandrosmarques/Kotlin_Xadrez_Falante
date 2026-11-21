@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.RepositorioDeConfiguracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.PedirDica
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.RepositorioDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorDeFala
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala
@@ -135,6 +136,7 @@ class PartidaViewModel
         falas: Falas,
         reprodutor: ReprodutorDeFala,
         private val configuracoes: RepositorioDeConfiguracoes,
+        private val exercito: RepositorioDoExercito,
     ) : ViewModel() {
         private val jogarLance = JogarLance()
         private val desfazerLance = DesfazerLance()
@@ -142,7 +144,10 @@ class PartidaViewModel
         private val retomarPartida = RetomarPartida(jogarLance)
 
         private val personalidade = PersonalidadeDaTela(balanceamento.personalidade)
-        private val retrato = RetratoDaPersonalidade(balanceamento.personalidade, catalogos, falas)
+
+        // Os apelidos do perfil que joga contra a IA (passo 54); sem apelido, o nome do elenco
+        private var apelidos: Map<IdPersonagem, String> = emptyMap()
+        private val retrato = RetratoDaPersonalidade(balanceamento.personalidade, catalogos, falas, ::nomeDe)
         private val baloes =
             BaloesDaPartida(
                 falas,
@@ -318,7 +323,7 @@ class PartidaViewModel
             when (reacao?.obediencia) {
                 Obediencia.RECUSA -> {
                     // O jogador continua na vez e escolhe outra peça (ADR-004): o tabuleiro solta esta
-                    aviso = AvisoDaPeca(pedirDica.nomeDe(reacao.quem), recusou = true)
+                    aviso = AvisoDaPeca(nomeDe(reacao.quem), recusou = true)
                     // A recusa sempre fala (prioridade mais alta da fila, passo 49)
                     baloes.falar(SituacaoDaFala.RECUSA, reacao.quem, casa, estado)
                     pecaSelecionada = null
@@ -328,7 +333,7 @@ class PartidaViewModel
                 }
 
                 Obediencia.RECLAMA -> {
-                    aviso = AvisoDaPeca(pedirDica.nomeDe(reacao.quem), recusou = false)
+                    aviso = AvisoDaPeca(nomeDe(reacao.quem), recusou = false)
                     baloes.falar(SituacaoDaFala.RECLAMACAO, reacao.quem, casa, estado)
                 }
 
@@ -353,7 +358,7 @@ class PartidaViewModel
                     val nova = pedirDica(alvo, origem, xp, confianca).valorOuNull()
                     // A partida mudou enquanto a peça pensava: a dica não vale mais
                     if (estado !== alvo) return@launch
-                    dica = nova?.let { it.paraTela(pedirDica.nomeDe(it.quem), alvo.posicao, espontanea) }
+                    dica = nova?.let { it.paraTela(nomeDe(it.quem), alvo.posicao, espontanea) }
                     // A dica com lance entra nos registros: seguida ou ignorada mexe na confiança
                     nova?.let { personalidade.registrarDica(alvo, it) }
                     nova?.let { falarDica(it, alvo) }
@@ -533,6 +538,7 @@ class PartidaViewModel
                     configuracoes.configuracoes.first().perfilAtivo
                 }
             personalidade.carregarGuardado(repositorio.exercito(perfilId))
+            apelidos = exercito.apelidos(perfilId).first()
             if (salva != null && retomada != null) {
                 adotar(salva, retomada)
             } else {
@@ -555,7 +561,7 @@ class PartidaViewModel
             if (estado.lances.isNotEmpty() || configuracoes.configuracoes.first().guiaVisto) return
             val cor = (modo as? ModoDePartida.ContraIa)?.corDoJogador ?: Cor.BRANCA
             if (personalidade.atual.lado(cor) == null) return
-            guia = roteiroDoGuia(cor, pedirDica::nomeDe)
+            guia = roteiroDoGuia(cor, ::nomeDe)
         }
 
         private fun avancarGuia(pular: Boolean) {
@@ -563,6 +569,9 @@ class PartidaViewModel
             guia = if (pular) emptyList() else guia.drop(1)
             if (guia.isEmpty()) viewModelScope.launch { configuracoes.atualizar { it.copy(guiaVisto = true) } }
         }
+
+        /** O nome do personagem na tela: o apelido dado pelo jogador, ou o do elenco. */
+        private fun nomeDe(id: IdPersonagem): String = apelidos[id] ?: pedirDica.nomeDe(id)
 
         /** Se é a vez do computador, com a partida na tela e em andamento, ele começa a pensar. */
         private fun talvezPensar() {

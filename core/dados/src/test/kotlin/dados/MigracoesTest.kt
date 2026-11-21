@@ -145,6 +145,19 @@ class MigracoesTest {
     }
 
     @Test
+    fun `deve criar a tabela dos apelidos vazia na versao 6`() {
+        ajudante.createDatabase(5).apply { execSQL(inserirV1("-")) }.close()
+
+        val v6 = ajudante.runMigrationsAndValidate(6, listOf(MIGRACAO_5_6))
+
+        val apelidos = v6.textos("SELECT COUNT(*) FROM apelido")
+        val partidas = v6.textos("SELECT COUNT(*) FROM partida")
+        v6.close()
+        apelidos shouldContainExactly listOf("0")
+        partidas shouldContainExactly listOf("1")
+    }
+
+    @Test
     fun `deve haver migracao da versao 1 ate a atual`() {
         ajudante.createDatabase(1).close()
 

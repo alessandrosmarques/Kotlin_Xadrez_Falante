@@ -66,6 +66,18 @@ Versão 0.1, 03/11/2026, aguardando aprovação. Mostra a Italiana após 1.e4 e5
 
 Tocar no balão avança. Na faixa sob o tabuleiro fica o botão compacto "Pular apresentação (n de 5)". Enquanto o guia fala, o tabuleiro espera. O balão tem até 4 linhas.
 
+**Tela do exército (passo 54).**
+- **No topo:** o título, o histórico resumido (partidas, vitórias, empates e derrotas) e a moral em azul caneta.
+- **As fichas:** uma por personagem, cada uma num cartão de papel com contorno de nanquim:
+  - retrato redondo com o rosto do humor;
+  - nome, e o do elenco entre parênteses se foi renomeado;
+  - identidade, sotaque e temperamento em azul caneta;
+  - confiança em barra na cor da faixa, com o rótulo do humor;
+  - estrelas de sabedoria em ouro e o XP;
+  - botão "Renomear".
+- **No fim:** "Reiniciar exército", que pede confirmação, e "Menu".
+- **Captura de referência:** `feature/exercito/src/test/screenshots/tela-do-exercito.png`.
+
 **Resumo da partida (passo 44).** Fica no cartão de resultado, abaixo do placar (`ResumoDaPartidaTela`):
 - a fala de encerramento em itálico, com o nome de quem fala em azul caneta;
 - a moral antes e depois, em verde quando sobe e em vermelho quando cai;

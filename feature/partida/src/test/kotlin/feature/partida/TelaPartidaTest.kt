@@ -19,6 +19,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Carregador
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.ConfiguracoesEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.ExercitoEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorSomenteTexto
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
@@ -66,6 +67,7 @@ class TelaPartidaTest {
             FalasDeTeste(),
             ReprodutorSomenteTexto,
             ConfiguracoesEmMemoria(Configuracoes(guiaVisto = true)),
+            ExercitoEmMemoria(),
         )
 
     @Before
