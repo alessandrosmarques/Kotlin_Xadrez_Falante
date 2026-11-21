@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.TemaDoTabuleiro
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.ResultadoDoGesto
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.SelecaoDeLance
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
@@ -32,6 +34,8 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Tabuleiro
  *   tocada pode oferecer uma dica (passo 41) ou recusar (passo 42).
  * @param chaveDaSelecao quando muda, a seleção é solta (a peça tocada recusou o lance).
  * @param rostos o rosto de cada peça com personalidade (passo 43); as outras usam o do wireframe.
+ * @param skins a skin de cada peça do exército do perfil (passo 56); as outras, a clássica.
+ * @param tema as cores do tabuleiro (passo 56).
  */
 @Composable
 fun TabuleiroDaPartida(
@@ -47,12 +51,14 @@ fun TabuleiroDaPartida(
     rostos: Map<Casa, ExpressaoBase> = emptyMap(),
     fala: FalaNoTabuleiro? = null,
     aoFecharFala: () -> Unit = {},
+    skins: Map<Casa, SkinDaPeca> = emptyMap(),
+    tema: TemaDoTabuleiro = TemaDoTabuleiro.PAPEL,
 ) {
     var selecao by remember(posicao, interativo, chaveDaSelecao) { mutableStateOf(SelecaoDeLance()) }
     // Fica fora do remember(posicao): o lance muda a posição, e a animação precisa sobreviver a isso
     var movimento by remember { mutableStateOf<MovimentoTabuleiro?>(null) }
     val vibracao = LocalHapticFeedback.current
-    val pecas = remember(posicao, rostos, girado) { pecasDaPosicao(posicao, rostos, girado) }
+    val pecas = remember(posicao, rostos, girado, skins) { pecasDaPosicao(posicao, rostos, girado, skins) }
 
     fun mudar(nova: SelecaoDeLance) {
         if (nova.origem != selecao.origem) aoSelecionar(nova.origem)
@@ -65,7 +71,7 @@ fun TabuleiroDaPartida(
     ) {
         mudar(resultado.selecao)
         resultado.lance?.let { lance ->
-            movimento = movimentoDe(posicao, lance, porArrasto, numero = (movimento?.numero ?: 0) + 1)
+            movimento = movimentoDe(posicao, lance, porArrasto, numero = (movimento?.numero ?: 0) + 1, skins)
             // Resposta imediata ao toque (doc 15 §13); vibração não exige permissão
             vibracao.performHapticFeedback(HapticFeedbackType.Confirm)
             aoJogar(lance)
@@ -87,5 +93,6 @@ fun TabuleiroDaPartida(
         aoEscolherPromocao = { figura -> aplicar(selecao.escolherPromocao(figura.paraTipo()), porArrasto = false) },
         fala = fala,
         aoFecharFala = aoFecharFala,
+        tema = tema.paraDesenho(),
     )
 }

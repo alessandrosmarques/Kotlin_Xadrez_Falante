@@ -2,6 +2,7 @@ package io.github.alessandrosmarques.xadrezbruxo.dados.config
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.TemaDoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FrequenciaDeFalas
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
@@ -55,6 +56,7 @@ class RepositorioDeConfiguracoesDataStoreTest {
                     recusasLigadas = false,
                     girarTabuleiro = true,
                     reduzirAnimacoes = true,
+                    temaDoTabuleiro = TemaDoTabuleiro.NOITE,
                 )
             val primeiro = CoroutineScope(Dispatchers.IO + SupervisorJob())
             RepositorioDeConfiguracoesDataStore(PreferenceDataStoreFactory.create(scope = primeiro) { arquivo })

@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.alessandrosmarques.xadrezbruxo.dados.BancoXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.dados.partida.RepositorioDePartidasRoom
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.HistoricoDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ModoDePartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
@@ -26,7 +27,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** O exército no Room (passo 54): apelidos por perfil, reiniciar e o histórico resumido. */
+/** O exército no Room (passos 54 e 56): apelidos e skins por perfil, reiniciar e o histórico resumido. */
 @RunWith(AndroidJUnit4::class)
 class RepositorioDoExercitoRoomTest {
     private lateinit var banco: BancoXadrezBruxo
@@ -78,6 +79,23 @@ class RepositorioDoExercitoRoomTest {
         }
 
     @Test
+    fun `deve vestir uma peca ou o exercito inteiro por perfil e voltar a classica`() =
+        runTest {
+            val dama = requireNotNull(IdPersonagem.doCodigo("dama-d1"))
+            exercito.skins(1L).first() shouldBe emptyMap()
+
+            exercito.trocarSkin(1L, listOf(cavalo), SkinDaPeca.BRUXARIA)
+            exercito.skins(1L).first() shouldBe mapOf(cavalo to SkinDaPeca.BRUXARIA)
+            exercito.skins(2L).first() shouldBe emptyMap()
+
+            exercito.trocarSkin(1L, IdPersonagem.TODOS, SkinDaPeca.BRUXARIA)
+            exercito.skins(1L).first() shouldBe IdPersonagem.TODOS.associateWith { SkinDaPeca.BRUXARIA }
+
+            exercito.trocarSkin(1L, listOf(dama), SkinDaPeca.CLASSICA)
+            exercito.skins(1L).first().keys shouldBe (IdPersonagem.TODOS - dama).toSet()
+        }
+
+    @Test
     fun `deve zerar so o exercito do perfil e manter os apelidos`() =
         runTest {
             val id1 = partidas.iniciar(partida(1L, Cor.PRETA, null))
@@ -85,12 +103,14 @@ class RepositorioDoExercitoRoomTest {
             val id2 = partidas.iniciar(partida(2L, Cor.PRETA, null))
             partidas.salvar(partida(2L, Cor.PRETA, null).copy(id = id2), novo)
             exercito.renomear(1L, cavalo, "Relâmpago")
+            exercito.trocarSkin(1L, listOf(cavalo), SkinDaPeca.BRUXARIA)
 
             exercito.reiniciar(1L)
 
             partidas.exercito(1L).shouldBeNull()
             partidas.exercito(2L) shouldBe novo
             exercito.apelidos(1L).first() shouldBe mapOf(cavalo to "Relâmpago")
+            exercito.skins(1L).first() shouldBe mapOf(cavalo to SkinDaPeca.BRUXARIA)
         }
 
     @Test

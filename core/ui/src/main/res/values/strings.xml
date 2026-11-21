@@ -15,4 +15,9 @@
     <string name="nivel_ia_mago">Mago</string>
     <string name="nivel_ia_grao_mago">Grão-Mago</string>
     <string name="nivel_ia_arquimago">Arquimago</string>
+    <!-- Skins das peças e temas do tabuleiro (passo 56) -->
+    <string name="skin_classica">Clássica</string>
+    <string name="skin_bruxaria">Bruxaria</string>
+    <string name="tema_papel">Papel</string>
+    <string name="tema_noite">Noite</string>
 </resources>

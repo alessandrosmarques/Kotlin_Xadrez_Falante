@@ -15,6 +15,7 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.SkinPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.CoresXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
 import org.junit.Test
@@ -35,7 +36,11 @@ class TabuleiroCapturaTest {
 
     /** Título e subtítulo do wireframe em cima e o tabuleiro embaixo, sobre o papel. */
     @Composable
-    private fun TelaDoWireframe(girado: Boolean = false) {
+    private fun TelaDoWireframe(
+        girado: Boolean = false,
+        tema: TemaTabuleiro = TemaTabuleiro.PAPEL,
+        skinDasBrancas: SkinPeca = SkinPeca.CLASSICA,
+    ) {
         XadrezBruxoTheme {
             Column(Modifier.fillMaxSize().background(CoresXadrezBruxo.Papel)) {
                 // Textos só da captura (o título do app vem de strings.xml na tela de menu)
@@ -47,7 +52,17 @@ class TabuleiroCapturaTest {
                         color = CoresXadrezBruxo.AzulCaneta,
                     )
                 }
-                Tabuleiro(posicaoInicialDoWireframe(), girado = girado)
+                val pecas =
+                    posicaoInicialDoWireframe().map {
+                        if (it.lado ==
+                            LadoPeca.BRANCO
+                        ) {
+                            it.copy(skin = skinDasBrancas)
+                        } else {
+                            it
+                        }
+                    }
+                Tabuleiro(pecas, girado = girado, tema = tema)
             }
         }
     }
@@ -68,6 +83,14 @@ class TabuleiroCapturaTest {
     @Config(qualifiers = "w600dp-h960dp-hdpi")
     fun `deve caber num tablet de 7 polegadas`() {
         captureRoboImage("src/test/screenshots/tabuleiro-tablet-7pol.png", opcoes) { TelaDoWireframe() }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xxhdpi")
+    fun `deve pintar o tema noite com as brancas na skin bruxaria`() {
+        captureRoboImage("src/test/screenshots/tabuleiro-noite-bruxaria.png", opcoes) {
+            TelaDoWireframe(tema = TemaTabuleiro.NOITE, skinDasBrancas = SkinPeca.BRUXARIA)
+        }
     }
 
     @Test

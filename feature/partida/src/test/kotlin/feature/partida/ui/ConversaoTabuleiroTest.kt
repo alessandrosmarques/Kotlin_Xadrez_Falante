@@ -1,5 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui
 
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
@@ -10,6 +11,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Expressao
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Pose
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.SkinPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Sobrancelha
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.CasaTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Deslocamento
@@ -77,6 +79,20 @@ class ConversaoTabuleiroTest {
             listOf(Deslocamento(casa("e1"), casa("g1")), Deslocamento(casa("h1"), casa("f1")))
         movimentoDe(pretas, lance(pretas, "e8c8"), porArrasto = true, numero = 1).deslocamentos shouldBe
             listOf(Deslocamento(casa("e8"), casa("c8"), deslizar = false), Deslocamento(casa("a8"), casa("d8")))
+    }
+
+    @Test
+    fun `deve vestir so as pecas com skin, e a capturada cai com a dela`() {
+        // Cxe5 com o peão de e5 vestido de Bruxaria (passo 56)
+        val antes = posicao("r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4")
+        val skins = mapOf(Casa.de(4, 4) to SkinDaPeca.BRUXARIA)
+
+        val pecas = pecasDaPosicao(antes, skins = skins)
+        val capturada = movimentoDe(antes, lance(antes, "f3e5"), porArrasto = false, numero = 1, skins).capturada
+
+        pecas.filter { it.skin == SkinPeca.BRUXARIA }.map { CasaTabuleiro(it.coluna, it.fileira) } shouldBe
+            listOf(casa("e5"))
+        capturada?.skin shouldBe SkinPeca.BRUXARIA
     }
 
     @Test

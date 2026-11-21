@@ -1,5 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FrequenciaDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.PedidoDeFala
@@ -50,6 +51,29 @@ internal class RetratoDaPersonalidade(
     // O resumo só muda quando a partida acaba ou é desfeita
     private var resumo: Pair<Pair<EstadoPartida, PersonalidadeDaPartida>, List<ResumoNaTela>>? = null
 
+    // As skins do exército do perfil (passo 56): só o lado dele as veste
+    private var corDasSkins: Cor? = null
+    private var skins: Map<IdPersonagem, SkinDaPeca> = emptyMap()
+
+    /**
+     * Veste o exército da [cor] (o do perfil, contra a IA) com as [skins] escolhidas na tela do
+     * exército; `null` deixa todos na clássica (modo de 2 jogadores).
+     */
+    fun vestir(
+        cor: Cor?,
+        skins: Map<IdPersonagem, SkinDaPeca>,
+    ) {
+        corDasSkins = cor
+        this.skins = if (cor == null) emptyMap() else skins
+        retrato = null
+        resumo = null
+    }
+
+    private fun skinDe(
+        cor: Cor,
+        id: IdPersonagem,
+    ): SkinDaPeca = if (cor == corDasSkins) skins[id] ?: SkinDaPeca.CLASSICA else SkinDaPeca.CLASSICA
+
     /**
      * O resumo de cada exército com personalidade, com a partida encerrada (passo 44); vazio
      * enquanto ela não acabou.
@@ -89,6 +113,7 @@ internal class RetratoDaPersonalidade(
                         nivelAntes = peca.nivelAntes,
                         nivelDepois = peca.nivelDepois,
                         sobreviveu = peca.sobreviveu,
+                        skin = skinDe(exercito.cor, peca.id),
                     )
                 },
             quemFala = nomeDe(exercito.fala.quem),
@@ -146,6 +171,7 @@ internal class RetratoDaPersonalidade(
         if (estados.isEmpty()) return PersonalidadeNaTela()
         val emFoco = estados[partida.posicao.vez] ?: estados.values.first()
         val rostos = mutableMapOf<Casa, ExpressaoBase>()
+        val vestidas = mutableMapOf<Casa, SkinDaPeca>()
         var painel: PainelDaPeca? = null
         estados.forEach { (cor, estado) ->
             // Atacada e sem defesa = tática a favor do adversário
@@ -157,10 +183,16 @@ internal class RetratoDaPersonalidade(
                 val personagem = catalogos.personagem(id)
                 val rosto = Humor.modular(catalogos.temperamentoDe(personagem).expressaoBase, humor)
                 rostos[peca.casa] = rosto
+                skinDe(cor, id).takeIf { it != SkinDaPeca.CLASSICA }?.let { vestidas[peca.casa] = it }
                 if (quem == cor to id) painel = painelDe(id, cor, peca.tipo, rosto, humor, efetiva, faixa, estado)
             }
         }
-        return PersonalidadeNaTela(confiancas.moral(emFoco.confianca, emFoco.vivas).roundToInt(), rostos, painel)
+        return PersonalidadeNaTela(
+            confiancas.moral(emFoco.confianca, emFoco.vivas).roundToInt(),
+            rostos,
+            painel,
+            vestidas,
+        )
     }
 
     @Suppress("LongParameterList") // Junta o que já foi calculado para a peça
@@ -192,6 +224,7 @@ internal class RetratoDaPersonalidade(
             xp = estado.xp.de(id),
             xpDoNivel = nivel.xpMinimo,
             xpDoProximo = escada.niveis.getOrNull(nivel.nivel)?.xpMinimo,
+            skin = skinDe(cor, id),
         )
     }
 }

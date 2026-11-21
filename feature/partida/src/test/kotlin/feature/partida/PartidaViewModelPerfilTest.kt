@@ -6,6 +6,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.ConfiguracoesEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.ExercitoEmMemoria
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorSomenteTexto
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
@@ -108,5 +109,19 @@ class PartidaViewModelPerfilTest {
 
         viewModel.uiState.value.personalidade.painel
             ?.nome shouldBe "Relâmpago"
+    }
+
+    /** Passo 56: o exército do perfil veste as skins escolhidas na tela do exército. */
+    @Test
+    fun `deve vestir so o exercito do perfil com as skins escolhidas`() {
+        val cavalo = requireNotNull(IdPersonagem.doCodigo("cavalo-g1"))
+        kotlinx.coroutines.runBlocking { exercito.trocarSkin(2L, listOf(cavalo), SkinDaPeca.BRUXARIA) }
+        val viewModel = novoViewModel(perfil = 2L)
+
+        viewModel.processar(PartidaIntent.SelecionarPeca(cavalo.casaInicial(Cor.BRANCA)))
+
+        val personalidade = viewModel.uiState.value.personalidade
+        personalidade.skins shouldBe mapOf(cavalo.casaInicial(Cor.BRANCA) to SkinDaPeca.BRUXARIA)
+        personalidade.painel?.skin shouldBe SkinDaPeca.BRUXARIA
     }
 }

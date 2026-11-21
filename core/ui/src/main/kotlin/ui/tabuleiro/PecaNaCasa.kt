@@ -3,6 +3,7 @@ package io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Expressao
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.SkinPeca
 
 /**
  * Uma peça para o [Tabuleiro] desenhar. Coluna e fileira são as do xadrez, sempre do ponto de
@@ -10,6 +11,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
  *
  * @property coluna de 0 (a) a 7 (h).
  * @property fileira de 0 (1ª) a 7 (8ª).
+ * @property skin o visual da peça (passo 56).
  */
 data class PecaNaCasa(
     val coluna: Int,
@@ -17,6 +19,7 @@ data class PecaNaCasa(
     val figura: FiguraPeca,
     val lado: LadoPeca,
     val expressao: Expressao = Expressao.doWireframe(figura, lado),
+    val skin: SkinPeca = SkinPeca.CLASSICA,
 ) {
     init {
         require(coluna in 0 until CASAS && fileira in 0 until CASAS) { "casa fora do tabuleiro: ($coluna, $fileira)" }

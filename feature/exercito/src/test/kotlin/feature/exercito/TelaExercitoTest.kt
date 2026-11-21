@@ -3,8 +3,14 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.exercito
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.filter
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.HistoricoDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.FaixaDeComportamento
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
@@ -67,6 +74,8 @@ class TelaExercitoTest {
         niveis = 5,
         xp = xp,
         xpDoProximo = 300,
+        // A captura mostra as duas skins: o cavalo de Bruxaria, a dama Clássica
+        skin = if (codigo == "cavalo-g1") SkinDaPeca.BRUXARIA else SkinDaPeca.CLASSICA,
     )
 
     private val estado =
@@ -118,6 +127,40 @@ class TelaExercitoTest {
         compose.onNodeWithTag(TAG_REINICIAR).performScrollTo().performClick()
         compose.onNodeWithText("Reiniciar").performClick()
         reiniciou shouldBe 1
+    }
+
+    @Test
+    fun `deve vestir o exercito inteiro ou so uma peca`() {
+        val vestidos = mutableListOf<Pair<List<IdPersonagem>, SkinDaPeca>>()
+        compose.setContent {
+            XadrezBruxoTheme {
+                ConteudoDoExercito(estado, { _, _ -> }, {}, {}, aoVestir = { ids, skin ->
+                    vestidos +=
+                        ids to skin
+                })
+            }
+        }
+
+        // Misturadas, nenhuma skin aparece marcada no exército inteiro
+        compose
+            .onNodeWithTag(TAG_SKIN_DO_EXERCITO)
+            .onChildren()
+            .filter(isSelected())
+            .assertCountEquals(0)
+        compose
+            .onNodeWithTag(TAG_SKIN_DO_EXERCITO)
+            .onChildren()
+            .filter(hasText("Bruxaria"))[0]
+            .performClick()
+        // A ficha da dama (a segunda) volta à clássica sozinha
+        compose.onAllNodesWithText("Clássica")[2].performScrollTo().performClick()
+
+        val dama = requireNotNull(IdPersonagem.doCodigo("dama-d1"))
+        vestidos shouldBe
+            listOf(
+                estado.fichas.map { it.id } to SkinDaPeca.BRUXARIA,
+                listOf(dama) to SkinDaPeca.CLASSICA,
+            )
     }
 
     @Test

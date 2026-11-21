@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
  * @property recusasLigadas as peças podem recusar; desligado, só reclamam (Q3, acessibilidade).
  * @property girarTabuleiro girar o tabuleiro a cada lance no modo 2 jogadores (RF-12).
  * @property reduzirAnimacoes sem deslize, queda nem pulinho das peças (doc 13).
+ * @property temaDoTabuleiro as cores do tabuleiro (passo 56, RF-43).
  */
 data class Configuracoes(
     val guiaVisto: Boolean = false,
@@ -23,6 +24,7 @@ data class Configuracoes(
     val recusasLigadas: Boolean = true,
     val girarTabuleiro: Boolean = false,
     val reduzirAnimacoes: Boolean = false,
+    val temaDoTabuleiro: TemaDoTabuleiro = TemaDoTabuleiro.PAPEL,
 )
 
 /** Onde as configurações ficam (DataStore no `:core:dados`). */

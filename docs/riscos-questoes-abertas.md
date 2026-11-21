@@ -17,6 +17,7 @@
 |---|---|---|---|
 | Q1 | Nome e sotaque **fixos por casa de origem**; o jogador pode renomear (RF-42). Sotaque e temperamento em catálogos independentes (ADR-008). Elenco aprovado em [doc 05 §1.2](05-modelo-personalidade.md). | 04/11/2026 | `:core:personalidade`, falas |
 | Q3 | Opção **"Recusas desligadas"** existe, com as recusas **ligadas por padrão**. Desligadas, as peças só reclamam. | 04/11/2026 | configurações (passo 55), doc 05 |
+| Q2 | **Arte desenhada em código pelo projeto, em GPLv3** como o resto do jogo (arte de terceiros no futuro precisa ser compatível). Skins iniciais: **Clássica** (a do wireframe) e **Bruxaria**; temas de tabuleiro: **Papel** e **Noite**. | 21/11/2026 | passo 56, doc 13, créditos |
 | Q5 | **Visual e número no painel:** no tabuleiro, só o rosto e a expressão; no painel da peça e no resumo, barras com números (confiança, XP) e estrelas (sabedoria). | 04/11/2026 | passos 43, 44 e 54, doc 13 |
 | Q9 | **Relógio opcional na v1:** sem relógio por padrão; 5, 10 ou 15 min, com incremento. A recusa não consome tempo além do gasto. RF-06 passa a obrigatório. | 04/11/2026 | passo 25 |
 | — | *Application ID* provisório: `io.github.alessandrosmarques.xadrezbruxo` (aprovado; definitivo só na publicação, Q6). | 04/11/2026 | passo 4 |
@@ -26,7 +27,8 @@
 ## Questões abertas (decidir antes do marco indicado)
 | # | Questão | Até |
 |---|---|---|
-| Q2 | Quem produz a arte das peças/skins e com qual licença? Quais são as 2 skins iniciais? (Estilo base já definido pelo wireframe do [doc 13](13-identidade-visual.md).) | M5 |
+====
+
 | Q4 | Confiança e XP devem poder ser reiniciados por peça ou só o exército inteiro? | M5 |
 | Q6 | Domínio/identificador para o *application ID* e conta da Play | M6 |
 | Q7 | Nome final do app e verificação de marca | M6 |

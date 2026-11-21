@@ -21,8 +21,9 @@ data class HistoricoDoExercito(
 }
 
 /**
- * O que o jogador muda no exército fora da partida (passo 54): os apelidos (RF-42) e o reinício
- * (RF-45). O exército em si (confiança e XP) é o do `RepositorioDePartidas`.
+ * O que o jogador muda no exército fora da partida: os apelidos (passo 54, RF-42), as skins
+ * (passo 56, RF-41) e o reinício (RF-45). O exército em si (confiança e XP) é o do
+ * `RepositorioDePartidas`.
  */
 interface RepositorioDoExercito {
     /** Os apelidos dados pelo [perfilId], e de novo a cada mudança. */
@@ -38,9 +39,19 @@ interface RepositorioDoExercito {
         nome: String,
     )
 
+    /** As skins escolhidas pelo [perfilId], e de novo a cada mudança; quem não está usa a clássica. */
+    fun skins(perfilId: Long): Flow<Map<IdPersonagem, SkinDaPeca>>
+
+    /** Veste os personagens [ids] com a [skin]: um só, ou o exército inteiro de uma vez. */
+    suspend fun trocarSkin(
+        perfilId: Long,
+        ids: Collection<IdPersonagem>,
+        skin: SkinDaPeca,
+    )
+
     /**
      * Zera a confiança e o XP do exército do [perfilId] (RF-45): a próxima partida começa com um
-     * exército novo. Os apelidos ficam.
+     * exército novo. Os apelidos e as skins ficam.
      */
     suspend fun reiniciar(perfilId: Long)
 

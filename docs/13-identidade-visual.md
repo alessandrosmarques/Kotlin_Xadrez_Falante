@@ -185,6 +185,16 @@ O desenho de `visual/pecas.js` foi portado para `core/ui/src/main/kotlin/ui/peca
 - Fica sobre a casa de promoção: abaixo dela quando a casa está na metade de cima da tela, acima quando está na de baixo, sempre dentro do tabuleiro; um rabicho, como nos balões de fala, aponta para a casa. Captura: `tabuleiro-promocao.png`.
 - Tocar no tabuleiro com o balão aberto fecha o balão sem jogar (o peão continua selecionado).
 
+### Skins e temas (passo 56)
+- **Skin** muda só cores e enfeites; formas, expressões, traço tremido e cel shading 60/40 continuam os do wireframe, para a figura ser sempre reconhecível.
+  - **Clássica:** a do wireframe.
+  - **Bruxaria:** brancas em lavanda (`BruxaBrancaLuz`/`Sombra`), pretas em violeta (`BruxaPretaLuz`/`Sombra`), estrela dourada de cinco pontas no corpo (na torre, no lugar dos tijolos) e o peão com chapéu de bruxo de ponta caída e faixa dourada (`ChapeuLuz`/`Sombra`, igual nos dois lados). O chapéu é desenhado antes do rosto, para as sobrancelhas ficarem por cima da aba.
+- **Tema do tabuleiro** muda só casas, borda frontal e letras; o fundo da tela continua de papel.
+  - **Papel:** o do wireframe.
+  - **Noite:** casas lilás (`NoiteCasaClara`) e azul-violeta (`NoiteCasaEscura`), borda azul-tinta (`NoiteBorda`) com letras claras e uma estrelinha dourada de quatro pontas entre cada par de letras.
+- Capturas de referência: `core/ui/src/test/screenshots/galeria-bruxaria.png` e `tabuleiro-noite-bruxaria.png`.
+- A skin é escolhida por peça ou para o exército inteiro na tela do exército; o tema, nas configurações. Na partida, só o exército do perfil (contra a IA) veste as skins.
+
 ### Falas
 Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas curtas. Exemplos usados no wireframe (ainda não estão no banco de falas):
 - Rei preto: "Ninguém encosta em mim. Literalmente."
@@ -195,5 +205,5 @@ Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas 
 - Peças da última fileira ficam pequenas: definir zoom/câmera da tela de jogo no app.
 - Mãos ainda são círculos; desenhar luvas.
 - ~~Fonte do app~~: decidido em 05/11/2026. **Kalam** (títulos, balões, falas) + **Shantell Sans** (botões, números, painéis), ambas OFL, embutidas em `core/ui/src/main/res/font`, com as licenças em `res/raw`. Comparação em [`visual/comparacao-fontes.jpg`](visual/comparacao-fontes.jpg). Os wireframes ainda usam Segoe Print; no app vale a Kalam.
-- Licença da arte (CC BY-SA 4.0?) — ver [riscos Q2](riscos-questoes-abertas.md) e [doc 10](10-publicacao-licenca.md).
+- ~~Licença da arte~~: decidido em 21/11/2026 (Q2). A arte é código do projeto e segue a GPLv3.
 - ~~Decidir como levar o estilo ao app~~: passo 19, Compose `Canvas` com os caminhos deste SVG (ver "Peças no app"). Ilustrações finais por artista continuam possíveis, trocando só `DesenhoPeca`.

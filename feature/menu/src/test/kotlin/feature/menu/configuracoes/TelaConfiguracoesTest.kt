@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.TemaDoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FrequenciaDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
 import io.kotest.matchers.shouldBe
@@ -61,6 +62,15 @@ class TelaConfiguracoesTest {
     }
 
     @Test
+    fun `deve trocar o tema do tabuleiro`() {
+        abrir()
+
+        compose.onNodeWithText("Noite").performScrollTo().performClick()
+
+        configuracoes.temaDoTabuleiro shouldBe TemaDoTabuleiro.NOITE
+    }
+
+    @Test
     fun `deve mostrar os creditos e as licencas`() {
         abrir()
 
@@ -68,6 +78,7 @@ class TelaConfiguracoesTest {
             "Stockfish 15.1",
             "GNU GPL versão 3",
             "SIL Open Font License",
+            "Arte das peças",
             "github.com/alessandrosmarques/xadrezbruxo",
         ).forEach {
             compose.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed()

@@ -12,9 +12,15 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.vector.toPath
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.CoresXadrezBruxo
 import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** Espessura do contorno principal, em unidades da peça (a casa tem 100). */
 private const val TRACO = 3f
+
+/** A estrela da Bruxaria tem cinco pontas; o miolo fica a 45 % do raio. */
+private const val PONTAS_DA_ESTRELA = 5
+private const val MIOLO_DA_ESTRELA = 0.45f
 
 /** Fração da largura no lado da luz: o corte seco do cel shading (doc 13). */
 private const val CORTE_DA_LUZ = 0.6f
@@ -42,15 +48,17 @@ class DesenhoPeca internal constructor(
 )
 
 /**
- * Monta o desenho da [figura] do [lado] com a [expressao]. É o porte de `docs/visual/pecas.js`:
- * os caminhos SVG de lá são os mesmos aqui, para que a peça no app fique igual ao wireframe.
+ * Monta o desenho da [figura] do [lado] com a [expressao] e a [skin]. É o porte de
+ * `docs/visual/pecas.js`: os caminhos SVG de lá são os mesmos aqui, para que a peça no app fique
+ * igual ao wireframe. A skin muda só cores e enfeites (passo 56): a figura continua reconhecível.
  */
 fun montarDesenho(
     figura: FiguraPeca,
     lado: LadoPeca,
     expressao: Expressao,
+    skin: SkinPeca = SkinPeca.CLASSICA,
 ): DesenhoPeca {
-    val montador = Montador(lado)
+    val montador = Montador(paletaDe(skin, lado), enfeitada = skin == SkinPeca.BRUXARIA)
     with(montador) {
         when (figura) {
             FiguraPeca.PEAO -> peao(expressao)
@@ -76,34 +84,27 @@ private data class MedidasRosto(
 
 /** Monta as formas de uma peça; cada função espelha uma parte de `pecas.js`. */
 @Suppress("MagicNumber") // coordenadas do desenho, copiadas de docs/visual/pecas.js
-private class Montador(private val lado: LadoPeca) {
+private class Montador(
+    paleta: PaletaDaPeca,
+    // Os enfeites da Bruxaria: estrela no peito e o chapéu do peão
+    private val enfeitada: Boolean,
+) {
     val formas = mutableListOf<Forma>()
 
-    private val luz = if (lado == LadoPeca.BRANCO) CoresXadrezBruxo.PecaBrancaLuz else CoresXadrezBruxo.PecaPretaLuz
-    private val sombra =
-        if (lado ==
-            LadoPeca.BRANCO
-        ) {
-            CoresXadrezBruxo.PecaBrancaSombra
-        } else {
-            CoresXadrezBruxo.PecaPretaSombra
-        }
-    private val palpebra =
-        if (lado ==
-            LadoPeca.BRANCO
-        ) {
-            CoresXadrezBruxo.PalpebraBranca
-        } else {
-            CoresXadrezBruxo.PalpebraPreta
-        }
-    private val crina = if (lado == LadoPeca.BRANCO) CoresXadrezBruxo.CrinaBranca else CoresXadrezBruxo.CrinaPreta
+    private val luz = paleta.luz
+    private val sombra = paleta.sombra
+    private val palpebra = paleta.palpebra
+    private val crina = paleta.crina
 
     fun peao(e: Expressao) {
         base(34f)
         corpo("M-20,-18 Q-14,-42 -11,-54 L11,-54 Q14,-42 20,-18Z")
+        estrela(-34f, 6f)
         bracos(-40f, 16f, e.pose)
         corpo(oval(0f, -56f, 17f, 5f))
         corpo(oval(0f, -79f, 24f, 24f))
+        // O chapéu vem antes do rosto: as sobrancelhas ficam por cima da aba
+        if (enfeitada) chapeu()
         rosto(e, MedidasRosto(y = -82f, dx = 9f, r = 7.5f, bocaY = 13f))
         if (e.suor) cor("M22,-96 Q18,-88 22,-85 Q26,-88 22,-96Z", CoresXadrezBruxo.Suor, 1.8f)
     }
@@ -111,7 +112,8 @@ private class Montador(private val lado: LadoPeca) {
     fun torre(e: Expressao) {
         base(38f)
         corpo("M-24,-18 L-20,-84 L20,-84 L24,-18Z")
-        linha("M-14,-32 L-5,-32 M6,-26 L15,-26 M-8,-42 L2,-42", 1.6f)
+        // Na Bruxaria a estrela toma o lugar dos tijolos
+        if (enfeitada) estrela(-33f, 7f) else linha("M-14,-32 L-5,-32 M6,-26 L15,-26 M-8,-42 L2,-42", 1.6f)
         bracos(-44f, 21f, e.pose)
         // Ameias: três dentes separados por duas fendas
         val ameias = "M-28,-84 L-28,-114 L-17,-114 L-17,-104 L-6,-104 L-6,-114 L6,-114 "
@@ -122,6 +124,7 @@ private class Montador(private val lado: LadoPeca) {
     fun bispo(e: Expressao) {
         base(36f)
         corpo("M-21,-18 Q-14,-50 -10,-66 L10,-66 Q14,-50 21,-18Z")
+        estrela(-38f, 6.5f)
         bracos(-42f, 15f, e.pose)
         corpo(oval(0f, -68f, 16f, 5f))
         corpo("M0,-134 C26,-114 28,-88 17,-72 L-17,-72 C-28,-88 -26,-114 0,-134Z")
@@ -136,6 +139,7 @@ private class Montador(private val lado: LadoPeca) {
             "M-24,-18 C-26,-50 -30,-70 -14,-96 C-4,-110 10,-118 22,-112 C30,-106 40,-90 46,-78 " +
                 "C50,-70 44,-63 36,-65 C28,-67 22,-70 16,-66 C10,-58 18,-40 26,-18Z",
         )
+        estrela(-38f, 7f)
         cor("M-14,-96 L-26,-92 L-19,-86 L-30,-78 L-22,-74 L-32,-62 L-24,-58 L-31,-44 L-25,-36", crina, 2.4f)
         corpo("M-4,-106 L1,-128 L11,-111", 2.6f)
         cor(oval(16f, -95f, 8f, 8f), CoresXadrezBruxo.Claro, 2.2f)
@@ -150,6 +154,7 @@ private class Montador(private val lado: LadoPeca) {
     fun dama(e: Expressao) {
         base(40f)
         corpo("M-24,-18 C-18,-60 -14,-88 -12,-98 L12,-98 C14,-88 18,-60 24,-18Z")
+        estrela(-48f, 7f)
         bracos(-60f, 16f, e.pose)
         corpo(oval(0f, -100f, 18f, 5f))
         corpo(oval(0f, -121f, 22f, 22f))
@@ -168,6 +173,7 @@ private class Montador(private val lado: LadoPeca) {
     fun rei(e: Expressao) {
         base(42f)
         corpo("M-26,-18 C-20,-62 -15,-92 -13,-104 L13,-104 C15,-92 20,-62 26,-18Z")
+        estrela(-52f, 7.5f)
         bracos(-66f, 17f, e.pose)
         corpo(oval(0f, -106f, 19f, 5f))
         corpo(oval(0f, -128f, 23f, 23f))
@@ -175,6 +181,33 @@ private class Montador(private val lado: LadoPeca) {
         corpo("M-22,-144 L-25,-168 L-12,-157 L0,-172 L12,-157 L25,-168 L22,-144Z")
         linha("M0,-172 L0,-189 M-7,-182 L7,-182", 3.2f)
         rosto(e, MedidasRosto(y = -133f, dx = 9f, r = 8f, bocaY = 17f, bigode = true))
+    }
+
+    /** Estrela dourada de cinco pontas no centro do corpo, à altura [y] (só na Bruxaria). */
+    private fun estrela(
+        y: Float,
+        raio: Float,
+    ) {
+        if (!enfeitada) return
+        val pontas =
+            (0 until PONTAS_DA_ESTRELA * 2).joinToString(" ") { i ->
+                val r = if (i % 2 == 0) raio else raio * MIOLO_DA_ESTRELA
+                val angulo = Math.PI * i / PONTAS_DA_ESTRELA - Math.PI / 2
+                val comando = if (i == 0) "M" else "L"
+                "$comando${f((r * cos(angulo)).toFloat())},${f(y + (r * sin(angulo)).toFloat())}"
+            }
+        cor("${pontas}Z", CoresXadrezBruxo.Ouro, 1.8f)
+    }
+
+    /** O chapéu de bruxo do peão: aba larga, cone com a ponta caída e faixa dourada. */
+    private fun chapeu() {
+        val aba = oval(0f, -103f, 29f, 5f)
+        val cone = caminho("M-15,-105 Q-8,-122 2,-136 Q9,-145 19,-137 Q10,-132 10,-118 L15,-105 Q0,-101 -15,-105Z")
+        for (parte in listOf(aba, cone)) {
+            val pintura = celShading(CoresXadrezBruxo.ChapeuLuz, CoresXadrezBruxo.ChapeuSombra, parte.getBounds())
+            formas += Forma(parte, pintura, contorno(2.6f))
+        }
+        cor("M-14,-108 Q0,-104 14,-108 L13,-113 Q0,-110 -13,-113Z", CoresXadrezBruxo.Ouro, 1.8f)
     }
 
     private fun base(w: Float) {
@@ -359,12 +392,18 @@ private class Montador(private val lado: LadoPeca) {
 
     // Luz nos primeiros 60 % da largura de cada forma e sombra no resto, com corte seco: é o
     // gradiente "gB"/"gP" de pecas.js, que o SVG aplica à caixa de cada forma
-    private fun celShading(limites: Rect): Brush =
+    private fun celShading(limites: Rect): Brush = celShading(luz, sombra, limites)
+
+    private fun celShading(
+        claro: Color,
+        escuro: Color,
+        limites: Rect,
+    ): Brush =
         Brush.horizontalGradient(
-            0f to luz,
-            CORTE_DA_LUZ to luz,
-            CORTE_DA_LUZ to sombra,
-            1f to sombra,
+            0f to claro,
+            CORTE_DA_LUZ to claro,
+            CORTE_DA_LUZ to escuro,
+            1f to escuro,
             startX = limites.left,
             endX = limites.right,
         )

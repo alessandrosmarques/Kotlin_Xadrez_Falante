@@ -8,6 +8,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dados.partida.PartidaEntidade
 import io.github.alessandrosmarques.xadrezbruxo.dados.partida.paraDominio
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.HistoricoDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.RepositorioDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.apelidoLimpo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ModoDePartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.desfechoPara
@@ -25,7 +26,18 @@ data class ApelidoEntidade(
     val nome: String,
 )
 
-/** Acesso aos apelidos, ao reinício do exército e às partidas que contam no histórico. */
+/**
+ * A skin que o perfil escolheu para um personagem (passo 56, RF-41), pelo código estável. Sem
+ * linha, vale a clássica: escolher a clássica apaga a linha.
+ */
+@Entity(tableName = "skin", primaryKeys = ["perfilId", "idPeca"])
+data class SkinEntidade(
+    val perfilId: Long,
+    val idPeca: String,
+    val skin: String,
+)
+
+/** Acesso aos apelidos, às skins, ao reinício do exército e às partidas que contam no histórico. */
 @Dao
 interface ExercitoDao {
     /** Os apelidos do [perfilId]. */
@@ -41,6 +53,21 @@ interface ExercitoDao {
     suspend fun apagarApelido(
         perfilId: Long,
         idPeca: String,
+    )
+
+    /** As skins do [perfilId]. */
+    @Query("SELECT * FROM skin WHERE perfilId = :perfilId")
+    fun skins(perfilId: Long): Flow<List<SkinEntidade>>
+
+    /** Grava as skins, por cima do que houver, numa transação só. */
+    @Upsert
+    suspend fun guardarSkins(skins: List<SkinEntidade>)
+
+    /** Tira a skin escolhida dos [idsPeca]: eles voltam à clássica. */
+    @Query("DELETE FROM skin WHERE perfilId = :perfilId AND idPeca IN (:idsPeca)")
+    suspend fun apagarSkins(
+        perfilId: Long,
+        idsPeca: List<String>,
     )
 
     /** Apaga a confiança e o XP guardados do [perfilId]: a próxima partida começa do zero. */
@@ -71,6 +98,27 @@ class RepositorioDoExercitoRoom
                 dao.apagarApelido(perfilId, id.codigo)
             } else {
                 dao.guardarApelido(ApelidoEntidade(perfilId, id.codigo, limpo))
+            }
+        }
+
+        override fun skins(perfilId: Long): Flow<Map<IdPersonagem, SkinDaPeca>> =
+            dao.skins(perfilId).map { linhas ->
+                linhas
+                    .mapNotNull { linha ->
+                        IdPersonagem.doCodigo(linha.idPeca)?.let { it to SkinDaPeca.doCodigo(linha.skin) }
+                    }.toMap()
+            }
+
+        override suspend fun trocarSkin(
+            perfilId: Long,
+            ids: Collection<IdPersonagem>,
+            skin: SkinDaPeca,
+        ) {
+            val codigos = ids.map { it.codigo }
+            if (skin == SkinDaPeca.CLASSICA) {
+                dao.apagarSkins(perfilId, codigos)
+            } else {
+                dao.guardarSkins(codigos.map { SkinEntidade(perfilId, it, skin.codigo) })
             }
         }
 
