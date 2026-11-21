@@ -1,5 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.dominio.partida
 
+import io.github.alessandrosmarques.xadrezbruxo.dominio.perfil.PERFIL_PADRAO
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeDaPartida
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
  * @property tempoPretasMs idem para as pretas.
  * @property personalidade os exércitos com personalidade e os registros da partida (passo 42), ou
  *   `null` numa partida gravada antes dele (abre com uma personalidade nova).
+ * @property perfilId o perfil de quem joga contra a IA (passo 53): o exército guardado é o dele.
  */
 data class PartidaSalva(
     val id: Long = 0,
@@ -30,6 +32,7 @@ data class PartidaSalva(
     val tempoPretasMs: Long? = null,
     val modo: ModoDePartida = ModoDePartida.DoisJogadores,
     val personalidade: PersonalidadeDaPartida? = null,
+    val perfilId: Long = PERFIL_PADRAO,
 )
 
 /**
@@ -62,15 +65,16 @@ interface RepositorioDePartidas {
     /**
      * Grava o estado atual da partida [partida] (lances, tempo, resultado, personalidade) e, se
      * vier, o [exercito] guardado entre partidas, **na mesma transação** (passo 42, RNF-10): matar
-     * o app no meio não deixa a partida e o exército desencontrados.
+     * o app no meio não deixa a partida e o exército desencontrados. O exército é o do perfil da
+     * partida (passo 53).
      */
     suspend fun salvar(
         partida: PartidaSalva,
         exercito: ExercitoSalvo? = null,
     )
 
-    /** O exército guardado entre partidas, ou `null` se o jogador ainda não tem um. */
-    suspend fun exercito(): ExercitoSalvo?
+    /** O exército guardado do [perfilId] (passo 53), ou `null` se ele ainda não tem um. */
+    suspend fun exercito(perfilId: Long = PERFIL_PADRAO): ExercitoSalvo?
 
     /** A partida de id [id], ou `null` se não existe. */
     suspend fun buscar(id: Long): PartidaSalva?

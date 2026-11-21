@@ -1,5 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.dados
 
+import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -72,8 +73,42 @@ val MIGRACAO_3_4: Migration =
     )
 
 /**
+ * 4 → 5 (passo 53): a tabela dos perfis, com o perfil 1 sem nome (a tela mostra "Jogador 1"). O
+ * exército e as partidas de antes ficam com ele: o exército já está no perfil 1, e a partida sem
+ * perfil gravado é lida como do perfil 1.
+ */
+val MIGRACAO_4_5: Migration =
+    MigracaoSql(
+        deVersao = 4,
+        paraVersao = 5,
+        comandos =
+            listOf(
+                "CREATE TABLE IF NOT EXISTS `perfil` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`nome` TEXT NOT NULL)",
+                INSERIR_PERFIL_PADRAO,
+            ),
+    )
+
+/**
  * Todas as migrações, em ordem. Não há `fallbackToDestructiveMigration`: sem migração, o app
  * falha em vez de apagar as partidas do jogador sem avisar. Cada versão nova entra aqui, com teste
  * no `MigracoesTest`.
  */
-val MIGRACOES: Array<Migration> = arrayOf(MIGRACAO_1_2, MIGRACAO_2_3, MIGRACAO_3_4)
+val MIGRACOES: Array<Migration> = arrayOf(MIGRACAO_1_2, MIGRACAO_2_3, MIGRACAO_3_4, MIGRACAO_4_5)
+
+/** O SQL que cria o perfil 1, o mesmo da migração 4 → 5. */
+private const val INSERIR_PERFIL_PADRAO = "INSERT INTO perfil (id, nome) VALUES (1, '')"
+
+/**
+ * Num banco novo (app instalado depois do passo 53), o Room cria as tabelas sem passar pelas
+ * migrações: o perfil 1 é criado aqui, como na migração 4 → 5.
+ */
+object CriarPerfilPadrao : RoomDatabase.Callback() {
+    override fun onCreate(db: SupportSQLiteDatabase) {
+        db.execSQL(INSERIR_PERFIL_PADRAO)
+    }
+
+    override fun onCreate(connection: SQLiteConnection) {
+        connection.execSQL(INSERIR_PERFIL_PADRAO)
+    }
+}

@@ -10,6 +10,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ModoDePartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.MotivoEmpate
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.PartidaSalva
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
+import io.github.alessandrosmarques.xadrezbruxo.dominio.perfil.PERFIL_PADRAO
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.LadoDaPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeDaPartida
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ConfiancaDoExercito
@@ -117,6 +118,32 @@ class RepositorioDePartidasRoomTest {
             // Então
             repositorio.buscar(id)?.personalidade shouldBe personalidade
             repositorio.exercito() shouldBe depois
+        }
+
+    /** Critério do passo 53: o XP de um perfil não afeta o outro. */
+    @Test
+    fun `deve guardar o exercito de cada perfil separado`() =
+        runTest {
+            // Dado: o perfil 2 joga contra a IA e ganha XP
+            val doPerfil2 = nova.copy(modo = ModoDePartida.ContraIa(1, Cor.PRETA), perfilId = 2L)
+            val id = repositorio.iniciar(doPerfil2)
+            val experiente = inicio.copy(xp = XpDoExercito(IdPersonagem.TODOS.associateWith { 500 }))
+
+            // Quando
+            repositorio.salvar(doPerfil2.copy(id = id), experiente)
+
+            // Então: só o perfil 2 tem exército, e a partida volta com o perfil dela
+            repositorio.exercito(2L) shouldBe experiente
+            repositorio.exercito(PERFIL_PADRAO).shouldBeNull()
+            repositorio.buscar(id)?.perfilId shouldBe 2L
+
+            // E o perfil 1 jogando depois não mexe no 2
+            val doPerfil1 = nova.copy(modo = ModoDePartida.ContraIa(1, Cor.BRANCA))
+            val outro = repositorio.iniciar(doPerfil1)
+            repositorio.salvar(doPerfil1.copy(id = outro), inicio)
+            repositorio.exercito(PERFIL_PADRAO) shouldBe inicio
+            repositorio.exercito(2L) shouldBe experiente
+            repositorio.buscar(outro)?.perfilId shouldBe PERFIL_PADRAO
         }
 
     @Test

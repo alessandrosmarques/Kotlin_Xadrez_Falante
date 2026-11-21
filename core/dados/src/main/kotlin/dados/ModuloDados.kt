@@ -15,8 +15,11 @@ import dagger.hilt.components.SingletonComponent
 import io.github.alessandrosmarques.xadrezbruxo.dados.config.RepositorioDeConfiguracoesDataStore
 import io.github.alessandrosmarques.xadrezbruxo.dados.partida.PartidaDao
 import io.github.alessandrosmarques.xadrezbruxo.dados.partida.RepositorioDePartidasRoom
+import io.github.alessandrosmarques.xadrezbruxo.dados.perfil.PerfilDao
+import io.github.alessandrosmarques.xadrezbruxo.dados.perfil.RepositorioDePerfisRoom
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.RepositorioDeConfiguracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
+import io.github.alessandrosmarques.xadrezbruxo.dominio.perfil.RepositorioDePerfis
 import javax.inject.Singleton
 
 /** Banco e DAOs: um banco só para o app inteiro. */
@@ -32,11 +35,16 @@ object ModuloBanco {
         Room
             .databaseBuilder(contexto, BancoXadrezBruxo::class.java, NOME_DO_BANCO)
             .apply { MIGRACOES.forEach { addMigrations(it) } }
+            .addCallback(CriarPerfilPadrao)
             .build()
 
     /** Acesso às partidas. */
     @Provides
     fun partidaDao(banco: BancoXadrezBruxo): PartidaDao = banco.partidaDao()
+
+    /** Acesso aos perfis (passo 53). */
+    @Provides
+    fun perfilDao(banco: BancoXadrezBruxo): PerfilDao = banco.perfilDao()
 
     /** As configurações (passo 52): um arquivo só, em `files/datastore/configuracoes.preferences_pb`. */
     @Provides
@@ -54,6 +62,11 @@ abstract class ModuloRepositorios {
     @Binds
     @Singleton
     abstract fun partidas(repositorio: RepositorioDePartidasRoom): RepositorioDePartidas
+
+    /** Perfis no Room (passo 53). */
+    @Binds
+    @Singleton
+    abstract fun perfis(repositorio: RepositorioDePerfisRoom): RepositorioDePerfis
 
     /** Configurações no DataStore. */
     @Binds

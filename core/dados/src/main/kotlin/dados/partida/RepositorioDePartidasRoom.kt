@@ -6,6 +6,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.PartidaSalva
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResumoDePartida
+import io.github.alessandrosmarques.xadrezbruxo.dominio.perfil.PERFIL_PADRAO
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.FormatoDaPersonalidade
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ConfiancaDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
@@ -42,6 +43,9 @@ class RepositorioDePartidasRoom(
         dao.iniciar(
             PartidaEntidade(
                 modo = if (partida.modo is ModoDePartida.ContraIa) MODO_IA else MODO_LOCAL,
+                // O perfil do jogador fica na coluna da cor dele (passo 53); o computador não tem perfil
+                perfilBrancasId = partida.perfilId.takeIf { corDoJogador(partida) == Cor.BRANCA },
+                perfilPretasId = partida.perfilId.takeIf { corDoJogador(partida) == Cor.PRETA },
                 nivelIa = (partida.modo as? ModoDePartida.ContraIa)?.nivel,
                 corIa = (partida.modo as? ModoDePartida.ContraIa)?.corDaIa?.let(::codigoDaCor),
                 semente = partida.semente,
@@ -73,11 +77,11 @@ class RepositorioDePartidasRoom(
             tempoPretasMs = partida.tempoPretasMs,
             personalidade = partida.personalidade?.let(FormatoDaPersonalidade::escrever),
             agora = agora(),
-            personagens = exercito?.paraLinhas().orEmpty(),
+            personagens = exercito?.paraLinhas(partida.perfilId).orEmpty(),
         )
     }
 
-    override suspend fun exercito(): ExercitoSalvo? = dao.personagens(PERFIL_PADRAO).paraExercito()
+    override suspend fun exercito(perfilId: Long): ExercitoSalvo? = dao.personagens(perfilId).paraExercito()
 
     override suspend fun buscar(id: Long): PartidaSalva? = dao.buscar(id)?.paraDominio()
 
@@ -88,9 +92,12 @@ class RepositorioDePartidasRoom(
     override fun listar(): Flow<List<ResumoDePartida>> = dao.listar().map { linhas -> linhas.map { it.paraResumo() } }
 }
 
-/** O exército como linhas da tabela `personagem`, no perfil padrão. */
-internal fun ExercitoSalvo.paraLinhas(): List<PersonagemEntidade> =
-    IdPersonagem.TODOS.map { PersonagemEntidade(PERFIL_PADRAO, it.codigo, confianca.de(it), xp.de(it)) }
+/** O exército como linhas da tabela `personagem`, no [perfilId]. */
+internal fun ExercitoSalvo.paraLinhas(perfilId: Long): List<PersonagemEntidade> =
+    IdPersonagem.TODOS.map { PersonagemEntidade(perfilId, it.codigo, confianca.de(it), xp.de(it)) }
+
+/** A cor de quem joga contra a IA; no modo local não há um jogador só. */
+private fun corDoJogador(partida: PartidaSalva): Cor? = (partida.modo as? ModoDePartida.ContraIa)?.corDoJogador
 
 /**
  * As linhas como exército, ou `null` se não há um completo (nenhum ainda, ou banco restaurado com
@@ -130,6 +137,8 @@ internal fun PartidaEntidade.paraDominio(): PartidaSalva =
         tempoPretasMs = tempoPretasMs,
         modo = modoDePartida(),
         personalidade = personalidade?.let(FormatoDaPersonalidade::ler),
+        // Partida de antes dos perfis, ou do modo local: o perfil padrão
+        perfilId = perfilBrancasId ?: perfilPretasId ?: PERFIL_PADRAO,
     )
 
 /**

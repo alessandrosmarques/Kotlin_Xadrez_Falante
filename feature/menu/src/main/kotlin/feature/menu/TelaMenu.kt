@@ -55,16 +55,28 @@ fun TelaMenu(
     viewModel: MenuViewModel = hiltViewModel(),
 ) {
     val podeContinuar by viewModel.podeContinuar.collectAsStateWithLifecycle()
-    ConteudoDoMenu(podeContinuar, viewModel.niveisIa, onNovaPartida, onContinuar, onHistorico, modifier)
+    val perfis by viewModel.perfisNoMenu.collectAsStateWithLifecycle()
+    ConteudoDoMenu(
+        podeContinuar,
+        viewModel.niveisIa,
+        onNovaPartida,
+        onContinuar,
+        onHistorico,
+        modifier,
+        perfis = perfis,
+        aoEscolherPerfil = viewModel::escolherPerfil,
+        aoCriarPerfil = viewModel::criarPerfil,
+    )
 }
 
 /**
  * Conteúdo sem estado do menu: o adversário (2 jogadores no mesmo aparelho ou o computador, com
  * nível e cor, passo 33, RF-10), o relógio (RF-06) e, com 2 jogadores, o giro do tabuleiro
- * (RF-12). A primeira partida guiada e o acabamento do menu entram no passo 52.
+ * (RF-12). No topo, o perfil que joga, com a troca e a criação de perfis (passo 53).
  *
  * @param podeContinuar há partida em andamento: "Continuar partida" aparece em destaque.
  * @param niveisIa os níveis da IA, do mais fraco ao mais forte.
+ * @param perfis os perfis do aparelho; vazio, o botão do perfil não aparece.
  */
 @Composable
 fun ConteudoDoMenu(
@@ -74,6 +86,9 @@ fun ConteudoDoMenu(
     onContinuar: () -> Unit,
     onHistorico: () -> Unit,
     modifier: Modifier = Modifier,
+    perfis: PerfisNoMenu = PerfisNoMenu(),
+    aoEscolherPerfil: (Long) -> Unit = {},
+    aoCriarPerfil: (String) -> Unit = {},
 ) {
     var escolha by rememberSaveable(stateSaver = EscolhaDaPartida.Saver) {
         mutableStateOf(EscolhaDaPartida(ControleDeTempo.SEM_RELOGIO, girar = false))
@@ -93,6 +108,8 @@ fun ConteudoDoMenu(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Titulo()
+        Spacer(modifier = Modifier.height(Medidas.espacoItem))
+        EscolhaDoPerfil(perfis, aoEscolherPerfil, aoCriarPerfil)
         Spacer(modifier = Modifier.height(Medidas.espacoBloco))
         if (podeContinuar) {
             BotaoXadrezBruxo(stringResource(R.string.menu_continuar), onContinuar, destaque = true)
