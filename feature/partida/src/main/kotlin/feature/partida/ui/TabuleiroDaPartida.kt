@@ -8,7 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import io.github.alessandrosmarques.xadrezbruxo.dominio.config.TemaDoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.ResultadoDoGesto
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.SelecaoDeLance
@@ -35,7 +34,6 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Tabuleiro
  * @param chaveDaSelecao quando muda, a seleção é solta (a peça tocada recusou o lance).
  * @param rostos o rosto de cada peça com personalidade (passo 43); as outras usam o do wireframe.
  * @param skins a skin de cada peça do exército do perfil (passo 56); as outras, a clássica.
- * @param tema as cores do tabuleiro (passo 56).
  */
 @Composable
 fun TabuleiroDaPartida(
@@ -52,7 +50,6 @@ fun TabuleiroDaPartida(
     fala: FalaNoTabuleiro? = null,
     aoFecharFala: () -> Unit = {},
     skins: Map<Casa, SkinDaPeca> = emptyMap(),
-    tema: TemaDoTabuleiro = TemaDoTabuleiro.PAPEL,
 ) {
     var selecao by remember(posicao, interativo, chaveDaSelecao) { mutableStateOf(SelecaoDeLance()) }
     // Fica fora do remember(posicao): o lance muda a posição, e a animação precisa sobreviver a isso
@@ -93,6 +90,5 @@ fun TabuleiroDaPartida(
         aoEscolherPromocao = { figura -> aplicar(selecao.escolherPromocao(figura.paraTipo()), porArrasto = false) },
         fala = fala,
         aoFecharFala = aoFecharFala,
-        tema = tema.paraDesenho(),
     )
 }

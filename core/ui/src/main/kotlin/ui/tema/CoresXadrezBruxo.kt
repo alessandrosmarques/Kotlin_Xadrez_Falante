@@ -82,52 +82,6 @@ object CoresXadrezBruxo {
 
     /** Sombra de contato no chão (tinta marrom a 18 %). */
     val SombraDeContato = Color(0x2E281E14)
-
-    // Skin Bruxaria (passo 56): o mesmo cel shading 60/40, em lavanda e violeta
-
-    /** Peça branca da Bruxaria, lado da luz. */
-    val BruxaBrancaLuz = Color(0xFFE6DCF0)
-
-    /** Peça branca da Bruxaria, lado da sombra. */
-    val BruxaBrancaSombra = Color(0xFFC6B5DD)
-
-    /** Peça preta da Bruxaria, lado da luz. */
-    val BruxaPretaLuz = Color(0xFF65558A)
-
-    /** Peça preta da Bruxaria, lado da sombra. */
-    val BruxaPretaSombra = Color(0xFF4A3D69)
-
-    /** Pálpebra da peça branca da Bruxaria. */
-    val BruxaPalpebraBranca = Color(0xFFCDBFE2)
-
-    /** Pálpebra da peça preta da Bruxaria. */
-    val BruxaPalpebraPreta = Color(0xFF52456F)
-
-    /** Crina do cavalo branco da Bruxaria. */
-    val BruxaCrinaBranca = Color(0xFFA48FC8)
-
-    /** Crina do cavalo preto da Bruxaria. */
-    val BruxaCrinaPreta = Color(0xFF2F2645)
-
-    /** Chapéu de bruxo do peão, lado da luz (igual nos dois exércitos). */
-    val ChapeuLuz = Color(0xFF4F3C7E)
-
-    /** Chapéu de bruxo do peão, lado da sombra. */
-    val ChapeuSombra = Color(0xFF382A5E)
-
-    // Tema de tabuleiro Noite (passo 56): azul-tinta e lilás, com estrelas na borda
-
-    /** Casa clara do tema Noite. */
-    val NoiteCasaClara = Color(0xFFDCD6EC)
-
-    /** Casa escura do tema Noite. */
-    val NoiteCasaEscura = Color(0xFF8C86B3)
-
-    /** Borda frontal do tema Noite. */
-    val NoiteBorda = Color(0xFF3D3966)
-
-    /** Letras a–h na borda do tema Noite. */
-    val NoiteLetras = Color(0xFFEDE8F7)
 }
 
 /**

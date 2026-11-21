@@ -7,7 +7,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.RepositorioDeConfiguracoes
-import io.github.alessandrosmarques.xadrezbruxo.dominio.config.TemaDoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.PedirDica
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.RepositorioDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
@@ -177,7 +176,6 @@ class PartidaViewModel
         // Das configurações (passo 55), lidas ao abrir a partida
         private var recusasLigadas = true
         private var animacoesReduzidas = false
-        private var temaDoTabuleiro = TemaDoTabuleiro.PAPEL
 
         private var controle = ControleDeTempo.doCodigo(estadoSalvo[ARGUMENTO_CONTROLE_DE_TEMPO])
         private var girar: Boolean = estadoSalvo[ARGUMENTO_GIRAR] ?: false
@@ -586,7 +584,6 @@ class PartidaViewModel
             baloes.audioLigado = config.audioDasFalas
             recusasLigadas = config.recusasLigadas
             animacoesReduzidas = config.reduzirAnimacoes
-            temaDoTabuleiro = config.temaDoTabuleiro
         }
 
         /** O nome do personagem na tela: o apelido dado pelo jogador, ou o do elenco. */
@@ -771,7 +768,6 @@ class PartidaViewModel
                 balao = baloes.atual,
                 guia = guia.firstOrNull(),
                 animacoesReduzidas = animacoesReduzidas,
-                temaDoTabuleiro = temaDoTabuleiro,
                 chaveDaSelecao = chaveDaSelecao,
                 personalidade = retrato.naTela(personalidade.atual, estado, quemNoPainel),
                 resumo = retrato.resumo(personalidade.atual, estado),

@@ -50,7 +50,8 @@ class DesenhoPeca internal constructor(
 /**
  * Monta o desenho da [figura] do [lado] com a [expressao] e a [skin]. É o porte de
  * `docs/visual/pecas.js`: os caminhos SVG de lá são os mesmos aqui, para que a peça no app fique
- * igual ao wireframe. A skin muda só cores e enfeites (passo 56): a figura continua reconhecível.
+ * igual ao wireframe. A skin muda só os enfeites (passo 56): as cores e a figura continuam as
+ * do jogo.
  */
 fun montarDesenho(
     figura: FiguraPeca,
@@ -58,7 +59,7 @@ fun montarDesenho(
     expressao: Expressao,
     skin: SkinPeca = SkinPeca.CLASSICA,
 ): DesenhoPeca {
-    val montador = Montador(paletaDe(skin, lado), enfeitada = skin == SkinPeca.BRUXARIA)
+    val montador = Montador(lado, enfeitada = skin == SkinPeca.BRUXARIA)
     with(montador) {
         when (figura) {
             FiguraPeca.PEAO -> peao(expressao)
@@ -85,16 +86,17 @@ private data class MedidasRosto(
 /** Monta as formas de uma peça; cada função espelha uma parte de `pecas.js`. */
 @Suppress("MagicNumber") // coordenadas do desenho, copiadas de docs/visual/pecas.js
 private class Montador(
-    paleta: PaletaDaPeca,
+    lado: LadoPeca,
     // Os enfeites da Bruxaria: estrela no peito e o chapéu do peão
     private val enfeitada: Boolean,
 ) {
     val formas = mutableListOf<Forma>()
 
-    private val luz = paleta.luz
-    private val sombra = paleta.sombra
-    private val palpebra = paleta.palpebra
-    private val crina = paleta.crina
+    private val branca = lado == LadoPeca.BRANCO
+    private val luz = if (branca) CoresXadrezBruxo.PecaBrancaLuz else CoresXadrezBruxo.PecaPretaLuz
+    private val sombra = if (branca) CoresXadrezBruxo.PecaBrancaSombra else CoresXadrezBruxo.PecaPretaSombra
+    private val palpebra = if (branca) CoresXadrezBruxo.PalpebraBranca else CoresXadrezBruxo.PalpebraPreta
+    private val crina = if (branca) CoresXadrezBruxo.CrinaBranca else CoresXadrezBruxo.CrinaPreta
 
     fun peao(e: Expressao) {
         base(34f)
@@ -199,14 +201,10 @@ private class Montador(
         cor("${pontas}Z", CoresXadrezBruxo.Ouro, 1.8f)
     }
 
-    /** O chapéu de bruxo do peão: aba larga, cone com a ponta caída e faixa dourada. */
+    /** O chapéu de bruxo do peão, na cor da peça: aba larga, cone com a ponta caída e faixa dourada. */
     private fun chapeu() {
-        val aba = oval(0f, -103f, 29f, 5f)
-        val cone = caminho("M-15,-105 Q-8,-122 2,-136 Q9,-145 19,-137 Q10,-132 10,-118 L15,-105 Q0,-101 -15,-105Z")
-        for (parte in listOf(aba, cone)) {
-            val pintura = celShading(CoresXadrezBruxo.ChapeuLuz, CoresXadrezBruxo.ChapeuSombra, parte.getBounds())
-            formas += Forma(parte, pintura, contorno(2.6f))
-        }
+        corpo(oval(0f, -103f, 29f, 5f), 2.6f)
+        corpo("M-15,-105 Q-8,-122 2,-136 Q9,-145 19,-137 Q10,-132 10,-118 L15,-105 Q0,-101 -15,-105Z", 2.6f)
         cor("M-14,-108 Q0,-104 14,-108 L13,-113 Q0,-110 -13,-113Z", CoresXadrezBruxo.Ouro, 1.8f)
     }
 
@@ -392,18 +390,12 @@ private class Montador(
 
     // Luz nos primeiros 60 % da largura de cada forma e sombra no resto, com corte seco: é o
     // gradiente "gB"/"gP" de pecas.js, que o SVG aplica à caixa de cada forma
-    private fun celShading(limites: Rect): Brush = celShading(luz, sombra, limites)
-
-    private fun celShading(
-        claro: Color,
-        escuro: Color,
-        limites: Rect,
-    ): Brush =
+    private fun celShading(limites: Rect): Brush =
         Brush.horizontalGradient(
-            0f to claro,
-            CORTE_DA_LUZ to claro,
-            CORTE_DA_LUZ to escuro,
-            1f to escuro,
+            0f to luz,
+            CORTE_DA_LUZ to luz,
+            CORTE_DA_LUZ to sombra,
+            1f to sombra,
             startX = limites.left,
             endX = limites.right,
         )

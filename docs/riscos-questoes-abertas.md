@@ -17,7 +17,7 @@
 |---|---|---|---|
 | Q1 | Nome e sotaque **fixos por casa de origem**; o jogador pode renomear (RF-42). Sotaque e temperamento em catálogos independentes (ADR-008). Elenco aprovado em [doc 05 §1.2](05-modelo-personalidade.md). | 04/11/2026 | `:core:personalidade`, falas |
 | Q3 | Opção **"Recusas desligadas"** existe, com as recusas **ligadas por padrão**. Desligadas, as peças só reclamam. | 04/11/2026 | configurações (passo 55), doc 05 |
-| Q2 | **Arte desenhada em código pelo projeto, em GPLv3** como o resto do jogo (arte de terceiros no futuro precisa ser compatível). Skins iniciais: **Clássica** (a do wireframe) e **Bruxaria**; temas de tabuleiro: **Papel** e **Noite**. | 21/11/2026 | passo 56, doc 13, créditos |
+| Q2 | **Arte desenhada em código pelo projeto, em GPLv3** como o resto do jogo (arte de terceiros no futuro precisa ser compatível). Skins iniciais: **Clássica** (a do wireframe) e **Bruxaria**, **nas cores padrão do jogo** (peças brancas e pretas); o tabuleiro fica **só no tema padrão** (Papel), sem escolha de tema na v1. | 21/11/2026 | passo 56, doc 13, créditos |
 | Q5 | **Visual e número no painel:** no tabuleiro, só o rosto e a expressão; no painel da peça e no resumo, barras com números (confiança, XP) e estrelas (sabedoria). | 04/11/2026 | passos 43, 44 e 54, doc 13 |
 | Q9 | **Relógio opcional na v1:** sem relógio por padrão; 5, 10 ou 15 min, com incremento. A recusa não consome tempo além do gasto. RF-06 passa a obrigatório. | 04/11/2026 | passo 25 |
 | — | *Application ID* provisório: `io.github.alessandrosmarques.xadrezbruxo` (aprovado; definitivo só na publicação, Q6). | 04/11/2026 | passo 4 |

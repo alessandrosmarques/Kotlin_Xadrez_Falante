@@ -68,10 +68,6 @@ private const val TRACO_TABULEIRO = 3f / 118f * UNIDADES
 /** A borda frontal se estreita 4 px de cada lado embaixo (casa de 118 px). */
 private const val RECUO_BORDA = 4f / 118f
 
-/** Raio da estrelinha da borda no tema Noite, em casas, e o miolo, em fração do raio. */
-private const val RAIO_ESTRELA = 0.065f
-private const val MIOLO_ESTRELA = 0.32f
-
 /** Tamanho das letras a–h, em casas (18 px numa casa de 118 px). */
 private const val TAMANHO_LETRAS = 18f / 118f
 
@@ -114,7 +110,6 @@ private const val LETRAS_DAS_COLUNAS = "abcdefgh"
  * @param aoEscolherPromocao peça escolhida no balão.
  * @param fala a peça que está falando: balão sobre ela, um por vez, nunca junto da promoção (passo 49).
  * @param aoFecharFala o jogador tocou no balão da fala.
- * @param tema as cores das casas e da borda (passo 56); cada peça traz a sua skin.
  */
 @Composable
 fun Tabuleiro(
@@ -131,12 +126,10 @@ fun Tabuleiro(
     aoEscolherPromocao: (FiguraPeca) -> Unit = {},
     fala: FalaNoTabuleiro? = null,
     aoFecharFala: () -> Unit = {},
-    tema: TemaTabuleiro = TemaTabuleiro.PAPEL,
 ) {
     val (desenhos, capturada, sustos) = lembrarDesenhos(pecas, movimento)
     val animacoes = lembrarAnimacoes(movimento, destaques.selecionada, animacoesReduzidas)
     val moldura = remember { MolduraTabuleiro() }
-    val cores = tema.cores()
     val camadas = lembrarCamadas()
     val medidor = rememberTextMeasurer()
     var arrasto by remember { mutableStateOf<Arrasto?>(null) }
@@ -144,17 +137,15 @@ fun Tabuleiro(
         val largura = with(LocalDensity.current) { maxWidth.toPx() }
         val geometria = remember(largura, girado) { GeometriaTabuleiro(largura, girado) }
         val densidade = LocalDensity.current
-        val rotulos =
-            remember(geometria, medidor, densidade, cores) { Rotulos(medidor, geometria, densidade, cores.letras) }
+        val rotulos = remember(geometria, medidor, densidade) { Rotulos(medidor, geometria, densidade) }
         val gestos = Gestos(geometria, pecas, aoTocar, aoPegar, aoSoltar) { arrasto = it }
         val pintura =
-            remember(geometria, pecas, desenhos, movimento, capturada, destaques, rotulos, cores) {
+            remember(geometria, pecas, desenhos, movimento, capturada, destaques, rotulos) {
                 Pintura(
                     Cena(geometria, pecas, desenhos, movimento, capturada, destaques.selecionada, sustos),
                     destaques,
                     moldura,
                     rotulos,
-                    cores,
                 )
             }
         Spacer(
@@ -179,7 +170,6 @@ private class Pintura(
     val destaques: DestaquesTabuleiro,
     val moldura: MolduraTabuleiro,
     val rotulos: Rotulos,
-    val cores: CoresDoTema,
 ) {
     val pinceis = PinceisDestaque(cena.g.casa)
 }
@@ -206,11 +196,11 @@ private fun Modifier.pintarTabuleiro(
 ): Modifier =
     drawBehind {
         val g = pintura.cena.g
-        drawLayer(camadas.doFundo(this, g to pintura.cores) { desenharCasas(g, pintura.cores) })
+        drawLayer(camadas.doFundo(this, g) { desenharCasas(g) })
         desenharDestaquesNasCasas(g, pintura.destaques, pintura.pinceis)
         val frente =
             camadas.daFrente(this, g to pintura.rotulos) {
-                desenharMoldura(g, pintura.moldura, pintura.cores)
+                desenharMoldura(g, pintura.moldura)
                 desenharCoordenadas(g, pintura.rotulos)
             }
         drawLayer(frente)
@@ -380,30 +370,6 @@ private class MolduraTabuleiro {
         ).toPath()
 
     val traco = Stroke(width = TRACO_TABULEIRO, cap = StrokeCap.Round, join = StrokeJoin.Round)
-
-    // Tema Noite: uma estrelinha de quatro pontas entre cada par de letras, no meio da borda
-    val estrelas: Path =
-        tremer(
-            (1 until CASAS).flatMap { i ->
-                val x = i * UNIDADES
-                val y = lado + ALTURA_BORDA * UNIDADES / 2
-                val r = RAIO_ESTRELA * UNIDADES
-                val m = r * MIOLO_ESTRELA
-                listOf(
-                    PathNode.MoveTo(x, y - r),
-                    PathNode.LineTo(x + m, y - m),
-                    PathNode.LineTo(x + r, y),
-                    PathNode.LineTo(x + m, y + m),
-                    PathNode.LineTo(x, y + r),
-                    PathNode.LineTo(x - m, y + m),
-                    PathNode.LineTo(x - r, y),
-                    PathNode.LineTo(x - m, y - m),
-                    PathNode.Close,
-                )
-            },
-        ).toPath()
-
-    val tracoDasEstrelas = Stroke(width = TRACO_TABULEIRO / 2, join = StrokeJoin.Round)
 }
 
 /** Letras e números medidos uma vez por tamanho de tabuleiro. */
@@ -411,7 +377,6 @@ private class Rotulos(
     medidor: TextMeasurer,
     private val geometria: GeometriaTabuleiro,
     private val densidade: Density,
-    corDasLetras: Color,
 ) {
     // O tamanho segue a casa, e não o tamanho de fonte do sistema: a coordenada faz parte do desenho
     private fun estilo(
@@ -420,22 +385,19 @@ private class Rotulos(
     ) = TextStyle(fontFamily = FonteKalam, color = cor, fontSize = with(densidade) { (casas * geometria.casa).toSp() })
 
     val letras: List<TextLayoutResult> =
-        LETRAS_DAS_COLUNAS.map { medidor.measure(it.toString(), estilo(TAMANHO_LETRAS, corDasLetras)) }
+        LETRAS_DAS_COLUNAS.map { medidor.measure(it.toString(), estilo(TAMANHO_LETRAS, CoresXadrezBruxo.CasaClara)) }
 
     val numeros: List<TextLayoutResult> =
         (1..CASAS).map { medidor.measure(it.toString(), estilo(TAMANHO_NUMEROS, CoresXadrezBruxo.Tinta)) }
 }
 
-private fun DrawScope.desenharCasas(
-    g: GeometriaTabuleiro,
-    cores: CoresDoTema,
-) {
+private fun DrawScope.desenharCasas(g: GeometriaTabuleiro) {
     for (fileira in 0 until CASAS) {
         for (coluna in 0 until CASAS) {
             // a1 é casa escura (FIDE 2.1)
             val escura = (coluna + fileira) % 2 == 0
             drawRect(
-                color = if (escura) cores.casaEscura else cores.casaClara,
+                color = if (escura) CoresXadrezBruxo.CasaEscura else CoresXadrezBruxo.CasaClara,
                 topLeft = g.cantoDaCasa(coluna, fileira),
                 size = Size(g.casa, g.casa),
             )
@@ -446,17 +408,12 @@ private fun DrawScope.desenharCasas(
 private fun DrawScope.desenharMoldura(
     g: GeometriaTabuleiro,
     moldura: MolduraTabuleiro,
-    cores: CoresDoTema,
 ) {
     withTransform({
         translate(g.origem.x, g.origem.y)
         scale(g.casa / UNIDADES, g.casa / UNIDADES, pivot = Offset.Zero)
     }) {
-        drawPath(moldura.borda, cores.borda)
-        if (cores.estrelas) {
-            drawPath(moldura.estrelas, CoresXadrezBruxo.Ouro)
-            drawPath(moldura.estrelas, CoresXadrezBruxo.Tinta, style = moldura.tracoDasEstrelas)
-        }
+        drawPath(moldura.borda, CoresXadrezBruxo.BordaTabuleiro)
         drawPath(moldura.borda, CoresXadrezBruxo.Tinta, style = moldura.traco)
         drawPath(moldura.contorno, CoresXadrezBruxo.Tinta, style = moldura.traco)
     }

@@ -12,7 +12,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
-import io.github.alessandrosmarques.xadrezbruxo.dominio.config.TemaDoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FrequenciaDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
 import io.kotest.matchers.shouldBe
@@ -59,15 +58,6 @@ class TelaConfiguracoesTest {
         compose.onNodeWithText("Reduzir animações").performScrollTo().performClick()
 
         configuracoes shouldBe Configuracoes(recusasLigadas = false, girarTabuleiro = true, reduzirAnimacoes = true)
-    }
-
-    @Test
-    fun `deve trocar o tema do tabuleiro`() {
-        abrir()
-
-        compose.onNodeWithText("Noite").performScrollTo().performClick()
-
-        configuracoes.temaDoTabuleiro shouldBe TemaDoTabuleiro.NOITE
     }
 
     @Test

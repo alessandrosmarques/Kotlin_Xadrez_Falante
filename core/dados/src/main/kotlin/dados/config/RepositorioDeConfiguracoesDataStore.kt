@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.RepositorioDeConfiguracoes
-import io.github.alessandrosmarques.xadrezbruxo.dominio.config.TemaDoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FrequenciaDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.perfil.PERFIL_PADRAO
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +22,6 @@ private val AUDIO_DAS_FALAS = booleanPreferencesKey("audioDasFalas")
 private val RECUSAS_ATIVAS = booleanPreferencesKey("recusasAtivas")
 private val GIRAR_TABULEIRO = booleanPreferencesKey("girarTabuleiro")
 private val REDUZIR_ANIMACOES = booleanPreferencesKey("reduzirAnimacoes")
-private val TEMA_TABULEIRO = stringPreferencesKey("temaTabuleiro")
 
 /** As configurações gravadas, com o padrão no que falta. */
 private fun Preferences.paraConfiguracoes(): Configuracoes =
@@ -35,7 +33,6 @@ private fun Preferences.paraConfiguracoes(): Configuracoes =
         recusasLigadas = this[RECUSAS_ATIVAS] ?: true,
         girarTabuleiro = this[GIRAR_TABULEIRO] ?: false,
         reduzirAnimacoes = this[REDUZIR_ANIMACOES] ?: false,
-        temaDoTabuleiro = TemaDoTabuleiro.doCodigo(this[TEMA_TABULEIRO]),
     )
 
 /** As configurações no DataStore Preferences (doc 08): o que falta fica no padrão. */
@@ -56,7 +53,6 @@ class RepositorioDeConfiguracoesDataStore
                 preferencias[RECUSAS_ATIVAS] = novas.recusasLigadas
                 preferencias[GIRAR_TABULEIRO] = novas.girarTabuleiro
                 preferencias[REDUZIR_ANIMACOES] = novas.reduzirAnimacoes
-                preferencias[TEMA_TABULEIRO] = novas.temaDoTabuleiro.codigo
             }
         }
     }

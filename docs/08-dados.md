@@ -77,13 +77,12 @@ Também ficam no DataStore `guiaVisto` e `perfilAtivo`.
 
 - **Na partida:** valem a partir da partida aberta depois da mudança, pelo `PartidaViewModel`. A frequência e o áudio vão para os balões, as recusas para o toque na peça e as animações para o tabuleiro.
 - **Tela:** "Configurações e créditos" no menu. Os créditos citam a GPLv3 do jogo, o Stockfish 15.1 (GPLv3), as fontes Kalam e Shantell Sans (OFL 1.1), as bibliotecas (Apache 2.0) e o endereço do código.
-- **Tema:** a escolha do tema do tabuleiro veio no passo 56 (abaixo).
+- **Tema:** sem escolha de tema na v1; o tabuleiro fica nas cores padrão (decisão do passo 56).
 - **Teste de persistência:** `RepositorioDeConfiguracoesDataStoreTest` reabre o arquivo com outro DataStore, como faz o app reiniciado.
 
-**Skins e tema do tabuleiro (passo 56, RF-41 e RF-43).**
+**Skins (passo 56, RF-41).**
 - **Room, versão 7:** tabela `skin` (`perfilId`, `idPeca`, `skin`), com o código estável da `SkinDaPeca` (`classica`, `bruxaria`). Sem linha, vale a Clássica: escolher a Clássica apaga a linha. Código desconhecido é lido como Clássica.
 - **Domínio:** `RepositorioDoExercito.skins(perfilId)` e `trocarSkin(perfilId, ids, skin)`, para uma peça ou as 16 numa transação. Reiniciar o exército mantém as skins, como os apelidos.
-- **DataStore:** `temaTabuleiro` (`papel` ou `noite`, padrão `papel`), igual para todos os perfis.
 
 ## Migrações
 - `exportSchema = true`, esquemas versionados em `core/dados/schemas/`, `AutoMigration` quando possível e teste de migração (`MigrationTestHelper`) para cada versão.

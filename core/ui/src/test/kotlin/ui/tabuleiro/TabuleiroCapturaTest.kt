@@ -38,7 +38,6 @@ class TabuleiroCapturaTest {
     @Composable
     private fun TelaDoWireframe(
         girado: Boolean = false,
-        tema: TemaTabuleiro = TemaTabuleiro.PAPEL,
         skinDasBrancas: SkinPeca = SkinPeca.CLASSICA,
     ) {
         XadrezBruxoTheme {
@@ -62,7 +61,7 @@ class TabuleiroCapturaTest {
                             it
                         }
                     }
-                Tabuleiro(pecas, girado = girado, tema = tema)
+                Tabuleiro(pecas, girado = girado)
             }
         }
     }
@@ -87,9 +86,9 @@ class TabuleiroCapturaTest {
 
     @Test
     @Config(qualifiers = "w360dp-h640dp-xxhdpi")
-    fun `deve pintar o tema noite com as brancas na skin bruxaria`() {
-        captureRoboImage("src/test/screenshots/tabuleiro-noite-bruxaria.png", opcoes) {
-            TelaDoWireframe(tema = TemaTabuleiro.NOITE, skinDasBrancas = SkinPeca.BRUXARIA)
+    fun `deve vestir as brancas com a skin bruxaria nas cores do jogo`() {
+        captureRoboImage("src/test/screenshots/tabuleiro-bruxaria.png", opcoes) {
+            TelaDoWireframe(skinDasBrancas = SkinPeca.BRUXARIA)
         }
     }
 

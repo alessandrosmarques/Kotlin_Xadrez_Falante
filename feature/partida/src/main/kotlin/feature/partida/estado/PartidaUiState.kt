@@ -1,6 +1,5 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado
 
-import io.github.alessandrosmarques.xadrezbruxo.dominio.config.TemaDoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EstadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.regras.fim.Reivindicacao
@@ -59,7 +58,6 @@ data class AvisoDaPeca(
  * @property balao a fala de uma peça, num balão sobre ela (passo 49); um por vez.
  * @property guia o passo da primeira partida guiada na tela (passo 52); com ele, o tabuleiro espera.
  * @property animacoesReduzidas "Reduzir animações" das configurações (passo 55).
- * @property temaDoTabuleiro as cores do tabuleiro, das configurações (passo 56).
  */
 data class PartidaUiState(
     val posicao: Posicao,
@@ -88,7 +86,6 @@ data class PartidaUiState(
     val balao: BalaoNaTela? = null,
     val guia: GuiaNaTela? = null,
     val animacoesReduzidas: Boolean = false,
-    val temaDoTabuleiro: TemaDoTabuleiro = TemaDoTabuleiro.PAPEL,
 ) {
     /** Lances completos, como no placar (um de cada lado conta como um). */
     val lancesCompletos: Int

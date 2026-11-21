@@ -1,6 +1,5 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui
 
-import io.github.alessandrosmarques.xadrezbruxo.dominio.config.TemaDoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.SelecaoDeLance
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
@@ -25,7 +24,6 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.DestaquesTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.MovimentoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.PecaNaCasa
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.PromocaoPendente
-import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.TemaTabuleiro
 
 /*
  * Ponte entre as regras (`:core:regras`, via `:core:dominio`) e o desenho (`:core:ui`), que não
@@ -66,13 +64,6 @@ internal fun SkinDaPeca.paraDesenho(): SkinPeca =
     when (this) {
         SkinDaPeca.CLASSICA -> SkinPeca.CLASSICA
         SkinDaPeca.BRUXARIA -> SkinPeca.BRUXARIA
-    }
-
-/** O tema das configurações no desenho do `:core:ui`. */
-internal fun TemaDoTabuleiro.paraDesenho(): TemaTabuleiro =
-    when (this) {
-        TemaDoTabuleiro.PAPEL -> TemaTabuleiro.PAPEL
-        TemaDoTabuleiro.NOITE -> TemaTabuleiro.NOITE
     }
 
 /**

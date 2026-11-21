@@ -275,7 +275,6 @@ private fun Tabuleiro(
         chaveDaSelecao = estado.chaveDaSelecao,
         rostos = estado.personalidade.rostos,
         skins = estado.personalidade.skins,
-        tema = estado.temaDoTabuleiro,
         animacoesReduzidas = estado.animacoesReduzidas,
         // O guia (passo 52) fala por cima de tudo: enquanto ele está na tela, a partida espera
         fala = falaDoTabuleiro(estado),

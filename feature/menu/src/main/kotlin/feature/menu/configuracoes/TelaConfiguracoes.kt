@@ -2,7 +2,6 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.menu.configuracoes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -20,15 +18,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,15 +31,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.RepositorioDeConfiguracoes
-import io.github.alessandrosmarques.xadrezbruxo.dominio.config.TemaDoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FrequenciaDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.R
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BotaoXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.CartaoXadrezBruxo
-import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.nomeDoTema
-import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Tabuleiro
-import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.TemaTabuleiro
-import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.posicaoInicialDoWireframe
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -54,9 +44,6 @@ import javax.inject.Inject
 
 /** Tempo que o fluxo continua ativo depois que a tela some. */
 private const val ESPERA_AO_SAIR_MS = 5_000L
-
-/** Largura da prévia do tabuleiro: dá para ver as cores sem tomar a tela. */
-private val LarguraDaPrevia = 240.dp
 
 /** As configurações do jogador (passo 55): lidas e gravadas no DataStore. */
 @HiltViewModel
@@ -114,7 +101,6 @@ fun ConteudoDasConfiguracoes(
         if (configuracoes != null) {
             Falas(configuracoes, aoMudar)
             Jogo(configuracoes, aoMudar)
-            TemaDoTabuleiroNaTela(configuracoes, aoMudar)
         }
         Creditos()
         BotaoXadrezBruxo(stringResource(R.string.config_voltar), onVoltar, Modifier.fillMaxWidth())
@@ -185,36 +171,6 @@ private fun Jogo(
         aoMudar { it.copy(reduzirAnimacoes = ligado) }
     }
 }
-
-/** O tema do tabuleiro (passo 56, RF-43), com uma prévia do tabuleiro escolhido. */
-@Composable
-private fun TemaDoTabuleiroNaTela(
-    configuracoes: Configuracoes,
-    aoMudar: ((Configuracoes) -> Configuracoes) -> Unit,
-) {
-    Secao(stringResource(R.string.config_tabuleiro))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem)) {
-        TemaDoTabuleiro.entries.forEach { tema ->
-            FilterChip(
-                selected = configuracoes.temaDoTabuleiro == tema,
-                onClick = { aoMudar { it.copy(temaDoTabuleiro = tema) } },
-                label = { Text(nomeDoTema(tema.paraDesenho())) },
-            )
-        }
-    }
-    Text(stringResource(R.string.config_tabuleiro_explicacao), style = MaterialTheme.typography.bodyMedium)
-    val pecas = remember { posicaoInicialDoWireframe() }
-    Box(Modifier.width(LarguraDaPrevia).clearAndSetSemantics {}) {
-        Tabuleiro(pecas, tema = configuracoes.temaDoTabuleiro.paraDesenho())
-    }
-}
-
-/** O tema das configurações no desenho do `:core:ui` (os dois não se conhecem, doc 04). */
-private fun TemaDoTabuleiro.paraDesenho(): TemaTabuleiro =
-    when (this) {
-        TemaDoTabuleiro.PAPEL -> TemaTabuleiro.PAPEL
-        TemaDoTabuleiro.NOITE -> TemaTabuleiro.NOITE
-    }
 
 /** Uma chave liga/desliga com o rótulo e a explicação; a linha inteira é tocável. */
 @Composable
