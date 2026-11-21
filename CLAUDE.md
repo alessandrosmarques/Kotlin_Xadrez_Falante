@@ -1,6 +1,6 @@
 # CLAUDE.md — XadrezBruxo
 
-Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M6 (qualidade e lançamento; Etapa 7, passos 57–60) — Etapas 0–6 concluídas (pendentes do responsável: teste com 3 pessoas dos passos 43 e 52, revisão da amostra de falas do passo 47, abrir o CSV do roteiro no Excel, passo 51, e aprovar as capturas das skins, passo 56); o passo 56 trouxe as skins Clássica e Bruxaria (por peça ou para o exército inteiro, banco v7), nas cores padrão do jogo, com a arte em GPLv3 (Q2); o tabuleiro fica só no tema Papel; próximo, acessibilidade e playtest (passo 57) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
+Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M6 (qualidade e lançamento; Etapa 7, passos 57–60) — Etapas 0–6 concluídas (pendentes do responsável: teste com 3 pessoas dos passos 43 e 52, revisão da amostra de falas do passo 47 e abrir o CSV do roteiro no Excel, passo 51; capturas das skins aprovadas em 21/11/2026); o passo 56 trouxe as skins Clássica e Bruxaria (por peça ou para o exército inteiro, banco v7), nas cores padrão do jogo, com a arte em GPLv3 (Q2); o tabuleiro fica só no tema Papel; próximo, acessibilidade e playtest (passo 57) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
 
 ## Leia antes de trabalhar
 - Índice e glossário: [docs/00-indice.md](docs/00-indice.md)
