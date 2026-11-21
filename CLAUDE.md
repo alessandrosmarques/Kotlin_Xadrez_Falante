@@ -1,6 +1,6 @@
 # CLAUDE.md — XadrezBruxo
 
-Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M5 (menu, perfis, exército e skins; Etapa 6, passos 52–56) em andamento — Etapas 0–5 concluídas (pendentes do responsável: teste com 3 pessoas do passo 43, revisão da amostra de falas do passo 47 e abrir o CSV do roteiro no Excel, passo 51); feitas a primeira partida guiada (passo 52, falta o teste com 3 pessoas) os perfis (passo 53) e a tela do exército (passo 54, banco v6, apelidos); próximo, configurações e créditos (passo 55) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
+Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M5 (menu, perfis, exército e skins; Etapa 6, passos 52–56) em andamento — Etapas 0–5 concluídas (pendentes do responsável: teste com 3 pessoas do passo 43, revisão da amostra de falas do passo 47 e abrir o CSV do roteiro no Excel, passo 51); feitas a primeira partida guiada (passo 52, falta o teste com 3 pessoas) os perfis (passo 53) a tela do exército (passo 54, banco v6, apelidos) e as configurações e créditos (passo 55, DataStore); próximo, skins e temas de tabuleiro (passo 56) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
 
 ## Leia antes de trabalhar
 - Índice e glossário: [docs/00-indice.md](docs/00-indice.md)

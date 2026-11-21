@@ -139,13 +139,17 @@ internal class PersonalidadeDaTela(balanceamento: BalanceamentoDaPersonalidade) 
         atual = atual.registrar(partida.posicao.vez, Registro.DicaMostrada(partida.lances.size, dica.quem, lance.uci))
     }
 
-    /** O jogador tocou na peça da [casa]: obedece, reclama ou recusa (a recusa fica registrada). */
+    /**
+     * O jogador tocou na peça da [casa]: obedece, reclama ou recusa (a recusa fica registrada).
+     *
+     * @param recusasLigadas falso com "Recusas desligadas" nas configurações (Q3): a peça só reclama.
+     */
     fun tocar(
         partida: EstadoPartida,
         casa: Casa,
+        recusasLigadas: Boolean = true,
     ): ReacaoAoToque? {
-        // TODO(passo-55): "Recusas desligadas" vem das configurações
-        val reacao = emJogo.tocar(atual, partida, casa, recusasLigadas = true) ?: return null
+        val reacao = emJogo.tocar(atual, partida, casa, recusasLigadas) ?: return null
         atual = reacao.personalidade
         return reacao
     }

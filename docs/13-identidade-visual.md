@@ -177,7 +177,7 @@ O desenho de `visual/pecas.js` foi portado para `core/ui/src/main/kotlin/ui/peca
 ### Animações (passo 22)
 - Lance: a peça desliza da origem ao destino em 220 ms (`FastOutSlowInEasing`); no roque a torre anda junto; a peça capturada cai tombando 24° e some, com a expressão `Expressao.SUSTO` (olhos para cima, boca em O). Lance feito arrastando não desliza de novo.
 - Seleção: pulinho de 0,12 casa em 180 ms.
-- Tudo com no máximo 250 ms e desligável (`animacoesReduzidas`; a configuração entra no passo 55). O Compose também respeita a opção "remover animações" do sistema.
+- Tudo com no máximo 250 ms e desligável ("Reduzir animações" nas configurações, passo 55). O Compose também respeita a opção "remover animações" do sistema.
 - Desempenho: casas, moldura e cada desenho de peça ficam em camadas na GPU (`Camadas.kt`) e só são regravados quando mudam; a cada quadro só se posicionam as camadas. Captura do meio do lance: `tabuleiro-lance-no-meio.png`. Quadros medidos no doc 09.
 
 ### Promoção (passo 23)

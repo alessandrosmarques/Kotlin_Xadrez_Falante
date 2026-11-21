@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,6 +47,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tema.XadrezBruxoTheme
  * @param onContinuar abre a partida em andamento.
  * @param onHistorico abre a lista de partidas jogadas (passo 28).
  * @param onExercito abre a tela do exército do perfil que joga (passo 54).
+ * @param onConfiguracoes abre as configurações e os créditos (passo 55).
  */
 @Composable
 fun TelaMenu(
@@ -54,10 +56,12 @@ fun TelaMenu(
     onHistorico: () -> Unit,
     modifier: Modifier = Modifier,
     onExercito: () -> Unit = {},
+    onConfiguracoes: () -> Unit = {},
     viewModel: MenuViewModel = hiltViewModel(),
 ) {
     val podeContinuar by viewModel.podeContinuar.collectAsStateWithLifecycle()
     val perfis by viewModel.perfisNoMenu.collectAsStateWithLifecycle()
+    val girar by viewModel.girarTabuleiro.collectAsStateWithLifecycle()
     ConteudoDoMenu(
         podeContinuar,
         viewModel.niveisIa,
@@ -69,6 +73,9 @@ fun TelaMenu(
         aoEscolherPerfil = viewModel::escolherPerfil,
         aoCriarPerfil = viewModel::criarPerfil,
         onExercito = onExercito,
+        onConfiguracoes = onConfiguracoes,
+        girarPadrao = girar,
+        aoMudarGirar = viewModel::girar,
     )
 }
 
@@ -80,6 +87,8 @@ fun TelaMenu(
  * @param podeContinuar há partida em andamento: "Continuar partida" aparece em destaque.
  * @param niveisIa os níveis da IA, do mais fraco ao mais forte.
  * @param perfis os perfis do aparelho; vazio, o botão do perfil não aparece.
+ * @param girarPadrao o "Girar o tabuleiro" gravado (passo 55). Ele chega depois da primeira
+ *   composição e vale para o modo 2 jogadores; mudar no menu grava por [aoMudarGirar].
  */
 @Composable
 fun ConteudoDoMenu(
@@ -93,12 +102,16 @@ fun ConteudoDoMenu(
     aoEscolherPerfil: (Long) -> Unit = {},
     aoCriarPerfil: (String) -> Unit = {},
     onExercito: () -> Unit = {},
+    onConfiguracoes: () -> Unit = {},
+    girarPadrao: Boolean = false,
+    aoMudarGirar: (Boolean) -> Unit = {},
 ) {
     var escolha by rememberSaveable(stateSaver = EscolhaDaPartida.Saver) {
         mutableStateOf(EscolhaDaPartida(ControleDeTempo.SEM_RELOGIO, girar = false))
     }
     // O nível fica guardado mesmo voltando para 2 jogadores, para não perder a escolha
     var nivel by rememberSaveable { mutableStateOf(niveisIa.firstOrNull()?.numero ?: 0) }
+    LaunchedEffect(girarPadrao) { if (!escolha.contraIa) escolha = escolha.copy(girar = girarPadrao) }
     Column(
         modifier =
             modifier
@@ -111,15 +124,17 @@ fun ConteudoDoMenu(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Titulo()
-        Spacer(modifier = Modifier.height(Medidas.espacoItem))
-        EscolhaDoPerfil(perfis, aoEscolherPerfil, aoCriarPerfil)
-        Spacer(modifier = Modifier.height(Medidas.espacoBloco))
-        if (podeContinuar) {
-            BotaoXadrezBruxo(stringResource(R.string.menu_continuar), onContinuar, destaque = true)
-            Spacer(modifier = Modifier.height(Medidas.espacoBloco))
-        }
-        OpcoesDaPartida(escolha, niveisIa, nivel, aoMudar = { escolha = it }, aoEscolherNivel = { nivel = it })
+        Cabecalho(perfis, aoEscolherPerfil, aoCriarPerfil, onContinuar.takeIf { podeContinuar })
+        OpcoesDaPartida(
+            escolha,
+            niveisIa,
+            nivel,
+            aoMudar = { nova ->
+                if (nova.girar != escolha.girar && !nova.contraIa) aoMudarGirar(nova.girar)
+                escolha = nova
+            },
+            aoEscolherNivel = { nivel = it },
+        )
         Spacer(modifier = Modifier.height(Medidas.espacoBloco))
         // Com partida para continuar, a nova deixa de ser a ação principal
         BotaoXadrezBruxo(
@@ -127,10 +142,42 @@ fun ConteudoDoMenu(
             onClick = { onNovaPartida(if (escolha.contraIa) escolha.copy(nivelIa = nivel) else escolha) },
             destaque = !podeContinuar,
         )
+        OutrasTelas(onHistorico, onExercito, onConfiguracoes)
+    }
+}
+
+/** O título, o perfil que joga (passo 53) e, se há partida em andamento, o "Continuar" em destaque. */
+@Composable
+private fun Cabecalho(
+    perfis: PerfisNoMenu,
+    aoEscolherPerfil: (Long) -> Unit,
+    aoCriarPerfil: (String) -> Unit,
+    onContinuar: (() -> Unit)?,
+) {
+    Titulo()
+    Spacer(modifier = Modifier.height(Medidas.espacoItem))
+    EscolhaDoPerfil(perfis, aoEscolherPerfil, aoCriarPerfil)
+    Spacer(modifier = Modifier.height(Medidas.espacoBloco))
+    if (onContinuar != null) {
+        BotaoXadrezBruxo(stringResource(R.string.menu_continuar), onContinuar, destaque = true)
+        Spacer(modifier = Modifier.height(Medidas.espacoBloco))
+    }
+}
+
+/** Os botões das outras telas: partidas jogadas, exército (passo 54) e configurações (passo 55). */
+@Composable
+private fun OutrasTelas(
+    onHistorico: () -> Unit,
+    onExercito: () -> Unit,
+    onConfiguracoes: () -> Unit,
+) {
+    listOf(
+        R.string.menu_historico to onHistorico,
+        R.string.menu_exercito to onExercito,
+        R.string.menu_configuracoes to onConfiguracoes,
+    ).forEach { (texto, aoTocar) ->
         Spacer(modifier = Modifier.height(Medidas.espacoItem))
-        BotaoXadrezBruxo(stringResource(R.string.menu_historico), onHistorico)
-        Spacer(modifier = Modifier.height(Medidas.espacoItem))
-        BotaoXadrezBruxo(stringResource(R.string.menu_exercito), onExercito)
+        BotaoXadrezBruxo(stringResource(texto), aoTocar)
     }
 }
 

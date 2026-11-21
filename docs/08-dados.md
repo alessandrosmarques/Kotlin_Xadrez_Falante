@@ -63,6 +63,23 @@ Banco `xadrezbruxo.db` (`BancoXadrezBruxo`, versão 3 desde o passo 33) com a ta
 - **Na partida:** o apelido aparece no painel, nos avisos, no guia e no resumo da partida contra a IA.
 - **Testes:** dublê `ExercitoEmMemoria`.
 
+**Configurações do jogador (passo 55).** As chaves gravadas no DataStore, cada uma com nome estável:
+
+| Chave | Configuração | Padrão |
+|---|---|---|
+| `frequenciaFalas` | frequência das falas: `pouca`, `normal` ou `muita` | `normal` |
+| `audioDasFalas` | áudio das falas | desligado |
+| `recusasAtivas` | as peças podem recusar | ligado |
+| `girarTabuleiro` | girar o tabuleiro a cada lance (2 jogadores; o menu usa e grava a mesma chave) | desligado |
+| `reduzirAnimacoes` | reduzir animações | desligado |
+
+Também ficam no DataStore `guiaVisto` e `perfilAtivo`.
+
+- **Na partida:** valem a partir da partida aberta depois da mudança, pelo `PartidaViewModel`. A frequência e o áudio vão para os balões, as recusas para o toque na peça e as animações para o tabuleiro.
+- **Tela:** "Configurações e créditos" no menu. Os créditos citam a GPLv3 do jogo, o Stockfish 15.1 (GPLv3), as fontes Kalam e Shantell Sans (OFL 1.1), as bibliotecas (Apache 2.0) e o endereço do código.
+- **Tema:** a escolha do tema fica para o passo 56, que traz os temas e as skins. Hoje existe um tema só.
+- **Teste de persistência:** `RepositorioDeConfiguracoesDataStoreTest` reabre o arquivo com outro DataStore, como faz o app reiniciado.
+
 ## Migrações
 - `exportSchema = true`, esquemas versionados em `core/dados/schemas/`, `AutoMigration` quando possível e teste de migração (`MigrationTestHelper`) para cada versão.
 - Implementado (passo 29.1): `VERSAO_DO_BANCO` em `BancoXadrezBruxo.kt` e a lista `MIGRACOES` em `core/dados/.../Migracoes.kt`, ligada no `ModuloBanco`. **Sem `fallbackToDestructiveMigration`**: faltando migração, o app falha em vez de apagar as partidas sem avisar.

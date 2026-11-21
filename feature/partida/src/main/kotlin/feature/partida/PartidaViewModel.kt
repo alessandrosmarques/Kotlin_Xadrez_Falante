@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.RepositorioDeConfiguracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.PedirDica
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.RepositorioDoExercito
@@ -172,6 +173,10 @@ class PartidaViewModel
         // O perfil da partida (passo 53): o exército guardado e lido é o dele
         private var perfilId = PERFIL_PADRAO
 
+        // Das configurações (passo 55), lidas ao abrir a partida
+        private var recusasLigadas = true
+        private var animacoesReduzidas = false
+
         private var controle = ControleDeTempo.doCodigo(estadoSalvo[ARGUMENTO_CONTROLE_DE_TEMPO])
         private var girar: Boolean = estadoSalvo[ARGUMENTO_GIRAR] ?: false
         private var partidaId: Long? = estadoSalvo[CHAVE_PARTIDA]
@@ -318,7 +323,7 @@ class PartidaViewModel
             esquecerDica()
             aviso = null
             if (casa == null) return
-            val reacao = personalidade.tocar(estado, casa)
+            val reacao = personalidade.tocar(estado, casa, recusasLigadas)
             reacao?.let { quemNoPainel = estado.posicao.vez to it.quem }
             when (reacao?.obediencia) {
                 Obediencia.RECUSA -> {
@@ -528,6 +533,7 @@ class PartidaViewModel
             val continuar: Boolean = estadoSalvo[ARGUMENTO_CONTINUAR] ?: false
             val salva = partidaId?.let { repositorio.buscar(it) } ?: if (continuar) repositorio.emAndamento() else null
             val retomada = salva?.let { retomarPartida(it).valorOuNull() }
+            aplicarConfiguracoes(configuracoes.configuracoes.first())
             // A partida retomada é do perfil dela; a nova, do perfil ativo (passo 53)
             perfilId =
                 if (salva != null &&
@@ -568,6 +574,14 @@ class PartidaViewModel
             if (guia.isEmpty()) return
             guia = if (pular) emptyList() else guia.drop(1)
             if (guia.isEmpty()) viewModelScope.launch { configuracoes.atualizar { it.copy(guiaVisto = true) } }
+        }
+
+        /** As configurações que valem na partida (passo 55). */
+        private fun aplicarConfiguracoes(config: Configuracoes) {
+            baloes.frequencia = config.frequenciaDeFalas
+            baloes.audioLigado = config.audioDasFalas
+            recusasLigadas = config.recusasLigadas
+            animacoesReduzidas = config.reduzirAnimacoes
         }
 
         /** O nome do personagem na tela: o apelido dado pelo jogador, ou o do elenco. */
@@ -751,6 +765,7 @@ class PartidaViewModel
                 aviso = aviso,
                 balao = baloes.atual,
                 guia = guia.firstOrNull(),
+                animacoesReduzidas = animacoesReduzidas,
                 chaveDaSelecao = chaveDaSelecao,
                 personalidade = retrato.naTela(personalidade.atual, estado, quemNoPainel),
                 resumo = retrato.resumo(personalidade.atual, estado),

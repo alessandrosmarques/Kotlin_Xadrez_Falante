@@ -27,7 +27,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Tabuleiro
  * chama, que recebe cada lance em [aoJogar].
  *
  * @param interativo `false` com a partida encerrada: o tabuleiro só mostra a posição.
- * @param animacoesReduzidas sem deslize, queda nem pulinho. TODO(passo-55): vem das configurações.
+ * @param animacoesReduzidas sem deslize, queda nem pulinho ("Reduzir animações", passo 55).
  * @param aoSelecionar avisa a peça selecionada (ou `null`, seleção solta) a cada troca: a peça
  *   tocada pode oferecer uma dica (passo 41) ou recusar (passo 42).
  * @param chaveDaSelecao quando muda, a seleção é solta (a peça tocada recusou o lance).

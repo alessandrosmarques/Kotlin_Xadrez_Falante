@@ -274,6 +274,7 @@ private fun Tabuleiro(
         aoSelecionar = { casa -> onIntent(PartidaIntent.SelecionarPeca(casa)) },
         chaveDaSelecao = estado.chaveDaSelecao,
         rostos = estado.personalidade.rostos,
+        animacoesReduzidas = estado.animacoesReduzidas,
         // O guia (passo 52) fala por cima de tudo: enquanto ele está na tela, a partida espera
         fala = falaDoTabuleiro(estado),
         aoFecharFala = { onIntent(if (estado.guia != null) PartidaIntent.AvancarGuia else PartidaIntent.FecharBalao) },
