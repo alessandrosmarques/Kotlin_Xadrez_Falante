@@ -48,6 +48,7 @@
     <string name="config_creditos">Créditos e licenças</string>
     <string name="creditos_jogo">XadrezBruxo, software livre sob a licença GNU GPL versão 3. Sem anúncios e sem coleta de dados.</string>
     <string name="creditos_stockfish">Motor de xadrez: Stockfish 15.1, dos autores do Stockfish, sob a GPL versão 3, compilado sem a rede neural.</string>
+    <string name="creditos_arte">Arte das peças, das skins e do tabuleiro: desenhada em código pelo projeto, sob a GPL versão 3.</string>
     <string name="creditos_fontes">Fontes: Kalam (Indian Type Foundry) e Shantell Sans (Shantell Martin e Arrow Type), sob a SIL Open Font License 1.1.</string>
     <string name="creditos_bibliotecas">Feito com Kotlin, Jetpack Compose, Room, DataStore e Hilt, sob a licença Apache 2.0.</string>
     <string name="creditos_codigo">Código-fonte: github.com/alessandrosmarques/xadrezbruxo</string>

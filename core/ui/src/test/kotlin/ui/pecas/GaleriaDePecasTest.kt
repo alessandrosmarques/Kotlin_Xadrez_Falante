@@ -33,6 +33,13 @@ class GaleriaDePecasTest {
     }
 
     @Test
+    fun `deve desenhar as doze pecas na skin bruxaria`() {
+        captureRoboImage("src/test/screenshots/galeria-bruxaria.png", opcoes) {
+            XadrezBruxoTheme { GaleriaDePecas(skin = SkinPeca.BRUXARIA) }
+        }
+    }
+
+    @Test
     fun `deve desenhar as expressoes extremas`() {
         captureRoboImage("src/test/screenshots/expressoes-extremas.png", opcoes) {
             XadrezBruxoTheme { ExpressoesExtremas() }

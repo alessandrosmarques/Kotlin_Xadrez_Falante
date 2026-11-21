@@ -201,6 +201,7 @@ private fun Creditos() {
         listOf(
             R.string.creditos_jogo,
             R.string.creditos_stockfish,
+            R.string.creditos_arte,
             R.string.creditos_fontes,
             R.string.creditos_bibliotecas,
             R.string.creditos_codigo,

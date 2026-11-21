@@ -200,6 +200,7 @@ private fun RetratoPequeno(
             lado = if (cor == Cor.BRANCA) LadoPeca.BRANCO else LadoPeca.PRETO,
             modifier = Modifier.requiredHeight(RetratoPequeno * 2).offset(y = RetratoPequeno / 8),
             expressao = peca.rosto.paraDesenho(embaixo = true),
+            skin = peca.skin.paraDesenho(),
         )
     }
 }

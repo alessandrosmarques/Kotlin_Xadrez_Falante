@@ -7,6 +7,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Balanceame
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.RepositorioDeConfiguracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.HistoricoDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.RepositorioDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.personalidade.PersonalidadeEmJogo
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.Catalogos
@@ -41,6 +42,7 @@ private const val ESPERA_AO_SAIR_MS = 5_000L
  * @property nome o apelido dado pelo jogador ou, sem apelido, o nome do elenco ([nomeDoElenco]).
  * @property confianca a confiança efetiva, arredondada (a que decide reclamação e recusa).
  * @property xpDoProximo o XP do próximo nível, ou `null` no último.
+ * @property skin o visual escolhido (passo 56).
  */
 data class FichaNaTela(
     val id: IdPersonagem,
@@ -57,6 +59,7 @@ data class FichaNaTela(
     val niveis: Int,
     val xp: Int,
     val xpDoProximo: Int?,
+    val skin: SkinDaPeca = SkinDaPeca.CLASSICA,
 )
 
 /**
@@ -100,7 +103,9 @@ class ExercitoViewModel
                 .map { it.perfilAtivo }
                 .distinctUntilChanged()
                 .flatMapLatest { perfil ->
-                    combine(exercito.apelidos(perfil), versao) { apelidos, _ -> montar(perfil, apelidos) }
+                    combine(exercito.apelidos(perfil), exercito.skins(perfil), versao) { apelidos, skins, _ ->
+                        montar(perfil, apelidos, skins)
+                    }
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(ESPERA_AO_SAIR_MS), initialValue = null)
 
         /** Dá ao personagem [id] o apelido [nome]; vazio, ele volta ao nome do elenco. */
@@ -109,6 +114,14 @@ class ExercitoViewModel
             nome: String,
         ) {
             viewModelScope.launch { exercito.renomear(perfil(), id, nome) }
+        }
+
+        /** Veste os personagens [ids] com a [skin] (passo 56, RF-41): um só ou o exército inteiro. */
+        fun vestir(
+            ids: List<IdPersonagem>,
+            skin: SkinDaPeca,
+        ) {
+            viewModelScope.launch { exercito.trocarSkin(perfil(), ids, skin) }
         }
 
         /** Zera a confiança e o XP do exército do perfil que joga (RF-45). */
@@ -124,6 +137,7 @@ class ExercitoViewModel
         private suspend fun montar(
             perfil: Long,
             apelidos: Map<IdPersonagem, String>,
+            skins: Map<IdPersonagem, SkinDaPeca>,
         ): ExercitoNaTela {
             val salvo = partidas.exercito(perfil) ?: emJogo.exercitoNovo()
             // Fora da partida, todos no tabuleiro: a moral e a confiança efetiva de quem começa a próxima
@@ -131,7 +145,10 @@ class ExercitoViewModel
             return ExercitoNaTela(
                 moral = confiancas.moral(salvo.confianca, vivas).roundToInt(),
                 historico = exercito.historico(perfil),
-                fichas = IdPersonagem.TODOS.map { ficha(it, salvo, vivas, apelidos) },
+                fichas =
+                    IdPersonagem.TODOS.map {
+                        ficha(it, salvo, vivas, apelidos).copy(skin = skins[it] ?: SkinDaPeca.CLASSICA)
+                    },
             )
         }
 

@@ -158,6 +158,24 @@ class MigracoesTest {
     }
 
     @Test
+    fun `deve criar a tabela das skins vazia na versao 7 sem mexer nos apelidos`() {
+        ajudante
+            .createDatabase(6)
+            .apply {
+                execSQL(inserirV1("-"))
+                execSQL("INSERT INTO apelido (perfilId, idPeca, nome) VALUES (1, 'cavalo-g1', 'Relâmpago')")
+            }.close()
+
+        val v7 = ajudante.runMigrationsAndValidate(7, listOf(MIGRACAO_6_7))
+
+        val skins = v7.textos("SELECT COUNT(*) FROM skin")
+        val apelidos = v7.textos("SELECT idPeca || '|' || nome FROM apelido")
+        v7.close()
+        skins shouldContainExactly listOf("0")
+        apelidos shouldContainExactly listOf("cavalo-g1|Relâmpago")
+    }
+
+    @Test
     fun `deve haver migracao da versao 1 ate a atual`() {
         ajudante.createDatabase(1).close()
 

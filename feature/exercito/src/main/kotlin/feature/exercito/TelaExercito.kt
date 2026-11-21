@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -39,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.TAMANHO_DO_APELIDO
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.FaixaDeComportamento
@@ -49,10 +52,12 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BarraXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BotaoXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.CartaoXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.DialogoXadrezBruxo
+import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.nomeDaSkin
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Expressao
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.PecaXadrezBruxo
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.SkinPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.rostoPorCodigo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.CoresXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
@@ -62,6 +67,9 @@ const val TAG_REINICIAR = "reiniciar-exercito"
 
 /** Identificador do campo do apelido. */
 const val TAG_APELIDO = "apelido"
+
+/** Identificador da escolha da skin do exército inteiro. */
+const val TAG_SKIN_DO_EXERCITO = "skin-do-exercito"
 
 /** Tamanho do retrato na ficha. */
 private val Retrato = 56.dp
@@ -81,12 +89,15 @@ fun TelaExercito(
     viewModel: ExercitoViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    ConteudoDoExercito(estado, viewModel::renomear, viewModel::reiniciar, onVoltar, modifier)
+    ConteudoDoExercito(estado, viewModel::renomear, viewModel::reiniciar, onVoltar, modifier, viewModel::vestir)
 }
 
 /**
  * Conteúdo sem estado da tela do exército (passo 54, doc 13): a moral e o histórico resumido, a
- * ficha de cada personagem com o botão de renomear, e o reinício com confirmação (RF-45).
+ * skin do exército inteiro (passo 56), a ficha de cada personagem com a skin dele e o botão de
+ * renomear, e o reinício com confirmação (RF-45).
+ *
+ * @param aoVestir veste os personagens com a skin: um só, ou os 16 de uma vez.
  */
 @Composable
 fun ConteudoDoExercito(
@@ -95,6 +106,7 @@ fun ConteudoDoExercito(
     aoReiniciar: () -> Unit,
     onVoltar: () -> Unit,
     modifier: Modifier = Modifier,
+    aoVestir: (List<IdPersonagem>, SkinDaPeca) -> Unit = { _, _ -> },
 ) {
     var renomeando by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmando by rememberSaveable { mutableStateOf(false) }
@@ -114,13 +126,7 @@ fun ConteudoDoExercito(
             style = MaterialTheme.typography.headlineLarge,
         )
         if (estado != null) {
-            Resumo(estado)
-            estado.fichas.forEach { ficha -> FichaDoPersonagem(ficha) { renomeando = ficha.id.codigo } }
-            BotaoXadrezBruxo(
-                stringResource(R.string.exercito_reiniciar),
-                { confirmando = true },
-                Modifier.fillMaxWidth().testTag(TAG_REINICIAR),
-            )
+            Exercito(estado, aoVestir, aoRenomear = { renomeando = it.codigo }, aoReiniciar = { confirmando = true })
         }
         BotaoXadrezBruxo(stringResource(R.string.exercito_voltar), onVoltar, Modifier.fillMaxWidth())
     }
@@ -133,6 +139,26 @@ fun ConteudoDoExercito(
     if (confirmando) {
         ConfirmarReinicio(aoReiniciar, aoFechar = { confirmando = false })
     }
+}
+
+/** O exército carregado: resumo, skin de todos, as fichas e o botão de reiniciar. */
+@Composable
+private fun Exercito(
+    estado: ExercitoNaTela,
+    aoVestir: (List<IdPersonagem>, SkinDaPeca) -> Unit,
+    aoRenomear: (IdPersonagem) -> Unit,
+    aoReiniciar: () -> Unit,
+) {
+    Resumo(estado)
+    SkinDoExercito(estado.fichas, aoVestir)
+    estado.fichas.forEach { ficha ->
+        FichaDoPersonagem(ficha, { aoRenomear(ficha.id) }) { aoVestir(listOf(ficha.id), it) }
+    }
+    BotaoXadrezBruxo(
+        stringResource(R.string.exercito_reiniciar),
+        aoReiniciar,
+        Modifier.fillMaxWidth().testTag(TAG_REINICIAR),
+    )
 }
 
 /** A confirmação do reinício (RF-45): nada muda sem o "Reiniciar". */
@@ -179,16 +205,55 @@ private fun Resumo(estado: ExercitoNaTela) {
     }
 }
 
-/** A ficha de um personagem: retrato, nome, sotaque e temperamento, confiança, sabedoria e XP. */
+/**
+ * A skin de todo o exército (passo 56, RF-41): a escolhida aparece marcada quando as 16 peças
+ * usam a mesma; misturadas, nenhuma fica marcada.
+ */
+@Composable
+private fun SkinDoExercito(
+    fichas: List<FichaNaTela>,
+    aoVestir: (List<IdPersonagem>, SkinDaPeca) -> Unit,
+) {
+    val todas = fichas.map { it.skin }.distinct().singleOrNull()
+    CartaoXadrezBruxo(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.exercito_skin_todos), style = MaterialTheme.typography.titleMedium)
+        EscolhaDaSkin(todas, Modifier.testTag(TAG_SKIN_DO_EXERCITO)) { skin -> aoVestir(fichas.map { it.id }, skin) }
+    }
+}
+
+/** As skins lado a lado, com a [atual] marcada (ou nenhuma, se `null`). */
+@Composable
+private fun EscolhaDaSkin(
+    atual: SkinDaPeca?,
+    modifier: Modifier = Modifier,
+    aoEscolher: (SkinDaPeca) -> Unit,
+) {
+    FlowRow(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem),
+    ) {
+        SkinDaPeca.entries.forEach { skin ->
+            FilterChip(
+                selected = atual == skin,
+                onClick = { aoEscolher(skin) },
+                label = { Text(nomeDaSkin(skin.paraDesenho())) },
+            )
+        }
+    }
+}
+
+/** A ficha de um personagem: retrato, nome, sotaque e temperamento, confiança, sabedoria, XP e skin. */
 @Composable
 private fun FichaDoPersonagem(
     ficha: FichaNaTela,
     aoRenomear: () -> Unit,
+    aoVestir: (SkinDaPeca) -> Unit,
 ) {
     CartaoXadrezBruxo(Modifier.fillMaxWidth()) {
         CabecalhoDaFicha(ficha)
         ConfiancaDaFicha(ficha)
         SabedoriaDaFicha(ficha)
+        EscolhaDaSkin(ficha.skin, aoEscolher = aoVestir)
         BotaoXadrezBruxo(
             stringResource(R.string.exercito_renomear, ficha.nome),
             aoRenomear,
@@ -205,7 +270,7 @@ private fun CabecalhoDaFicha(ficha: FichaNaTela) {
         horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RetratoDaFicha(ficha.tipo, ficha.rosto)
+        RetratoDaFicha(ficha.tipo, ficha.rosto, ficha.skin)
         Column(Modifier.weight(1f)) {
             Text(ficha.nome, style = MaterialTheme.typography.titleMedium)
             if (ficha.nome != ficha.nomeDoElenco) {
@@ -272,6 +337,7 @@ private fun SabedoriaDaFicha(ficha: FichaNaTela) {
 private fun RetratoDaFicha(
     tipo: TipoPeca,
     rosto: ExpressaoBase,
+    skin: SkinDaPeca,
 ) {
     Box(
         Modifier
@@ -286,6 +352,7 @@ private fun RetratoDaFicha(
             lado = LadoPeca.BRANCO,
             modifier = Modifier.requiredHeight(Retrato * 2).offset(y = Retrato / 8),
             expressao = rosto.paraDesenho(),
+            skin = skin.paraDesenho(),
         )
     }
 }
@@ -355,6 +422,13 @@ private fun figuraDe(tipo: TipoPeca): FiguraPeca =
         TipoPeca.BISPO -> FiguraPeca.BISPO
         TipoPeca.CAVALO -> FiguraPeca.CAVALO
         TipoPeca.PEAO -> FiguraPeca.PEAO
+    }
+
+/** A skin gravada no desenho do `:core:ui` (os dois não se conhecem, doc 04). */
+private fun SkinDaPeca.paraDesenho(): SkinPeca =
+    when (this) {
+        SkinDaPeca.CLASSICA -> SkinPeca.CLASSICA
+        SkinDaPeca.BRUXARIA -> SkinPeca.BRUXARIA
     }
 
 /** O rosto do catálogo no desenho; o retrato olha para quem segura o aparelho. */

@@ -77,8 +77,12 @@ Também ficam no DataStore `guiaVisto` e `perfilAtivo`.
 
 - **Na partida:** valem a partir da partida aberta depois da mudança, pelo `PartidaViewModel`. A frequência e o áudio vão para os balões, as recusas para o toque na peça e as animações para o tabuleiro.
 - **Tela:** "Configurações e créditos" no menu. Os créditos citam a GPLv3 do jogo, o Stockfish 15.1 (GPLv3), as fontes Kalam e Shantell Sans (OFL 1.1), as bibliotecas (Apache 2.0) e o endereço do código.
-- **Tema:** a escolha do tema fica para o passo 56, que traz os temas e as skins. Hoje existe um tema só.
+- **Tema:** sem escolha de tema na v1; o tabuleiro fica nas cores padrão (decisão do passo 56).
 - **Teste de persistência:** `RepositorioDeConfiguracoesDataStoreTest` reabre o arquivo com outro DataStore, como faz o app reiniciado.
+
+**Skins (passo 56, RF-41).**
+- **Room, versão 7:** tabela `skin` (`perfilId`, `idPeca`, `skin`), com o código estável da `SkinDaPeca` (`classica`, `bruxaria`). Sem linha, vale a Clássica: escolher a Clássica apaga a linha. Código desconhecido é lido como Clássica.
+- **Domínio:** `RepositorioDoExercito.skins(perfilId)` e `trocarSkin(perfilId, ids, skin)`, para uma peça ou as 16 numa transação. Reiniciar o exército mantém as skins, como os apelidos.
 
 ## Migrações
 - `exportSchema = true`, esquemas versionados em `core/dados/schemas/`, `AutoMigration` quando possível e teste de migração (`MigrationTestHelper`) para cada versão.
@@ -88,6 +92,7 @@ Também ficam no DataStore `guiaVisto` e `perfilAtivo`.
   - 3 → 4 (passo 42): a personalidade da partida e a tabela `personagem`.
   - 4 → 5 (passo 53): a tabela `perfil`, com o perfil 1 sem nome.
   - 5 → 6 (passo 54): a tabela `apelido`.
+  - 6 → 7 (passo 56): a tabela `skin`.
   - Nada gravado usa o nome de uma constante Kotlin: cada enum gravado tem um código fixo (`ControleDeTempo.codigo`, `ResultadoPartida.codigo`), com teste que trava a lista.
 - Como subir de versão: mude a entidade, suba `VERSAO_DO_BANCO`, rode o build (gera `schemas/.../N.json`, versionado), crie a `Migration` (ou `AutoMigration`), inclua em `MIGRACOES` e escreva o teste no `MigracoesTest`. O teste `deve haver migracao da versao 1 ate a atual` falha se faltar um elo da cadeia.
 - `MigracoesTest` (Robolectric, no CI): `MigrationTestHelper` com os esquemas como assets só dos testes. Usa o `AndroidSQLiteDriver`, porque o driver de compatibilidade do Room recusa o caminho do Windows (compara com `/`); por isso as migrações implementam as duas APIs do Room (`MigracaoSql`), com o mesmo SQL.

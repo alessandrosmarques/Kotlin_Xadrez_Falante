@@ -15,4 +15,7 @@
     <string name="nivel_ia_mago">Mago</string>
     <string name="nivel_ia_grao_mago">Grão-Mago</string>
     <string name="nivel_ia_arquimago">Arquimago</string>
+    <!-- Skins das peças (passo 56) -->
+    <string name="skin_classica">Clássica</string>
+    <string name="skin_bruxaria">Bruxaria</string>
 </resources>

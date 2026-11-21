@@ -1,5 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado
 
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.FaixaDeComportamento
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
@@ -32,6 +33,7 @@ data class PainelDaPeca(
     val xp: Int,
     val xpDoNivel: Int,
     val xpDoProximo: Int?,
+    val skin: SkinDaPeca = SkinDaPeca.CLASSICA,
 )
 
 /**
@@ -40,11 +42,14 @@ data class PainelDaPeca(
  * @property moral a moral do exército em foco, de 0 a 100, ou `null` sem personalidade.
  * @property rostos o rosto de cada peça com personalidade, pela casa.
  * @property painel a última peça tocada, enquanto ela estiver no tabuleiro.
+ * @property skins a skin de cada peça do exército do perfil, pela casa (passo 56); quem não está
+ *   usa a clássica.
  */
 data class PersonalidadeNaTela(
     val moral: Int? = null,
     val rostos: Map<Casa, ExpressaoBase> = emptyMap(),
     val painel: PainelDaPeca? = null,
+    val skins: Map<Casa, SkinDaPeca> = emptyMap(),
 )
 
 /**
@@ -62,6 +67,7 @@ data class PecaNoResumo(
     val nivelAntes: Int,
     val nivelDepois: Int,
     val sobreviveu: Boolean,
+    val skin: SkinDaPeca = SkinDaPeca.CLASSICA,
 ) {
     /** Se a peça subiu de nível nesta partida. */
     val subiu: Boolean

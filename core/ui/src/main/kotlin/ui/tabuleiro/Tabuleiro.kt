@@ -52,6 +52,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.DesenhoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Expressao
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.SkinPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.montarDesenho
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.tremer
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.CoresXadrezBruxo
@@ -221,17 +222,20 @@ private fun lembrarDesenhos(
     movimento: MovimentoTabuleiro?,
 ): DesenhosDoTabuleiro {
     val cache = remember { HashMap<ChaveDesenho, DesenhoPeca>() }
-    val desenhos = remember(pecas) { pecas.associateWith { cache.desenho(it.figura, it.lado, it.expressao) } }
+    val desenhos =
+        remember(pecas) { pecas.associateWith { cache.desenho(it.figura, it.lado, it.expressao, it.skin) } }
     // O susto de cada figura em jogo fica pronto antes: a captura não monta nem grava nada no
     // quadro do toque, que é o que mais pesa na animação
     val sustos =
         remember(pecas) {
-            pecas.map { it.figura to it.lado }.distinct().map { (figura, lado) ->
-                cache.desenho(figura, lado, Expressao.SUSTO)
+            pecas.map { Triple(it.figura, it.lado, it.skin) }.distinct().map { (figura, lado, skin) ->
+                cache.desenho(figura, lado, Expressao.SUSTO, skin)
             }
         }
     val capturada =
-        remember(movimento) { movimento?.capturada?.let { cache.desenho(it.figura, it.lado, Expressao.SUSTO) } }
+        remember(movimento) {
+            movimento?.capturada?.let { cache.desenho(it.figura, it.lado, Expressao.SUSTO, it.skin) }
+        }
     return DesenhosDoTabuleiro(desenhos, capturada, sustos)
 }
 
@@ -270,18 +274,20 @@ private fun lembrarAnimacoes(
     return animacoes
 }
 
-/** Chave do cache de desenhos: a mesma figura, do mesmo lado e com a mesma expressão. */
+/** Chave do cache de desenhos: a mesma figura, do mesmo lado, com a mesma expressão e skin. */
 private data class ChaveDesenho(
     val figura: FiguraPeca,
     val lado: LadoPeca,
     val expressao: Expressao,
+    val skin: SkinPeca,
 )
 
 private fun HashMap<ChaveDesenho, DesenhoPeca>.desenho(
     figura: FiguraPeca,
     lado: LadoPeca,
     expressao: Expressao,
-): DesenhoPeca = getOrPut(ChaveDesenho(figura, lado, expressao)) { montarDesenho(figura, lado, expressao) }
+    skin: SkinPeca,
+): DesenhoPeca = getOrPut(ChaveDesenho(figura, lado, expressao, skin)) { montarDesenho(figura, lado, expressao, skin) }
 
 /** Peça sendo arrastada: de onde saiu e onde está o dedo agora. */
 internal data class Arrasto(

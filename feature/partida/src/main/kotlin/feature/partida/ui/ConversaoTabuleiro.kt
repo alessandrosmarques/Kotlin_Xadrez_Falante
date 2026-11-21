@@ -1,5 +1,6 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui
 
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.SelecaoDeLance
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.ExpressaoBase
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
@@ -14,6 +15,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Expressao
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.FiguraPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Pose
+import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.SkinPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.Sobrancelha
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.rostoPorCodigo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.CasaTabuleiro
@@ -39,18 +41,29 @@ internal fun Casa.paraTabuleiro(): CasaTabuleiro = CasaTabuleiro(coluna, fileira
  * ([rostos], passo 43); as outras peças (as do computador) ficam com a expressão do wireframe.
  *
  * @param girado as pretas estão embaixo: o "olhar para a frente" de cada lado muda de sentido.
+ * @param skins a skin de cada peça vestida (passo 56); as outras ficam na clássica.
  */
 internal fun pecasDaPosicao(
     posicao: Posicao,
     rostos: Map<Casa, ExpressaoBase> = emptyMap(),
     girado: Boolean = false,
+    skins: Map<Casa, SkinDaPeca> = emptyMap(),
 ): List<PecaNaCasa> =
     posicao.pecas.map { (casa, peca) ->
         val lado = if (peca.cor == Cor.BRANCA) LadoPeca.BRANCO else LadoPeca.PRETO
         val figura = figura(peca.tipo)
         val embaixo = (peca.cor == Cor.BRANCA) != girado
         val expressao = rostos[casa]?.paraDesenho(embaixo) ?: Expressao.doWireframe(figura, lado)
-        PecaNaCasa(casa.coluna, casa.fileira, figura, lado, expressao)
+        PecaNaCasa(casa.coluna, casa.fileira, figura, lado, expressao, skins.skinDa(casa))
+    }
+
+private fun Map<Casa, SkinDaPeca>.skinDa(casa: Casa): SkinPeca = (this[casa] ?: SkinDaPeca.CLASSICA).paraDesenho()
+
+/** A skin gravada no desenho do `:core:ui` (os dois não se conhecem, doc 04). */
+internal fun SkinDaPeca.paraDesenho(): SkinPeca =
+    when (this) {
+        SkinDaPeca.CLASSICA -> SkinPeca.CLASSICA
+        SkinDaPeca.BRUXARIA -> SkinPeca.BRUXARIA
     }
 
 /**
@@ -78,13 +91,14 @@ internal fun destaquesDe(
 /**
  * O que animar depois do [lance] jogado em [antes] (passo 22): a peça que andou, a torre no
  * roque e a peça capturada (no en passant ela está ao lado, não no destino). Com [porArrasto] a
- * peça já está sob o dedo e não desliza de novo.
+ * peça já está sob o dedo e não desliza de novo. A capturada cai com a sua skin ([skins]).
  */
 internal fun movimentoDe(
     antes: Posicao,
     lance: Lance,
     porArrasto: Boolean,
     numero: Int,
+    skins: Map<Casa, SkinDaPeca> = emptyMap(),
 ): MovimentoTabuleiro {
     val principal = Deslocamento(lance.origem.paraTabuleiro(), lance.destino.paraTabuleiro(), deslizar = !porArrasto)
     val fileira = lance.origem.fileira
@@ -115,7 +129,10 @@ internal fun movimentoDe(
             lance.captura -> lance.destino
             else -> null
         }
-    val capturada = casaCapturada?.let { casa -> antes[casa]?.let { pecaNaCasa(casa, it) } }
+    val capturada =
+        casaCapturada?.let { casa ->
+            antes[casa]?.let { pecaNaCasa(casa, it).copy(skin = skins.skinDa(casa)) }
+        }
     return MovimentoTabuleiro(listOfNotNull(principal, torre), capturada, numero)
 }
 

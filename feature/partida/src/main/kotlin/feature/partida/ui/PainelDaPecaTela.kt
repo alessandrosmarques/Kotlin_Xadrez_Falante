@@ -145,6 +145,7 @@ private fun RetratoDaPeca(painel: PainelDaPeca) {
             modifier = Modifier.requiredHeight(Retrato * 2).offset(y = Retrato / 8),
             // O retrato olha para quem segura o aparelho
             expressao = painel.rosto.paraDesenho(embaixo = true),
+            skin = painel.skin.paraDesenho(),
         )
     }
 }

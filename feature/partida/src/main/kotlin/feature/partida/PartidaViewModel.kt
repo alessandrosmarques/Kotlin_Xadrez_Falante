@@ -552,6 +552,8 @@ class PartidaViewModel
                 prepararNova()
                 gravacoes.withLock { guardarId(repositorio.iniciar(paraGravar())) }
             }
+            // Só o exército do perfil, contra a IA, veste as skins dele (passo 56)
+            retrato.vestir((modo as? ModoDePartida.ContraIa)?.corDoJogador, exercito.skins(perfilId).first())
             talvezGuiar()
             carregada = true
             sincronizarRelogio()

@@ -68,6 +68,7 @@ class TelaConfiguracoesTest {
             "Stockfish 15.1",
             "GNU GPL versão 3",
             "SIL Open Font License",
+            "Arte das peças",
             "github.com/alessandrosmarques/xadrezbruxo",
         ).forEach {
             compose.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed()

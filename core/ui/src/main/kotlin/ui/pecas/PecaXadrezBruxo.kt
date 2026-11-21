@@ -84,8 +84,9 @@ fun PecaXadrezBruxo(
     modifier: Modifier = Modifier,
     expressao: Expressao = Expressao.doWireframe(figura, lado),
     espelhar: Boolean = false,
+    skin: SkinPeca = SkinPeca.CLASSICA,
 ) {
-    val desenho = remember(figura, lado, expressao) { montarDesenho(figura, lado, expressao) }
+    val desenho = remember(figura, lado, expressao, skin) { montarDesenho(figura, lado, expressao, skin) }
     Canvas(modifier.aspectRatio(PROPORCAO_PECA)) {
         val casa = size.width
         desenharPeca(desenho, Offset(casa / 2, size.height - APOIO_PECA * casa), casa, espelhar)
@@ -94,10 +95,13 @@ fun PecaXadrezBruxo(
 
 /**
  * As 12 peças com as expressões do wireframe: pretas em cima, brancas embaixo. É a captura de
- * referência do passo 19.
+ * referência do passo 19 (e, com a [skin], do passo 56).
  */
 @Composable
-fun GaleriaDePecas(modifier: Modifier = Modifier) {
+fun GaleriaDePecas(
+    modifier: Modifier = Modifier,
+    skin: SkinPeca = SkinPeca.CLASSICA,
+) {
     Column(
         modifier = modifier.background(CoresXadrezBruxo.Papel).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -105,7 +109,7 @@ fun GaleriaDePecas(modifier: Modifier = Modifier) {
         for (lado in listOf(LadoPeca.PRETO, LadoPeca.BRANCO)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (figura in FiguraPeca.entries) {
-                    PecaXadrezBruxo(figura, lado, Modifier.width(96.dp))
+                    PecaXadrezBruxo(figura, lado, Modifier.width(96.dp), skin = skin)
                 }
             }
         }
@@ -116,6 +120,12 @@ fun GaleriaDePecas(modifier: Modifier = Modifier) {
 @Composable
 private fun PreviaGaleriaDePecas() {
     XadrezBruxoTheme { GaleriaDePecas() }
+}
+
+@Preview(widthDp = 680)
+@Composable
+private fun PreviaGaleriaBruxaria() {
+    XadrezBruxoTheme { GaleriaDePecas(skin = SkinPeca.BRUXARIA) }
 }
 
 /** Expressões nos extremos (nervoso, espelhado, triste): segunda captura de referência do passo 19. */

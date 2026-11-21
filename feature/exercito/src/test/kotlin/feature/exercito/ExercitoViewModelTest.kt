@@ -5,6 +5,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.ConfiguracoesEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.ExercitoEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.HistoricoDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.SkinDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.CarregadorDeCatalogos
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.ConfiancaDoExercito
@@ -15,6 +16,7 @@ import io.github.alessandrosmarques.xadrezbruxo.testes.ExtensaoDispatcherPrincip
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -88,6 +90,28 @@ class ExercitoViewModelTest {
             renomeado?.nome shouldBe "Relâmpago"
             renomeado?.nomeDoElenco shouldBe "Galopante"
             original?.nome shouldBe "Galopante"
+        }
+
+    @Test
+    fun `deve vestir uma peca e depois o exercito inteiro so no perfil que joga`() =
+        runTest {
+            val viewModel = novoViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.estado.collect {} }
+
+            viewModel.vestir(listOf(cavalo), SkinDaPeca.BRUXARIA)
+            val umaSo =
+                viewModel.estado.value
+                    .shouldNotBeNull()
+                    .fichas
+            viewModel.vestir(IdPersonagem.TODOS, SkinDaPeca.BRUXARIA)
+            val todas =
+                viewModel.estado.value
+                    .shouldNotBeNull()
+                    .fichas
+
+            umaSo.filter { it.skin == SkinDaPeca.BRUXARIA }.map { it.id } shouldBe listOf(cavalo)
+            todas.all { it.skin == SkinDaPeca.BRUXARIA } shouldBe true
+            exercito.skins(1L).first() shouldBe emptyMap()
         }
 
     @Test
