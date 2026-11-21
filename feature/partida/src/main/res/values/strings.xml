@@ -121,6 +121,13 @@
     <string name="resultado_empate_tempo">O tempo acabou, mas o outro lado não tinha como dar mate.</string>
     <!-- Placar do PGN e duração: "0-1 · 2 lances" -->
     <string name="resultado_placar">%1$s · %2$s</string>
+    <!-- Primeira partida guiada (passo 52): as peças se apresentam; %1$s é o nome de quem fala -->
+    <string name="guia_opiniao">Oi! Sou %1$s. Aqui cada peça tem opinião. Toque em mim.</string>
+    <string name="guia_confianca">Sou %1$s. Lance bom dá confiança; lance ruim, a gente lembra.</string>
+    <string name="guia_recusa">%1$s aqui. Sem confiança, a peça recusa. Aí, escolha outra.</string>
+    <string name="guia_dica">Sou %1$s. Na dúvida, toque em Dica: a mais sábia ajuda.</string>
+    <string name="guia_rosto">Rosto e barra mostram o humor de cada um. Boa partida!</string>
+    <string name="guia_pular">Pular apresentação (%1$d de %2$d)</string>
     <!-- Resumo da partida (passo 44, RF-28) -->
     <string name="resumo_titulo">Como o exército saiu</string>
     <string name="resumo_titulo_cor">Exército das %1$s</string>

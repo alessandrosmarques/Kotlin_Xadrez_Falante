@@ -2,6 +2,8 @@ package io.github.alessandrosmarques.xadrezbruxo.feature.partida
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.CarregadorDeBalanceamento
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.ConfiguracoesEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorSomenteTexto
@@ -49,6 +51,7 @@ class PartidaViewModelCplTest {
             requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull()),
             FalasDeTeste(),
             ReprodutorSomenteTexto,
+            ConfiguracoesEmMemoria(Configuracoes(guiaVisto = true)),
         ).also { if (visivel) it.processar(PartidaIntent.Retomar) }
 
     private fun PartidaViewModel.jogar(vararg ucis: String) {

@@ -57,6 +57,15 @@ Versão 0.1, 03/11/2026, aguardando aprovação. Mostra a Italiana após 1.e4 e5
 
 **Balão de fala (passo 49).** O papel é claro, com contorno de nanquim, cantos redondos de 14 dp e o mesmo rabicho do balão da promoção. O texto fica no corpo médio, centralizado, em até 3 linhas. O balão aparece sobre a cabeça da peça que fala, e só um por vez. Captura de referência: `feature/partida/src/test/screenshots/balao-de-fala.png`.
 
+**Primeira partida guiada (passo 52).** Na primeira partida, cinco peças do jogador se apresentam no balão de fala:
+- o rei: as peças têm opinião;
+- o cavalo de g1: a confiança;
+- o peão de e2: a recusa;
+- a dama: a dica;
+- o rei de novo: o rosto e a barra.
+
+Tocar no balão avança. Na faixa sob o tabuleiro fica o botão compacto "Pular apresentação (n de 5)". Enquanto o guia fala, o tabuleiro espera. O balão tem até 4 linhas.
+
 **Resumo da partida (passo 44).** Fica no cartão de resultado, abaixo do placar (`ResumoDaPartidaTela`):
 - a fala de encerramento em itálico, com o nome de quem fala em azul caneta;
 - a moral antes e depois, em verde quando sobe e em vermelho quando cai;
