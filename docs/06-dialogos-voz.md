@@ -25,7 +25,9 @@ Arquivos JSON em `core/dialogo/src/main/assets/falas/<idioma>/<sotaque>.json`, u
 - **`id`** é estável e único: `<sotaque>.<situacao>.<nnn>`. Nunca é reaproveitado; frase com sentido novo ganha id novo. Corrigir a grafia mantém o id.
 - **Áudio por convenção:** `core/dialogo/src/main/assets/audio/<idioma>/<id>.ogg`. Se o arquivo existir e o "Áudio das falas" estiver ligado, a peça toca o áudio e mostra o balão. Senão, só o balão. Arquivo ausente nunca é erro.
 - **`textoAudio`** (obrigatório quando o `texto` tem variável): a versão sem variável que é gravada. Com o áudio ligado, o balão mostra o `textoAudio`, para que o texto e a voz coincidam.
-- **Roteiro:** `falas-roteiro.csv` (id, sotaque, situação, texto, textoAudio) e o relatório de cobertura de áudio são gerados por tarefa do build (plano v1, passo 51).
+- **Roteiro (passo 51):** `.\gradlew.bat :core:dialogo:gerarRoteiroDeAudio` (tarefa `GerarRoteiroDeAudioTask` do `build-logic`) gera em `core/dialogo/build/roteiro/` dois arquivos:
+  - `falas-roteiro.csv`: id, sotaque, situação, texto, textoAudio, o que gravar (o `textoAudio` ou o texto) e o arquivo esperado. Vai em UTF-8 com BOM, `;` e CRLF, para o Excel em português abrir com a acentuação certa.
+  - `cobertura-audio.md`: o total e o total por sotaque das falas com áudio, os áudios que não pertencem a nenhuma fala e a lista de todas as falas, com e sem áudio.
 - **Fala de encerramento (passos 44 e 48):** o resumo da partida mostra uma fala de `subiu_nivel`, `vitoria`, `derrota` ou `empate`. Ela sai do banco, pelo sotaque e pelo temperamento de quem fala, mesmo com a frequência baixa, porque o resumo não é balão. As frases provisórias do `strings.xml` saíram no passo 48.
 - **Tom e velocidade** por sotaque (bloco `voz`) voltam quando o TTS entrar.
 
