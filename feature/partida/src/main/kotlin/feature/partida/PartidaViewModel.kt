@@ -29,6 +29,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RelogioMonotonic
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ResultadoPartida
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RetomarPartida
+import io.github.alessandrosmarques.xadrezbruxo.dominio.perfil.PERFIL_PADRAO
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.AvisoDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.DicaNaTela
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.GuiaNaTela
@@ -162,6 +163,9 @@ class PartidaViewModel
 
         // A primeira partida guiada (passo 52): os passos que faltam, o da tela primeiro
         private var guia: List<GuiaNaTela> = emptyList()
+
+        // O perfil da partida (passo 53): o exército guardado e lido é o dele
+        private var perfilId = PERFIL_PADRAO
 
         private var controle = ControleDeTempo.doCodigo(estadoSalvo[ARGUMENTO_CONTROLE_DE_TEMPO])
         private var girar: Boolean = estadoSalvo[ARGUMENTO_GIRAR] ?: false
@@ -519,7 +523,16 @@ class PartidaViewModel
             val continuar: Boolean = estadoSalvo[ARGUMENTO_CONTINUAR] ?: false
             val salva = partidaId?.let { repositorio.buscar(it) } ?: if (continuar) repositorio.emAndamento() else null
             val retomada = salva?.let { retomarPartida(it).valorOuNull() }
-            personalidade.carregarGuardado(repositorio.exercito())
+            // A partida retomada é do perfil dela; a nova, do perfil ativo (passo 53)
+            perfilId =
+                if (salva != null &&
+                    retomada != null
+                ) {
+                    salva.perfilId
+                } else {
+                    configuracoes.configuracoes.first().perfilAtivo
+                }
+            personalidade.carregarGuardado(repositorio.exercito(perfilId))
             if (salva != null && retomada != null) {
                 adotar(salva, retomada)
             } else {
@@ -653,6 +666,7 @@ class PartidaViewModel
                 tempoBrancasMs = instante?.let { relogio?.restante(Cor.BRANCA, it) },
                 tempoPretasMs = instante?.let { relogio?.restante(Cor.PRETA, it) },
                 personalidade = personalidade.atual,
+                perfilId = perfilId,
             )
         }
 

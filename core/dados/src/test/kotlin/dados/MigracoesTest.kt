@@ -124,6 +124,27 @@ class MigracoesTest {
     }
 
     @Test
+    fun `deve criar o perfil 1 na versao 5 sem mexer no exercito`() {
+        // Dado: uma partida e um personagem da versão 4
+        ajudante
+            .createDatabase(4)
+            .apply {
+                execSQL(inserirV1("-"))
+                execSQL("INSERT INTO personagem (perfilId, idPeca, confianca, xp) VALUES (1, 'rei-e1', 42, 7)")
+            }.close()
+
+        // Quando
+        val v5 = ajudante.runMigrationsAndValidate(5, listOf(MIGRACAO_4_5))
+
+        // Então: o perfil 1 existe, sem nome, e o exército continua dele
+        val perfis = v5.textos("SELECT id || '|' || nome FROM perfil")
+        val personagens = v5.textos("SELECT perfilId || '|' || confianca || '|' || xp FROM personagem")
+        v5.close()
+        perfis shouldContainExactly listOf("1|")
+        personagens shouldContainExactly listOf("1|42|7")
+    }
+
+    @Test
     fun `deve haver migracao da versao 1 ate a atual`() {
         ajudante.createDatabase(1).close()
 

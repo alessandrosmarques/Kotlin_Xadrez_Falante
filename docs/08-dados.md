@@ -41,11 +41,25 @@ Banco `xadrezbruxo.db` (`BancoXadrezBruxo`, versão 3 desde o passo 33) com a ta
 - **Backup:** o DataStore entrou nas regras de backup e de transferência (`regras_de_backup.xml`, `regras_de_extracao.xml`), ao lado do banco.
 - **Testes:** dublê `ConfiguracoesEmMemoria` nos test fixtures do domínio; `RepositorioDeConfiguracoesDataStoreTest`.
 
+**Perfis (passo 53, RF-13).**
+- **Domínio:** `Perfil` (id e nome; nome vazio aparece como "Jogador N"), `RepositorioDePerfis`, até 4 perfis (`MAXIMO_DE_PERFIS`), nome com até 20 caracteres e `PERFIL_PADRAO = 1`.
+- **Room, versão 5:** tabela `perfil` (`PerfilEntidade`, `PerfilDao`, `RepositorioDePerfisRoom`), com contagem e inserção na mesma transação.
+  - A migração 4 → 5 cria o perfil 1, sem nome, e o banco novo também o cria (`CriarPerfilPadrao`).
+  - O exército de antes dos perfis já estava no perfil 1.
+- **Perfil ativo:** fica nas configurações (`perfilAtivo`, DataStore).
+- **Partida contra a IA:** grava o perfil do jogador na coluna da cor dele (`perfilBrancasId` ou `perfilPretasId`). Partida antiga ou do modo local é lida como do perfil 1.
+- **O que é de cada perfil e o que é compartilhado:**
+  - **de cada perfil:** o exército, guardado e lido pelo perfil da partida (`exercito(perfilId)`);
+  - **compartilhados:** a partida em andamento (continua havendo no máximo uma no aparelho, e "Continuar" abre com o perfil dela), o histórico e a primeira partida guiada;
+  - **modo local:** segue sem exército guardado (decisão de 19/11/2026).
+
 ## Migrações
 - `exportSchema = true`, esquemas versionados em `core/dados/schemas/`, `AutoMigration` quando possível e teste de migração (`MigrationTestHelper`) para cada versão.
 - Implementado (passo 29.1): `VERSAO_DO_BANCO` em `BancoXadrezBruxo.kt` e a lista `MIGRACOES` em `core/dados/.../Migracoes.kt`, ligada no `ModuloBanco`. **Sem `fallbackToDestructiveMigration`**: faltando migração, o app falha em vez de apagar as partidas sem avisar.
   - 1 → 2: `controleTempo` troca o nome da constante (`DEZ_MAIS_CINCO`) pelo código (`600+5`); nome desconhecido vira `-`. Os valores ficam escritos no SQL, sem usar o enum, para a migração não mudar quando o código mudar.
   - 2 → 3 (passo 33): `ALTER TABLE partida ADD COLUMN corIa TEXT`; as partidas antigas (todas do modo local) ficam com `NULL`.
+  - 3 → 4 (passo 42): a personalidade da partida e a tabela `personagem`.
+  - 4 → 5 (passo 53): a tabela `perfil`, com o perfil 1 sem nome.
   - Nada gravado usa o nome de uma constante Kotlin: cada enum gravado tem um código fixo (`ControleDeTempo.codigo`, `ResultadoPartida.codigo`), com teste que trava a lista.
 - Como subir de versão: mude a entidade, suba `VERSAO_DO_BANCO`, rode o build (gera `schemas/.../N.json`, versionado), crie a `Migration` (ou `AutoMigration`), inclua em `MIGRACOES` e escreva o teste no `MigracoesTest`. O teste `deve haver migracao da versao 1 ate a atual` falha se faltar um elo da cadeia.
 - `MigracoesTest` (Robolectric, no CI): `MigrationTestHelper` com os esquemas como assets só dos testes. Usa o `AndroidSQLiteDriver`, porque o driver de compatibilidade do Room recusa o caminho do Windows (compara com `/`); por isso as migrações implementam as duas APIs do Room (`MigracaoSql`), com o mesmo SQL.

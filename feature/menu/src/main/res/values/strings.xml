@@ -23,6 +23,14 @@
 
     <!-- Histórico e PGN (passo 28) -->
     <string name="menu_historico">Partidas jogadas</string>
+    <!-- Perfis (passo 53, RF-13) -->
+    <string name="menu_perfil">Jogando: %1$s</string>
+    <string name="perfil_sem_nome">Jogador %1$d</string>
+    <string name="perfil_titulo">Quem vai jogar?</string>
+    <string name="perfil_nome_novo">Nome do perfil novo</string>
+    <string name="perfil_criar">Criar perfil</string>
+    <string name="perfil_cheio">O aparelho já tem %1$d perfis, o máximo.</string>
+    <string name="perfil_fechar">Fechar</string>
     <string name="historico_titulo">Partidas jogadas</string>
     <string name="historico_voltar">Menu</string>
     <string name="historico_vazio">Nenhuma partida ainda. Que tal começar uma?</string>
