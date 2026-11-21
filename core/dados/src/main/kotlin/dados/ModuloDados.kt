@@ -13,11 +13,14 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.alessandrosmarques.xadrezbruxo.dados.config.RepositorioDeConfiguracoesDataStore
+import io.github.alessandrosmarques.xadrezbruxo.dados.exercito.ExercitoDao
+import io.github.alessandrosmarques.xadrezbruxo.dados.exercito.RepositorioDoExercitoRoom
 import io.github.alessandrosmarques.xadrezbruxo.dados.partida.PartidaDao
 import io.github.alessandrosmarques.xadrezbruxo.dados.partida.RepositorioDePartidasRoom
 import io.github.alessandrosmarques.xadrezbruxo.dados.perfil.PerfilDao
 import io.github.alessandrosmarques.xadrezbruxo.dados.perfil.RepositorioDePerfisRoom
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.RepositorioDeConfiguracoes
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.RepositorioDoExercito
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.RepositorioDePartidas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.perfil.RepositorioDePerfis
 import javax.inject.Singleton
@@ -46,6 +49,10 @@ object ModuloBanco {
     @Provides
     fun perfilDao(banco: BancoXadrezBruxo): PerfilDao = banco.perfilDao()
 
+    /** Apelidos e reinício do exército (passo 54). */
+    @Provides
+    fun exercitoDao(banco: BancoXadrezBruxo): ExercitoDao = banco.exercitoDao()
+
     /** As configurações (passo 52): um arquivo só, em `files/datastore/configuracoes.preferences_pb`. */
     @Provides
     @Singleton
@@ -62,6 +69,11 @@ abstract class ModuloRepositorios {
     @Binds
     @Singleton
     abstract fun partidas(repositorio: RepositorioDePartidasRoom): RepositorioDePartidas
+
+    /** Apelidos, reinício e histórico do exército no Room (passo 54). */
+    @Binds
+    @Singleton
+    abstract fun exercito(repositorio: RepositorioDoExercitoRoom): RepositorioDoExercito
 
     /** Perfis no Room (passo 53). */
     @Binds

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tela do exército (passo 54, RF-40, RF-42, RF-45) -->
+    <string name="exercito_titulo">Seu exército</string>
+    <string name="exercito_historico">%1$d partidas · %2$d vitórias · %3$d empates · %4$d derrotas</string>
+    <string name="exercito_moral">Moral</string>
+    <string name="exercito_porcentagem">%1$d%%</string>
+    <string name="exercito_identidade">%1$s · sotaque %2$s · %3$s</string>
+    <string name="exercito_nome_do_elenco">(%1$s)</string>
+    <string name="exercito_confianca">%1$d · %2$s</string>
+    <string name="exercito_nivel">nível %1$d</string>
+    <string name="exercito_xp">%1$d / %2$d XP</string>
+    <string name="exercito_xp_maximo">%1$d XP · máximo</string>
+    <string name="exercito_renomear">Renomear %1$s</string>
+    <string name="exercito_renomear_titulo">Novo nome para %1$s</string>
+    <string name="exercito_apelido">Nome (vazio volta ao original)</string>
+    <string name="exercito_salvar_nome">Salvar nome</string>
+    <string name="exercito_cancelar">Cancelar</string>
+    <string name="exercito_reiniciar">Reiniciar exército</string>
+    <string name="exercito_reiniciar_titulo">Reiniciar o exército?</string>
+    <string name="exercito_reiniciar_texto">Todas as peças voltam à confiança inicial e perdem o XP e os níveis. Os nomes ficam. Não dá para desfazer.</string>
+    <string name="exercito_reiniciar_sim">Reiniciar</string>
+    <string name="exercito_reiniciar_nao">Manter o exército</string>
+    <string name="exercito_voltar">Menu</string>
+    <string name="humor_confiante">confiante</string>
+    <string name="humor_neutro">neutro</string>
+    <string name="humor_desconfiado">desconfiado</string>
+    <string name="humor_bravo">bravo</string>
+    <string name="humor_com_medo">com medo</string>
+</resources>

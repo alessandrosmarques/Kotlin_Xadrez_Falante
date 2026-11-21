@@ -5,6 +5,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.balanceamento.Carregador
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.ConfiguracoesEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.ExercitoEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorSomenteTexto
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
@@ -40,6 +41,8 @@ class PartidaViewModelPerfilTest {
     private val catalogos = requireNotNull(CarregadorDeCatalogos.doRecurso().valorOuNull())
     private val repositorio = RepositorioEmMemoria()
 
+    private val exercito = ExercitoEmMemoria(repositorio)
+
     private fun novoViewModel(perfil: Long): PartidaViewModel =
         PartidaViewModel(
             SavedStateHandle(mapOf(ARGUMENTO_NIVEL_IA to 1, ARGUMENTO_COR_DO_JOGADOR to EscolhaDeCor.BRANCAS.codigo)),
@@ -53,6 +56,7 @@ class PartidaViewModelPerfilTest {
             FalasDeTeste(),
             ReprodutorSomenteTexto,
             ConfiguracoesEmMemoria(Configuracoes(guiaVisto = true, perfilAtivo = perfil)),
+            exercito,
         ).also { it.processar(PartidaIntent.Retomar) }
 
     private fun PartidaViewModel.jogar(uci: String) {
@@ -91,5 +95,18 @@ class PartidaViewModelPerfilTest {
         viewModel.uiState.value.personalidade.painel
             ?.nivel shouldBe 1
         repositorio.gravadas.last().perfilId shouldBe 3L
+    }
+
+    /** Passo 54: o apelido dado na tela do exército aparece na partida. */
+    @Test
+    fun `deve mostrar o apelido do perfil no painel da peca`() {
+        val cavalo = requireNotNull(IdPersonagem.doCodigo("cavalo-g1"))
+        kotlinx.coroutines.runBlocking { exercito.renomear(2L, cavalo, "Relâmpago") }
+        val viewModel = novoViewModel(perfil = 2L)
+
+        viewModel.processar(PartidaIntent.SelecionarPeca(cavalo.casaInicial(Cor.BRANCA)))
+
+        viewModel.uiState.value.personalidade.painel
+            ?.nome shouldBe "Relâmpago"
     }
 }

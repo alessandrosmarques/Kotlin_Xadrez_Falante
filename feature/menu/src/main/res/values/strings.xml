@@ -23,6 +23,7 @@
 
     <!-- Histórico e PGN (passo 28) -->
     <string name="menu_historico">Partidas jogadas</string>
+    <string name="menu_exercito">Seu exército</string>
     <!-- Perfis (passo 53, RF-13) -->
     <string name="menu_perfil">Jogando: %1$s</string>
     <string name="perfil_sem_nome">Jogador %1$d</string>

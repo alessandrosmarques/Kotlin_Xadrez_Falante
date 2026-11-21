@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
+import io.github.alessandrosmarques.xadrezbruxo.feature.exercito.TelaExercito
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.TelaMenu
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.historico.TelaHistorico
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_CONTINUAR
@@ -20,6 +21,10 @@ import kotlinx.serialization.Serializable
 /** Destino: menu inicial. */
 @Serializable
 data object RotaMenu
+
+/** Destino: o exército do perfil que joga (passo 54). */
+@Serializable
+data object RotaExercito
 
 /** Destino: partidas jogadas e exportação PGN (passo 28). */
 @Serializable
@@ -66,7 +71,11 @@ fun NavegacaoXadrezBruxo(modifier: Modifier = Modifier) {
                 },
                 onContinuar = { navegador.navigate(RotaPartida(continuar = true)) },
                 onHistorico = { navegador.navigate(RotaHistorico) },
+                onExercito = { navegador.navigate(RotaExercito) },
             )
+        }
+        composable<RotaExercito> {
+            TelaExercito(onVoltar = { navegador.popBackStack() })
         }
         composable<RotaHistorico> {
             TelaHistorico(onVoltar = { navegador.popBackStack() })

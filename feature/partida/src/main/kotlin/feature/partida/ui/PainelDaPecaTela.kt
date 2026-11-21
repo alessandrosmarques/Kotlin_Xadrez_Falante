@@ -32,6 +32,7 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado.PainelDaP
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.FaixaDeComportamento
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
+import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BarraXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.PecaXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.CoresXadrezBruxo
@@ -42,9 +43,6 @@ const val TAG_PAINEL_DA_PECA = "painel-da-peca"
 
 /** Tamanho do retrato redondo, como no wireframe. */
 private val Retrato = 72.dp
-
-/** Altura das barras de confiança, moral e XP. */
-private val AlturaDaBarra = 12.dp
 
 /** Largura da coluna dos rótulos (Confiança, Sabedoria, XP), para as barras ficarem alinhadas. */
 private val LarguraDoRotulo = 84.dp
@@ -186,31 +184,13 @@ private fun androidx.compose.foundation.layout.RowScope.BarraDeXp(painel: Painel
     )
 }
 
-/**
- * Barra de progresso no traço do wireframe: trilho claro com contorno de nanquim e o
- * preenchimento na [cor]. [fracao] vai de 0 a 1.
- */
+/** A barra do wireframe, do `:core:ui`. */
 @Composable
 internal fun Barra(
     fracao: Float,
     cor: Color,
     modifier: Modifier = Modifier,
-) {
-    val forma = MaterialTheme.shapes.small
-    Box(
-        modifier
-            .height(AlturaDaBarra)
-            .background(CoresXadrezBruxo.Neutro, forma)
-            .border(Medidas.contorno / 2, MaterialTheme.colorScheme.outline, forma),
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth(fracao.coerceIn(0f, 1f))
-                .fillMaxHeight()
-                .background(cor, forma),
-        )
-    }
-}
+) = BarraXadrezBruxo(fracao, cor, modifier)
 
 /** A confiança baixa em vermelho, a alta em verde e a do meio em azul caneta (doc 13). */
 internal fun corDaFaixa(faixa: FaixaDeComportamento): Color =

@@ -6,6 +6,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
 import io.github.alessandrosmarques.xadrezbruxo.dominio.config.ConfiguracoesEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.MotorDeDicasFalso
 import io.github.alessandrosmarques.xadrezbruxo.dominio.dica.pedirDicaDeTeste
+import io.github.alessandrosmarques.xadrezbruxo.dominio.exercito.ExercitoEmMemoria
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalasDeTeste
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ReprodutorSomenteTexto
 import io.github.alessandrosmarques.xadrezbruxo.dominio.ia.AdversarioFalso
@@ -52,6 +53,7 @@ class PartidaViewModelDicaTest {
             FalasDeTeste(),
             ReprodutorSomenteTexto,
             ConfiguracoesEmMemoria(Configuracoes(guiaVisto = true)),
+            ExercitoEmMemoria(),
         ).also { it.processar(PartidaIntent.Retomar) }
 
     private fun casa(nome: String): Casa = requireNotNull(Casa.doNome(nome))
@@ -127,6 +129,7 @@ class PartidaViewModelDicaTest {
                 FalasDeTeste(),
                 ReprodutorSomenteTexto,
                 ConfiguracoesEmMemoria(Configuracoes(guiaVisto = true)),
+                ExercitoEmMemoria(),
             ).also { it.processar(PartidaIntent.Retomar) }
 
         viewModel.processar(PartidaIntent.PedirDica)
