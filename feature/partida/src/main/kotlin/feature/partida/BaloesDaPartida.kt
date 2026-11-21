@@ -36,8 +36,11 @@ internal class BaloesDaPartida(
     private val comPersonalidade: (Cor) -> Boolean,
     private val aoMudar: () -> Unit,
 ) {
-    /** Quanto as peças falam; a configuração chega no passo 55. */
+    /** Quanto as peças falam (configurações, passo 55). */
     var frequencia: FrequenciaDeFalas = FrequenciaDeFalas.NORMAL
+
+    /** O "Áudio das falas" das configurações (ADR-007): desligado, só o balão. */
+    var audioLigado: Boolean = false
 
     private var fila = FilaDeBaloes()
     private var memoria = MemoriaDeFalas()
@@ -164,7 +167,7 @@ internal class BaloesDaPartida(
             reprodutor.parar()
             return
         }
-        val balao = novo.copy(comAudio = reprodutor.tocar(novo.id))
+        val balao = novo.copy(comAudio = audioLigado && reprodutor.tocar(novo.id))
         fila = fila.copy(atual = balao)
         tempo =
             escopo.launch {

@@ -11,6 +11,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.perfil.RepositorioDePerf
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -48,6 +49,17 @@ class MenuViewModel
                 val ativo = lista.firstOrNull { it.id == config.perfilAtivo } ?: lista.firstOrNull()
                 PerfisNoMenu(lista, ativo?.id ?: 0)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(ESPERA_AO_SAIR_MS), initialValue = PerfisNoMenu())
+
+        /** O "Girar o tabuleiro" gravado (passo 55): o menu abre com ele. */
+        val girarTabuleiro: StateFlow<Boolean> =
+            configuracoes.configuracoes
+                .map { it.girarTabuleiro }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(ESPERA_AO_SAIR_MS), initialValue = false)
+
+        /** Grava o "Girar o tabuleiro" escolhido no menu. */
+        fun girar(ligado: Boolean) {
+            viewModelScope.launch { configuracoes.atualizar { it.copy(girarTabuleiro = ligado) } }
+        }
 
         /** O perfil [id] passa a jogar. */
         fun escolherPerfil(id: Long) {

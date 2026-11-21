@@ -57,6 +57,7 @@ data class AvisoDaPeca(
  * @property resumo o resumo de cada exército com personalidade, no fim da partida (passo 44).
  * @property balao a fala de uma peça, num balão sobre ela (passo 49); um por vez.
  * @property guia o passo da primeira partida guiada na tela (passo 52); com ele, o tabuleiro espera.
+ * @property animacoesReduzidas "Reduzir animações" das configurações (passo 55).
  */
 data class PartidaUiState(
     val posicao: Posicao,
@@ -84,6 +85,7 @@ data class PartidaUiState(
     val resumo: List<ResumoNaTela> = emptyList(),
     val balao: BalaoNaTela? = null,
     val guia: GuiaNaTela? = null,
+    val animacoesReduzidas: Boolean = false,
 ) {
     /** Lances completos, como no placar (um de cada lado conta como um). */
     val lancesCompletos: Int

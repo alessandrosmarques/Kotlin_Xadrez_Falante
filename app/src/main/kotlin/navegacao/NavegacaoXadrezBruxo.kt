@@ -9,6 +9,7 @@ import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
 import io.github.alessandrosmarques.xadrezbruxo.feature.exercito.TelaExercito
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.TelaMenu
+import io.github.alessandrosmarques.xadrezbruxo.feature.menu.configuracoes.TelaConfiguracoes
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.historico.TelaHistorico
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_CONTINUAR
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ARGUMENTO_CONTROLE_DE_TEMPO
@@ -21,6 +22,10 @@ import kotlinx.serialization.Serializable
 /** Destino: menu inicial. */
 @Serializable
 data object RotaMenu
+
+/** Destino: configurações e créditos (passo 55). */
+@Serializable
+data object RotaConfiguracoes
 
 /** Destino: o exército do perfil que joga (passo 54). */
 @Serializable
@@ -72,7 +77,11 @@ fun NavegacaoXadrezBruxo(modifier: Modifier = Modifier) {
                 onContinuar = { navegador.navigate(RotaPartida(continuar = true)) },
                 onHistorico = { navegador.navigate(RotaHistorico) },
                 onExercito = { navegador.navigate(RotaExercito) },
+                onConfiguracoes = { navegador.navigate(RotaConfiguracoes) },
             )
+        }
+        composable<RotaConfiguracoes> {
+            TelaConfiguracoes(onVoltar = { navegador.popBackStack() })
         }
         composable<RotaExercito> {
             TelaExercito(onVoltar = { navegador.popBackStack() })

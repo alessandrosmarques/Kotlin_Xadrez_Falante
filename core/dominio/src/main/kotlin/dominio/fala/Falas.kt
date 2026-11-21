@@ -60,11 +60,22 @@ enum class SituacaoDaFala(
  * Quanto as peças falam (RF-34, doc 06 §1): a prioridade mínima da fala que aparece.
  *
  * @property prioridadeMinima pouca = só alerta, tática e recusa; normal = também dica e reclamação.
+ * @property codigo o valor gravado nas configurações, estável (doc 08).
  */
-enum class FrequenciaDeFalas(val prioridadeMinima: Int) {
-    POUCA(Prioridade.ALERTA),
-    NORMAL(Prioridade.RECLAMACAO),
-    MUITA(Prioridade.COMENTARIO),
+enum class FrequenciaDeFalas(
+    val prioridadeMinima: Int,
+    val codigo: String,
+) {
+    POUCA(Prioridade.ALERTA, "pouca"),
+    NORMAL(Prioridade.RECLAMACAO, "normal"),
+    MUITA(Prioridade.COMENTARIO, "muita"),
+    ;
+
+    /** A frequência de cada código gravado. */
+    companion object {
+        /** A frequência do [codigo], ou a normal se ele não existe (configuração de outra versão). */
+        fun doCodigo(codigo: String?): FrequenciaDeFalas = entries.firstOrNull { it.codigo == codigo } ?: NORMAL
+    }
 }
 
 /** Um valor para preencher uma variável da fala. */

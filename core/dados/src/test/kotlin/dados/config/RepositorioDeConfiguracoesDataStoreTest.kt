@@ -1,6 +1,8 @@
 package io.github.alessandrosmarques.xadrezbruxo.dados.config
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import io.github.alessandrosmarques.xadrezbruxo.dominio.config.Configuracoes
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FrequenciaDeFalas
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +38,38 @@ class RepositorioDeConfiguracoesDataStoreTest {
 
             antes.guiaVisto shouldBe false
             depois.guiaVisto shouldBe true
+        }
+    }
+
+    /** Critério do passo 55: toda configuração continua valendo depois de reiniciar o app. */
+    @Test
+    fun `deve manter todas as configuracoes ao reabrir o arquivo`() {
+        runBlocking {
+            val arquivo = File(pasta.root, "configuracoes.preferences_pb")
+            val mudadas =
+                Configuracoes(
+                    guiaVisto = true,
+                    perfilAtivo = 3L,
+                    frequenciaDeFalas = FrequenciaDeFalas.POUCA,
+                    audioDasFalas = true,
+                    recusasLigadas = false,
+                    girarTabuleiro = true,
+                    reduzirAnimacoes = true,
+                )
+            val primeiro = CoroutineScope(Dispatchers.IO + SupervisorJob())
+            RepositorioDeConfiguracoesDataStore(PreferenceDataStoreFactory.create(scope = primeiro) { arquivo })
+                .atualizar { mudadas }
+            primeiro.cancel()
+
+            // Outro DataStore no mesmo arquivo: como o app aberto de novo
+            val segundo = CoroutineScope(Dispatchers.IO + SupervisorJob())
+            val lidas =
+                RepositorioDeConfiguracoesDataStore(PreferenceDataStoreFactory.create(scope = segundo) { arquivo })
+                    .configuracoes
+                    .first()
+            segundo.cancel()
+
+            lidas shouldBe mudadas
         }
     }
 }
