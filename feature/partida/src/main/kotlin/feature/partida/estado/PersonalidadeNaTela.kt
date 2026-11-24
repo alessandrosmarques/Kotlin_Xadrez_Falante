@@ -44,12 +44,14 @@ data class PainelDaPeca(
  * @property painel a última peça tocada, enquanto ela estiver no tabuleiro.
  * @property skins a skin de cada peça do exército do perfil, pela casa (passo 56); quem não está
  *   usa a clássica.
+ * @property nomes o nome de cada personagem no tabuleiro, pela casa, para o leitor de tela (passo 57).
  */
 data class PersonalidadeNaTela(
     val moral: Int? = null,
     val rostos: Map<Casa, ExpressaoBase> = emptyMap(),
     val painel: PainelDaPeca? = null,
     val skins: Map<Casa, SkinDaPeca> = emptyMap(),
+    val nomes: Map<Casa, String> = emptyMap(),
 )
 
 /**

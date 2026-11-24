@@ -69,7 +69,25 @@ Cada teste começa com `pm clear` (sem partida gravada).
 # com o emulador Pixel_7 ligado
 .\gradlew.bat :e2e:connectedDebugAndroidTest
 ```
-O resultado fica em `e2e/build/outputs/androidTest-results/connected/debug/`. Confira o XML: se a instrumentação nem começa (por exemplo, falta do executor), o Gradle pode terminar com "BUILD SUCCESSFUL" e um único caso `testRunFailed`.
+Desde o passo 57, os testes pulam a primeira partida guiada (passo 52) quando ela aparece. Na partida contra a IA, o jogador automático tenta outro lance quando o toque não entra, porque o toque pode cair num balão de fala (passo 49) ou a peça pode recusar (passo 42). Antes disso, os testes de ponta a ponta quebravam num app recém-instalado. O resultado fica em `e2e/build/outputs/androidTest-results/connected/debug/`. Confira o XML: se a instrumentação nem começa (por exemplo, falta do executor), o Gradle pode terminar com "BUILD SUCCESSFUL" e um único caso `testRunFailed`.
+
+## Acessibilidade (passo 57)
+- **No emulador, fora do CI:** as checagens do Accessibility Scanner (Accessibility Test Framework, pela `androidx.compose.ui:ui-test-junit4-accessibility`, Apache-2.0, só nos testes instrumentados). Elas cobrem alvo de toque, rótulo legível e texto cortado. Rodam nas telas sem estado do menu, das configurações, dos perfis, do histórico, da partida (começo, painel com balão, fim com resumo) e do exército:
+  ```powershell
+  .\gradlew.bat :feature:menu:connectedDebugAndroidTest :feature:partida:connectedDebugAndroidTest :feature:exercito:connectedDebugAndroidTest
+  ```
+  Rode também com a fonte do sistema em 200 %:
+  ```powershell
+  & "$env:ANDROID_HOME\platform-tools\adb.exe" shell settings put system font_scale 2.0
+  ```
+  Depois volte com `1.0`. No Robolectric essas checagens não acontecem (um teste com problema de propósito passou), por isso ficam no aparelho. Elas também não medem o contraste do texto do Compose.
+- **Na JVM, no CI:**
+  - `ContrasteTest` (contraste AA da paleta de texto);
+  - `TabuleiroParaOLeitorTest` (descrição e ação de cada casa);
+  - capturas com a fonte em 200 % (`fontScale = 2f` no `@Config`).
+- **Exceção:** o alvo de toque das casas do tabuleiro (doc 13) é suprimido só para as casas, reconhecidas pela descrição.
+- **Resultado em 23/11/2026, no emulador `Pixel_7`:** 8 telas sem nenhum problema, com a fonte em 100 % e em 200 %.
+- **Pendente:** o responsável confirma com o app Accessibility Scanner. A imagem do emulador tem a Play Store, então dá para instalar nele.
 
 ## Stockfish no aparelho (passos 30 e 31)
 `core/motor/src/androidTest/.../ExecutavelStockfishTest` roda o binário empacotado no emulador: confere que está no `nativeLibraryDir` e é executável, que responde `uciok` com `Use NNUE` falso por padrão, que joga um lance da posição inicial (`go depth 10` → `bestmove`) e que sai com `quit` (código 0).

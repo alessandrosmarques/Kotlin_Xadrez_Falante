@@ -52,6 +52,7 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.textoDaDica
 import io.github.alessandrosmarques.xadrezbruxo.feature.partida.ui.textoDoResultado
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BotaoXadrezBruxo
+import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.FonteLimitada
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.nomeDoNivelIa
 import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.FalaNoTabuleiro
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
@@ -275,6 +276,7 @@ private fun Tabuleiro(
         chaveDaSelecao = estado.chaveDaSelecao,
         rostos = estado.personalidade.rostos,
         skins = estado.personalidade.skins,
+        nomes = estado.personalidade.nomes,
         animacoesReduzidas = estado.animacoesReduzidas,
         // O guia (passo 52) fala por cima de tudo: enquanto ele está na tela, a partida espera
         fala = falaDoTabuleiro(estado),
@@ -343,6 +345,21 @@ private fun FaixaDeAviso(
  */
 @Composable
 private fun Acoes(
+    estado: PartidaUiState,
+    aoDesfazer: () -> Unit,
+    aoPedirDica: () -> Unit,
+    aoAbrir: (DialogoAberto) -> Unit,
+    aoNovaPartida: () -> Unit,
+    aoVerResultado: () -> Unit,
+) {
+    // Com a fonte grande do sistema (passo 57), os quatro botões cortariam o texto: aqui a fonte
+    // cresce só até 130 %, e o texto ainda encolhe para caber
+    FonteLimitada { FileiraDeAcoes(estado, aoDesfazer, aoPedirDica, aoAbrir, aoNovaPartida, aoVerResultado) }
+}
+
+@Composable
+@Suppress("LongParameterList") // As mesmas ações de Acoes, que só limita a fonte
+private fun FileiraDeAcoes(
     estado: PartidaUiState,
     aoDesfazer: () -> Unit,
     aoPedirDica: () -> Unit,

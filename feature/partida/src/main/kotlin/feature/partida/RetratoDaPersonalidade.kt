@@ -172,6 +172,7 @@ internal class RetratoDaPersonalidade(
         val emFoco = estados[partida.posicao.vez] ?: estados.values.first()
         val rostos = mutableMapOf<Casa, ExpressaoBase>()
         val vestidas = mutableMapOf<Casa, SkinDaPeca>()
+        val nomes = mutableMapOf<Casa, String>()
         var painel: PainelDaPeca? = null
         estados.forEach { (cor, estado) ->
             // Atacada e sem defesa = tática a favor do adversário
@@ -183,6 +184,7 @@ internal class RetratoDaPersonalidade(
                 val personagem = catalogos.personagem(id)
                 val rosto = Humor.modular(catalogos.temperamentoDe(personagem).expressaoBase, humor)
                 rostos[peca.casa] = rosto
+                nomes[peca.casa] = nomeDe(id)
                 skinDe(cor, id).takeIf { it != SkinDaPeca.CLASSICA }?.let { vestidas[peca.casa] = it }
                 if (quem == cor to id) painel = painelDe(id, cor, peca.tipo, rosto, humor, efetiva, faixa, estado)
             }
@@ -192,6 +194,7 @@ internal class RetratoDaPersonalidade(
             rostos,
             painel,
             vestidas,
+            nomes,
         )
     }
 

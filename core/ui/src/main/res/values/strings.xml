@@ -15,6 +15,25 @@
     <string name="nivel_ia_mago">Mago</string>
     <string name="nivel_ia_grao_mago">Grão-Mago</string>
     <string name="nivel_ia_arquimago">Arquimago</string>
+    <!-- O tabuleiro para o leitor de tela (passo 57): coordenada, peça e estado de cada casa -->
+    <string name="tabuleiro_acao_tocar">tocar na casa</string>
+    <string name="tabuleiro_vazia">vazia</string>
+    <string name="tabuleiro_personagem">%1$s, %2$s</string>
+    <string name="tabuleiro_selecionada">selecionada</string>
+    <string name="tabuleiro_destino">pode ir para cá</string>
+    <string name="tabuleiro_captura">pode capturar aqui</string>
+    <string name="peca_peao_branco">peão branco</string>
+    <string name="peca_peao_preto">peão preto</string>
+    <string name="peca_torre_branca">torre branca</string>
+    <string name="peca_torre_preta">torre preta</string>
+    <string name="peca_bispo_branco">bispo branco</string>
+    <string name="peca_bispo_preto">bispo preto</string>
+    <string name="peca_cavalo_branco">cavalo branco</string>
+    <string name="peca_cavalo_preto">cavalo preto</string>
+    <string name="peca_dama_branca">dama branca</string>
+    <string name="peca_dama_preta">dama preta</string>
+    <string name="peca_rei_branco">rei branco</string>
+    <string name="peca_rei_preto">rei preto</string>
     <!-- Skins das peças (passo 56) -->
     <string name="skin_classica">Clássica</string>
     <string name="skin_bruxaria">Bruxaria</string>

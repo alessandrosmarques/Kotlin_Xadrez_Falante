@@ -12,6 +12,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
@@ -60,7 +61,8 @@ fun BotaoXadrezBruxo(
                 autoSize = TextAutoSize.StepBased(minFontSize = TEXTO_MINIMO, maxFontSize = estilo.fontSize),
             )
         } else {
-            Text(text = texto, style = estilo, maxLines = 1)
+            // Com a fonte grande (passo 57), o texto quebra a linha em vez de ser cortado
+            Text(text = texto, style = estilo, textAlign = TextAlign.Center)
         }
     }
 }

@@ -23,6 +23,7 @@ Versão 0.1 — 27/10/2026 — fase de levantamento de requisitos.
 | 15 | [Padrões de código](15-padroes-codigo.md) — nomes, KDoc, erros, coroutines, Compose, testes, jogabilidade | Devs, revisores |
 | — | [Decisões de arquitetura (ADRs)](adr/) | Todos |
 | — | [Riscos e questões abertas](riscos-questoes-abertas.md) | Todos |
+| — | [Kit do playtest](playtest/README.md) — roteiro, ficha por pessoa e modelo do relatório (passo 57) | Responsável, `designer-jogo`, `qa` |
 
 ## Glossário
 

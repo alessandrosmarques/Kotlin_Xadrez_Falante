@@ -45,6 +45,7 @@ python ferramentas\perft-divide.py "<FEN>" 3       # divide do oráculo, para co
 .\gradlew.bat :core:ui:recordRoborazziDebug       # regrava as referências (só depois de aprovar a arte)
 .\gradlew.bat :benchmark:connectedBenchmarkAndroidTest  # quadros das animações (emulador ligado; resultado no doc 09)
 .\gradlew.bat :e2e:connectedDebugAndroidTest           # matar o processo e retomar (emulador ligado; confira o XML em e2e/build/outputs)
+.\gradlew.bat :feature:menu:connectedDebugAndroidTest :feature:partida:connectedDebugAndroidTest :feature:exercito:connectedDebugAndroidTest  # checagens do Accessibility Scanner (ATF) nas telas; rode também com a fonte em 2.0 (doc 09)
 .\gradlew.bat ktlintCheck detekt lint            # qualidade estática
 .\gradlew.bat koverVerify                        # cobertura mínima
 .\gradlew.bat connectedDebugAndroidTest          # instrumentados (emulador ligado)

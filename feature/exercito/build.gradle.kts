@@ -27,4 +27,13 @@ dependencies {
 
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
+
+    // Checagens do Accessibility Scanner (ATF) nas telas, no emulador, fora do CI (passo 57):
+    // .\gradlew.bat :feature:exercito:connectedDebugAndroidTest
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4.accessibility)
+    androidTestImplementation(libs.androidx.compose.ui.test.manifest)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
 }

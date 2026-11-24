@@ -34,6 +34,7 @@ import io.github.alessandrosmarques.xadrezbruxo.ui.tabuleiro.Tabuleiro
  * @param chaveDaSelecao quando muda, a seleção é solta (a peça tocada recusou o lance).
  * @param rostos o rosto de cada peça com personalidade (passo 43); as outras usam o do wireframe.
  * @param skins a skin de cada peça do exército do perfil (passo 56); as outras, a clássica.
+ * @param nomes o nome de cada personagem, para o leitor de tela (passo 57).
  */
 @Composable
 fun TabuleiroDaPartida(
@@ -50,12 +51,14 @@ fun TabuleiroDaPartida(
     fala: FalaNoTabuleiro? = null,
     aoFecharFala: () -> Unit = {},
     skins: Map<Casa, SkinDaPeca> = emptyMap(),
+    nomes: Map<Casa, String> = emptyMap(),
 ) {
     var selecao by remember(posicao, interativo, chaveDaSelecao) { mutableStateOf(SelecaoDeLance()) }
     // Fica fora do remember(posicao): o lance muda a posição, e a animação precisa sobreviver a isso
     var movimento by remember { mutableStateOf<MovimentoTabuleiro?>(null) }
     val vibracao = LocalHapticFeedback.current
-    val pecas = remember(posicao, rostos, girado, skins) { pecasDaPosicao(posicao, rostos, girado, skins) }
+    val pecas =
+        remember(posicao, rostos, girado, skins, nomes) { pecasDaPosicao(posicao, rostos, girado, skins, nomes) }
 
     fun mudar(nova: SelecaoDeLance) {
         if (nova.origem != selecao.origem) aoSelecionar(nova.origem)

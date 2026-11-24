@@ -158,6 +158,7 @@ fun Tabuleiro(
                 }.toqueEArrasto(gestos)
                 .pintarTabuleiro(pintura, camadas, animacoes) { arrasto },
         )
+        CasasParaOLeitor(geometria, pecas, destaques, aoTocar)
         promocao?.let { BalaoDePromocaoSobreACasa(geometria, it, aoEscolherPromocao) }
         // Um balão por vez (passo 49): a escolha da promoção vem antes de qualquer fala
         if (promocao == null) fala?.let { BalaoDeFalaSobreACasa(geometria, it, aoFecharFala) }

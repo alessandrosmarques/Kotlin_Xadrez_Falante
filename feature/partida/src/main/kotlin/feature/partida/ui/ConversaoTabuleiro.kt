@@ -42,19 +42,21 @@ internal fun Casa.paraTabuleiro(): CasaTabuleiro = CasaTabuleiro(coluna, fileira
  *
  * @param girado as pretas estão embaixo: o "olhar para a frente" de cada lado muda de sentido.
  * @param skins a skin de cada peça vestida (passo 56); as outras ficam na clássica.
+ * @param nomes o nome de cada personagem, para o leitor de tela (passo 57).
  */
 internal fun pecasDaPosicao(
     posicao: Posicao,
     rostos: Map<Casa, ExpressaoBase> = emptyMap(),
     girado: Boolean = false,
     skins: Map<Casa, SkinDaPeca> = emptyMap(),
+    nomes: Map<Casa, String> = emptyMap(),
 ): List<PecaNaCasa> =
     posicao.pecas.map { (casa, peca) ->
         val lado = if (peca.cor == Cor.BRANCA) LadoPeca.BRANCO else LadoPeca.PRETO
         val figura = figura(peca.tipo)
         val embaixo = (peca.cor == Cor.BRANCA) != girado
         val expressao = rostos[casa]?.paraDesenho(embaixo) ?: Expressao.doWireframe(figura, lado)
-        PecaNaCasa(casa.coluna, casa.fileira, figura, lado, expressao, skins.skinDa(casa))
+        PecaNaCasa(casa.coluna, casa.fileira, figura, lado, expressao, skins.skinDa(casa), nomes[casa])
     }
 
 private fun Map<Casa, SkinDaPeca>.skinDa(casa: Casa): SkinPeca = (this[casa] ?: SkinDaPeca.CLASSICA).paraDesenho()
