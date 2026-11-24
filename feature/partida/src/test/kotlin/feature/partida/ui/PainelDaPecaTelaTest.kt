@@ -73,4 +73,15 @@ class PainelDaPecaTelaTest {
             }
         }
     }
+
+    /** Passo 57: com a fonte do sistema em 200 %, nada se sobrepõe nem é cortado. */
+    @Test
+    @Config(qualifiers = "w411dp-h400dp-xxhdpi", fontScale = 2f)
+    fun `captura do painel da peca com fonte grande`() {
+        captureRoboImage("src/test/screenshots/painel-da-peca-fonte-200.png", opcoes) {
+            XadrezBruxoTheme {
+                PainelDaPecaTela(galopante, Modifier.background(CoresXadrezBruxo.Papel).padding(16.dp))
+            }
+        }
+    }
 }

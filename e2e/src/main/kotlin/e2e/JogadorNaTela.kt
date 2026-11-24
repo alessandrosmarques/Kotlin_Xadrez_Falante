@@ -25,6 +25,10 @@ const val VER_TABULEIRO = "Ver tabuleiro"
 /** Quanto esperar o lance do computador: o tempo do Arquimago (1,8 s) com muita folga. */
 private const val ESPERA_DA_IA_MS = 15_000L
 
+/** Quanto esperar o lance do jogador entrar antes de tentar outro, e quantas vezes tentar. */
+private const val ESPERA_DO_JOGADOR_MS = 2_000L
+private const val TENTATIVAS_DO_JOGADOR = 5
+
 /** De quanto em quanto tempo a tela é lida enquanto o computador pensa. */
 private const val INTERVALO_MS = 100L
 
@@ -59,8 +63,7 @@ class JogadorNaTela(
             val (posicao, jogados) = posicaoNaTela() ?: continue
             if (posicao.vez == Cor.BRANCA) {
                 if (feitos >= limite) return feitos
-                app.jogar(escolher(posicao).uci)
-                esperarLance(jogados + 1, "o lance do jogador não entrou")
+                jogarAteEntrar(posicao, jogados + 1)
                 feitos++
             } else {
                 val inicio = SystemClock.elapsedRealtime()
@@ -82,6 +85,21 @@ class JogadorNaTela(
         val dialogo = TEXTOS_DE_ANR.firstNotNullOfOrNull { dispositivo.findObject(By.textContains(it)) }
         assertNotNull("tela inesperada", dispositivo.findObject(By.pkg(PACOTE)))
         if (dialogo != null) fail("ANR: ${dialogo.text}")
+    }
+
+    /**
+     * Toca um lance e, se ele não entra, tenta outro: o toque pode ter caído num balão de fala
+     * (que só fecha o balão, passo 49) ou a peça pode ter recusado (passo 42).
+     */
+    private fun jogarAteEntrar(
+        posicao: Posicao,
+        esperados: Int,
+    ) {
+        repeat(TENTATIVAS_DO_JOGADOR) {
+            app.jogar(escolher(posicao).uci)
+            if (esperarLance(esperados, ESPERA_DO_JOGADOR_MS)) return
+        }
+        fail("o lance do jogador não entrou em $TENTATIVAS_DO_JOGADOR tentativas")
     }
 
     /** Lance do jogador: sorteado entre os legais; promove sempre a dama (o balão abre na tela). */
@@ -114,15 +132,23 @@ class JogadorNaTela(
         esperados: Int,
         mensagem: String,
     ) {
-        val limite = SystemClock.elapsedRealtime() + ESPERA_DA_IA_MS
+        if (!esperarLance(esperados, ESPERA_DA_IA_MS)) fail(mensagem)
+    }
+
+    /** Se a faixa chegou a [esperados] meios-lances (ou a partida acabou) em até [espera] ms. */
+    private fun esperarLance(
+        esperados: Int,
+        espera: Long,
+    ): Boolean {
+        val limite = SystemClock.elapsedRealtime() + espera
         while (SystemClock.elapsedRealtime() < limite) {
-            if (app.existe(TAG_FALHA_IA)) fail("o motor falhou: $mensagem")
+            if (app.existe(TAG_FALHA_IA)) fail("o motor falhou")
             if (promocaoAberta()) continue
-            if (partidaAcabou() || (posicaoNaTela()?.second ?: 0) >= esperados) return
+            if (partidaAcabou() || (posicaoNaTela()?.second ?: 0) >= esperados) return true
             conferirSemAnr()
             SystemClock.sleep(INTERVALO_MS)
         }
-        fail(mensagem)
+        return false
     }
 
     /** Se o balão de promoção abriu, escolhe a dama pelo nome acessível. */

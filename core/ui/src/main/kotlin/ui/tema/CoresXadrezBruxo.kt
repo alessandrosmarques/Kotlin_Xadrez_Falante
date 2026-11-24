@@ -45,6 +45,19 @@ object CoresXadrezBruxo {
     /** Verde de apoio: confiança alta (reservado). */
     val Verde = Color(0xFF6E9A5B)
 
+    // Texto colorido (passo 57): os tons de apoio escurecidos até o contraste AA (4,5:1) sobre o
+    // papel e os cartões. O ouro, o verde e o vermelho de apoio ficam para barras, estrelas
+    // desenhadas e destaques, que não são texto
+
+    /** Ouro para texto: estrelas da sabedoria, XP e subida de nível (5,1:1 sobre o papel). */
+    val OuroTexto = Color(0xFF7D5C14)
+
+    /** Verde para texto e barra da confiança alta (4,8:1 sobre o papel). */
+    val VerdeTexto = Color(0xFF46703A)
+
+    /** Vermelho para texto e barra da confiança baixa e dos avisos (5,2:1 sobre o papel). */
+    val VermelhoTexto = Color(0xFFA3412E)
+
     // Peças (docs/visual/pecas.js): cel shading 60/40 com corte seco entre luz e sombra
 
     /** Peça branca, lado da luz (60 % da largura). */
@@ -103,6 +116,6 @@ internal val EsquemaDeCores: ColorScheme =
         surfaceVariant = CoresXadrezBruxo.Neutro,
         onSurfaceVariant = CoresXadrezBruxo.Tinta,
         outline = CoresXadrezBruxo.Tinta,
-        error = CoresXadrezBruxo.Vermelho,
+        error = CoresXadrezBruxo.VermelhoTexto,
         onError = CoresXadrezBruxo.Claro,
     )

@@ -19,6 +19,12 @@ const val ESPERA_MS = 10_000L
 private const val TAG_TABULEIRO = "tabuleiro"
 private const val TAG_LANCES = "lances"
 
+/** Começo do botão que pula a primeira partida guiada ("Pular apresentação (1 de 5)"). */
+private const val TEXTO_PULAR = "Pular apresentação"
+
+/** Quanto o primeiro lance espera a apresentação aparecer. */
+private const val ESPERA_DA_APRESENTACAO_MS = 3_000L
+
 /** Tempo para o lance animar (220 ms) e ser gravado antes do próximo toque. */
 private const val PAUSA_ENTRE_TOQUES_MS = 400L
 
@@ -49,6 +55,9 @@ class AppNaTela(
         dispositivo.wait(Until.hasObject(By.pkg(PACOTE).depth(0)), ESPERA_MS)
     }
 
+    // Cada teste limpa o app e cria o seu AppNaTela: o primeiro lance é o da primeira partida
+    private var primeiroLance = true
+
     /** Toca no elemento com o [texto] exato, esperando ele aparecer. */
     fun clicarNoTexto(texto: String) {
         val alvo = dispositivo.wait(Until.findObject(By.text(texto)), ESPERA_MS)
@@ -77,9 +86,24 @@ class AppNaTela(
         lance: String,
         girado: Boolean = false,
     ) {
+        // Pula antes de medir: sem o botão da apresentação, o tabuleiro muda de lugar
+        pularApresentacao()
         val area = objeto(TAG_TABULEIRO).visibleBounds
         tocar(area, lance.take(2), girado)
         tocar(area, lance.drop(2).take(2), girado)
+    }
+
+    /**
+     * Na primeira partida do app instalado, as peças se apresentam e o tabuleiro espera (passo 52).
+     * Os testes pulam a apresentação, como um jogador pode fazer.
+     */
+    private fun pularApresentacao() {
+        // A apresentação aparece um instante depois do tabuleiro: no primeiro lance, espera por ela
+        val espera = if (primeiroLance) ESPERA_DA_APRESENTACAO_MS else 0L
+        primeiroLance = false
+        val pular = dispositivo.wait(Until.findObject(By.textStartsWith(TEXTO_PULAR)), espera) ?: return
+        pular.click()
+        SystemClock.sleep(PAUSA_ENTRE_TOQUES_MS)
     }
 
     /** Toca no centro da [casa] ("e2") e espera a animação acabar. */

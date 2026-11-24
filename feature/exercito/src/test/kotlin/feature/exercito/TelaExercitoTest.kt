@@ -198,4 +198,21 @@ class TelaExercitoTest {
             }
         }
     }
+
+    /** Passo 57: com a fonte do sistema em 200 %, nada se sobrepõe nem é cortado. */
+    @Test
+    @Config(qualifiers = "w360dp-h1600dp-xxhdpi", fontScale = 2f)
+    fun `captura da tela do exercito com fonte grande`() {
+        captureRoboImage("src/test/screenshots/tela-do-exercito-fonte-200.png", opcoes) {
+            XadrezBruxoTheme {
+                ConteudoDoExercito(
+                    estado,
+                    { _, _ -> },
+                    {},
+                    {},
+                    Modifier.background(CoresXadrezBruxo.Papel).padding(0.dp),
+                )
+            }
+        }
+    }
 }

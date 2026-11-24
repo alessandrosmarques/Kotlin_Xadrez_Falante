@@ -125,6 +125,9 @@ Sátira: peças conversam como pessoas, com deboche e drama exagerado; frases cu
 | Peça branca: luz / sombra | `#E3D3B8` / `#C8B391` |
 | Peça preta: luz / sombra | `#7A7068` / `#5C544D` |
 | Olhos, mãos, bigode, balões | `#FBF8F1` |
+| Texto em ouro / verde / vermelho (passo 57) | `#7D5C14` / `#46703A` / `#A3412E` |
+
+Os tons de apoio (ouro `#D4A63A`, verde `#6E9A5B`, vermelho `#B9533F`) ficam para barras, estrelas desenhadas e destaques. **Texto** colorido usa os tons escurecidos da última linha (`OuroTexto`, `VerdeTexto`, `VermelhoTexto`), que têm contraste AA (≥ 4,5:1) sobre o papel e os cartões. O `ContrasteTest` do `:core:ui` confere isso.
 
 ### Traço e sombreamento
 - Contorno de 3 px (na escala de uma casa = 100 unidades), juntas e pontas arredondadas.
@@ -192,6 +195,12 @@ O desenho de `visual/pecas.js` foi portado para `core/ui/src/main/kotlin/ui/peca
 - **Tabuleiro:** só o tema do wireframe (Papel) na v1; os temas de tabuleiro (RF-43, desejável) ficaram de fora.
 - Capturas de referência: `core/ui/src/test/screenshots/galeria-bruxaria.png` e `tabuleiro-bruxaria.png`.
 - A skin é escolhida por peça ou para o exército inteiro na tela do exército. Na partida, só o exército do perfil (contra a IA) veste as skins.
+
+### Acessibilidade (passo 57, RNF-14)
+- **Leitor de tela no tabuleiro:** cada uma das 64 casas é um item (`CasasParaOLeitor`) que diz a coordenada, a peça com o nome do personagem e o estado. Exemplo: "e2, Cabrito, peão branco, selecionada". Tocar duas vezes faz o mesmo que tocar na casa, então dá para jogar com o TalkBack. Os itens ficam por cima do desenho sem receber o toque do dedo.
+- **Contraste:** texto colorido nos tons da paleta acima.
+- **Fonte grande:** as telas que rolam seguem a fonte do sistema inteira, e os botões quebram a linha em vez de cortar. A tela da partida não rola, porque rolar brigaria com o arrasto das peças. Nela, a fileira de ações e o painel da peça seguem a fonte até 130 % (`FonteLimitada`), e o texto dos botões ainda encolhe para caber. Capturas a 200 %: `painel-da-peca-fonte-200.png` e `tela-do-exercito-fonte-200.png`.
+- **Exceção aceita:** as casas do tabuleiro têm uns 40 dp num celular de 411 dp, abaixo dos 48 dp do Accessibility Scanner. Oito casas de 48 dp mais as margens não cabem na largura de um celular. O tabuleiro também aceita arrastar.
 
 ### Falas
 Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas curtas. Exemplos usados no wireframe (ainda não estão no banco de falas):

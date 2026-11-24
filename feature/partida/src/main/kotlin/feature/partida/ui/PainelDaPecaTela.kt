@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +34,7 @@ import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.FaixaDeC
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.humor.Humor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.BarraXadrezBruxo
+import io.github.alessandrosmarques.xadrezbruxo.ui.componentes.FonteLimitada
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.LadoPeca
 import io.github.alessandrosmarques.xadrezbruxo.ui.pecas.PecaXadrezBruxo
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.CoresXadrezBruxo
@@ -81,7 +83,8 @@ fun PainelDaPecaTela(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RetratoDaPeca(painel)
-        DadosDaPeca(painel, humor)
+        // A tela da partida não rola: o painel segue a fonte do sistema só até 130 % (passo 57)
+        FonteLimitada { DadosDaPeca(painel, humor) }
     }
 }
 
@@ -112,7 +115,7 @@ private fun DadosDaPeca(
             Text(
                 ESTRELA_CHEIA.repeat(painel.nivel) + ESTRELA_VAZIA.repeat(painel.niveis - painel.nivel),
                 style = MaterialTheme.typography.bodyLarge,
-                color = CoresXadrezBruxo.Ouro,
+                color = CoresXadrezBruxo.OuroTexto,
                 maxLines = 1,
             )
             Text(
@@ -160,7 +163,15 @@ private fun Linha(
         horizontalArrangement =
             Arrangement.spacedBy(Medidas.espacoItem / 2),
     ) {
-        Text(rotulo, modifier = Modifier.width(LarguraDoRotulo), style = MaterialTheme.typography.bodyMedium)
+        // Largura mínima para alinhar as linhas; com a fonte grande (passo 57) o rótulo cresce em
+        // vez de quebrar no meio da palavra ("Confianç-a")
+        Text(
+            rotulo,
+            modifier = Modifier.widthIn(min = LarguraDoRotulo),
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            softWrap = false,
+        )
         conteudo()
     }
 }
@@ -196,9 +207,9 @@ internal fun Barra(
 /** A confiança baixa em vermelho, a alta em verde e a do meio em azul caneta (doc 13). */
 internal fun corDaFaixa(faixa: FaixaDeComportamento): Color =
     when (faixa) {
-        FaixaDeComportamento.LEAL -> CoresXadrezBruxo.Verde
+        FaixaDeComportamento.LEAL -> CoresXadrezBruxo.VerdeTexto
         FaixaDeComportamento.NEUTRA -> CoresXadrezBruxo.AzulCaneta
-        FaixaDeComportamento.DESCONFIADA, FaixaDeComportamento.REBELDE -> CoresXadrezBruxo.Vermelho
+        FaixaDeComportamento.DESCONFIADA, FaixaDeComportamento.REBELDE -> CoresXadrezBruxo.VermelhoTexto
     }
 
 /** O rótulo do humor, do `strings.xml`. */

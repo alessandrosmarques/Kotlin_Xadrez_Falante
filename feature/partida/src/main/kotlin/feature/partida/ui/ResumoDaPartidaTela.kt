@@ -80,7 +80,7 @@ fun ResumoDaPartidaTela(
             Text(
                 stringResource(R.string.resumo_subiu, peca.nome, peca.nivelDepois),
                 style = MaterialTheme.typography.bodyLarge,
-                color = CoresXadrezBruxo.Ouro,
+                color = CoresXadrezBruxo.OuroTexto,
                 textAlign = TextAlign.Center,
             )
         }
@@ -161,7 +161,7 @@ private fun LinhaDaPeca(
         Text(
             stringResource(R.string.resumo_xp, peca.xpGanho),
             style = MaterialTheme.typography.bodyMedium,
-            color = CoresXadrezBruxo.Ouro,
+            color = CoresXadrezBruxo.OuroTexto,
         )
     }
 }
@@ -209,8 +209,8 @@ private fun RetratoPequeno(
 @Composable
 private fun corDaVariacao(variacao: Int): Color =
     when {
-        variacao > 0 -> CoresXadrezBruxo.Verde
-        variacao < 0 -> CoresXadrezBruxo.Vermelho
+        variacao > 0 -> CoresXadrezBruxo.VerdeTexto
+        variacao < 0 -> CoresXadrezBruxo.VermelhoTexto
         else -> MaterialTheme.colorScheme.onSurface
     }
 

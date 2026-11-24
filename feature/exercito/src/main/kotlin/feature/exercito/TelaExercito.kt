@@ -258,7 +258,6 @@ private fun FichaDoPersonagem(
             stringResource(R.string.exercito_renomear, ficha.nome),
             aoRenomear,
             Modifier.fillMaxWidth(),
-            compacto = true,
         )
     }
 }
@@ -311,16 +310,17 @@ private fun ConfiancaDaFicha(ficha: FichaNaTela) {
 /** As estrelas da sabedoria e o XP até o próximo nível. */
 @Composable
 private fun SabedoriaDaFicha(ficha: FichaNaTela) {
-    Row(
+    // Com a fonte grande (passo 57), o XP desce para a linha de baixo em vez de cobrir o nível
+    FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             ESTRELA_CHEIA.repeat(ficha.nivel) + ESTRELA_VAZIA.repeat(ficha.niveis - ficha.nivel) + " " +
                 stringResource(R.string.exercito_nivel, ficha.nivel),
             style = MaterialTheme.typography.bodyMedium,
-            color = CoresXadrezBruxo.Ouro,
+            color = CoresXadrezBruxo.OuroTexto,
             maxLines = 1,
         )
         Text(
@@ -397,9 +397,9 @@ internal fun Renomear(
 /** A confiança baixa em vermelho, a alta em verde e a do meio em azul caneta (doc 13). */
 private fun corDaFaixa(faixa: FaixaDeComportamento): Color =
     when (faixa) {
-        FaixaDeComportamento.LEAL -> CoresXadrezBruxo.Verde
+        FaixaDeComportamento.LEAL -> CoresXadrezBruxo.VerdeTexto
         FaixaDeComportamento.NEUTRA -> CoresXadrezBruxo.AzulCaneta
-        FaixaDeComportamento.DESCONFIADA, FaixaDeComportamento.REBELDE -> CoresXadrezBruxo.Vermelho
+        FaixaDeComportamento.DESCONFIADA, FaixaDeComportamento.REBELDE -> CoresXadrezBruxo.VermelhoTexto
     }
 
 @Composable
