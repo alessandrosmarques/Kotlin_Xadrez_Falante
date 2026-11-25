@@ -145,7 +145,8 @@ A qualidade do lance usa o **CPL** (perda em centipeões em relação ao melhor 
 - **Obediência forçada** (nunca recusa): a peça tem o único lance legal da posição; ou é a única peça com lances legais; ou o jogador está em xeque e todos os lances que saem do xeque são dessa peça.
 - **Limite de frustração**: no máximo 1 recusa a cada 6 lances do jogador; nunca 2 recusas no mesmo lance.
 - **Determinismo**: o sorteio usa `Random(semente_partida xor hash(idPeça) xor ply)`. Tocar de novo a mesma peça no mesmo lance dá o mesmo resultado; desfazer e refazer também.
-- Efeito: a peça fica bloqueada **neste lance**; o jogador continua na vez e escolhe outra. A recusa não é um lance e não conta para relógio além do tempo gasto.
+- Efeito: o jogador continua na vez e escolhe outra peça **ou insiste**. A recusa não é um lance e não conta para relógio além do tempo gasto.
+- **Insistência** (24/11/2026, depois do teste do passo 43: a recusa sem saída desanimou o jogador): tocar de novo a peça que recusou é insistir. Ela cede depois de um número sorteado de insistências, de `insistencias.minima` a `insistencias.maxima` (1 a 3), o mesmo para a peça no lance (`Random(semente xor hash(id) xor ply)`, o número seguinte ao da recusa). Cedida, vai reclamando e, se jogar o lance, perde `ao_ceder` (−5) de confiança. Assim a recusa nunca impede a jogada que o jogador quer, mas tem custo.
 - Configuração de acessibilidade: “Recusas desligadas” (as peças só reclamam). Ver [riscos](riscos-questoes-abertas.md).
 
 ### 2.6 Simulação de balanceamento (passo 45)
@@ -230,8 +231,8 @@ A progressão de XP não mudou: os números de XP e a escada ficaram como estava
 - **Exército guardado.** É gravado na mesma transação de cada lance (RNF-10). Com a partida encerrada, vai já com a regressão entre partidas; desfazer o fim recalcula sem ela. O nível da dica é o do começo da partida.
 - **Desfazer e refazer.** Desfazer tira os registros dos lances desfeitos e os guarda. Refazer **o mesmo lance** no mesmo ponto devolve a análise, a dica e a recusa dele, e o estado volta a ser exatamente o de antes, sem analisar de novo. Outro lance esquece o que foi desfeito.
 - **Toque na peça.** O `PersonalidadeEmJogo.tocar` decide se a peça obedece, reclama ou recusa:
-  - a peça que já recusou neste lance recusa de novo (RF-25);
-  - na recusa, o tabuleiro solta a peça e a faixa avisa: "Galopante recusou. Escolha outra peça.";
+  - tocar de novo a peça que já recusou neste lance é insistir (`Registro.Insistencia`): ela recusa até o número sorteado (`DecisorDeObediencia.insistenciasParaCeder`) e então cede (`ReacaoAoToque.cedeu`), e a faixa avisa "Galopante cedeu, mas perde confiança se for."; o lance jogado por ela gera `EventoDeConfianca.CedeuAInsistencia`;
+  - na recusa, o tabuleiro solta a peça e a faixa avisa: "Galopante recusou. Insista ou escolha outra peça.";
   - a reclamação aparece como "Galopante resmunga, mas vai.".
 
   O balão, o painel e a moral na tela são do passo 43.

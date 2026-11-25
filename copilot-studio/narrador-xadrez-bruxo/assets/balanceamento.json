@@ -7,7 +7,7 @@
     "mistura_moral": 0.2,
     "faixas": { "leal": 70, "neutra": 40, "desconfiada": 30 },
     "chance_reclamar_desconfiada": 0.35,
-    "recusa": { "base": 0.2, "fator": 0.5, "intervalo_minimo_lances": 6 },
+    "recusa": { "base": 0.2, "fator": 0.5, "intervalo_minimo_lances": 6, "ao_ceder": -5 },
     "cpl": [
       { "ate": 10, "delta": 3, "rotulo": "excelente" },
       { "ate": 50, "delta": 1, "rotulo": "bom" },

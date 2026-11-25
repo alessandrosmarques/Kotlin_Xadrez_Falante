@@ -20,7 +20,8 @@
       "peso_da_moral": 0.2,
       "faixas": { "leal": 70, "neutra": 40, "desconfiada": 30 },
       "chance_de_reclamar_desconfiada": 0.35,
-      "recusa": { "base": 0.2, "fator": 0.5, "expoente": 2, "lances_entre_recusas": 6 },
+      "recusa": { "base": 0.2, "fator": 0.5, "expoente": 2, "lances_entre_recusas": 6,
+        "insistencias": { "minima": 1, "maxima": 3 }, "ao_ceder": -5 },
       "por_cpl": [
         { "ate": 10, "peca_movida": 3 },
         { "ate": 50, "peca_movida": 1 },

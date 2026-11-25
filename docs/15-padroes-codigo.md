@@ -134,7 +134,7 @@ fun decidirObediencia(personagem: Personagem, obrigada: Boolean, contexto: Conte
 - [ ] **Resposta imediata:** o toque responde em menos de 100 ms (destaque, vibração), mesmo que o motor ainda esteja pensando.
 - [ ] **Animações curtas** (≤ 250 ms), que podem ser reduzidas nas configurações.
 - [ ] **A UI nunca trava:** motor, CPL e banco de dados ficam fora da thread principal.
-- [ ] **Toda recusa é explicada:** balão da peça e aviso "escolha outra peça". O jogador nunca fica sem saber o que fazer.
+- [ ] **Toda recusa é explicada:** balão da peça e aviso "insista ou escolha outra peça". O jogador nunca fica sem saber o que fazer.
 - [ ] **O jogador nunca é punido por um toque errado:** toque inválido não faz nada nem mostra erro.
 - [ ] **A personalidade se lê sem números:** o rosto mostra o humor; os números ficam no painel (Q5).
 - [ ] **O texto cabe no balão** (duas linhas) e some sozinho num tempo proporcional ao tamanho.

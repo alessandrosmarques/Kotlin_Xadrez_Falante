@@ -327,7 +327,7 @@ class PartidaViewModel
             reacao?.let { quemNoPainel = estado.posicao.vez to it.quem }
             when (reacao?.obediencia) {
                 Obediencia.RECUSA -> {
-                    // O jogador continua na vez e escolhe outra peça (ADR-004): o tabuleiro solta esta
+                    // O jogador continua na vez (ADR-004): o tabuleiro solta esta; tocar de novo é insistir
                     aviso = AvisoDaPeca(nomeDe(reacao.quem), recusou = true)
                     // A recusa sempre fala (prioridade mais alta da fila, passo 49)
                     baloes.falar(SituacaoDaFala.RECUSA, reacao.quem, casa, estado)
@@ -338,7 +338,9 @@ class PartidaViewModel
                 }
 
                 Obediencia.RECLAMA -> {
-                    aviso = AvisoDaPeca(nomeDe(reacao.quem), recusou = false)
+                    aviso = AvisoDaPeca(nomeDe(reacao.quem), recusou = false, cedeu = reacao.cedeu)
+                    // A insistência que fez a peça ceder é registro da partida, como a recusa
+                    if (reacao.cedeu) gravar()
                     baloes.falar(SituacaoDaFala.RECLAMACAO, reacao.quem, casa, estado)
                 }
 

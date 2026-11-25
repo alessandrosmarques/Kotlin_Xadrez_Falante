@@ -15,6 +15,9 @@ sealed interface EventoDeConfianca {
         }
     }
 
+    /** A [peca] recusou, o jogador insistiu e ela cedeu: jogou contrariada (doc 05 §2.5). */
+    data class CedeuAInsistencia(val peca: IdPersonagem) : EventoDeConfianca
+
     /** O jogador seguiu a dica da peça [quemDeu]. */
     data class DicaSeguida(val quemDeu: IdPersonagem) : EventoDeConfianca
 
