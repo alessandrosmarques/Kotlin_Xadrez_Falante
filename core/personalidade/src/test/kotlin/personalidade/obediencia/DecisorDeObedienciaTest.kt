@@ -176,6 +176,23 @@ class DecisorDeObedienciaTest {
         (outraPeca == primeira) shouldBe false
     }
 
+    /** A peça que recusou cede depois de 1 a 3 insistências, sempre o mesmo número no lance. */
+    @Test
+    fun `deve sortear as insistencias para ceder na faixa e sempre iguais no lance`() {
+        val contextos = (0 until 600).map { livre(semente = 7L, ply = it) }
+
+        val numeros = contextos.map { decisor.insistenciasParaCeder(id("cavalo-g1"), it) }
+
+        contextos.map { decisor.insistenciasParaCeder(id("cavalo-g1"), it) } shouldBe numeros
+        numeros.toSet() shouldBe setOf(1, 2, 3)
+        // Uniforme: cada número sai em cerca de um terço dos lances
+        numeros
+            .groupingBy { it }
+            .eachCount()
+            .values
+            .forEach { (it / 600.0) shouldBe (1 / 3.0 plusOrMinus 0.07) }
+    }
+
     @Test
     fun `nao deve recusar de novo antes de 6 lances do jogador nem duas vezes no mesmo lance`() {
         fun recusas(desde: Int?) =

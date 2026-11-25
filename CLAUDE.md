@@ -16,7 +16,7 @@ Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **F
 - Papéis da equipe de agentes: [docs/12-equipe.md](docs/12-equipe.md)
 
 ## Regras invioláveis
-1. **Regras FIDE nunca são alteradas.** A personalidade só decide falas, dicas e recusa; a recusa obriga a escolher outra peça e nunca acontece quando a peça é obrigada (ADR-003, ADR-004).
+1. **Regras FIDE nunca são alteradas.** A personalidade só decide falas, dicas e recusa; a recusa obriga a escolher outra peça ou insistir (a peça cede depois de 1 a 3 toques e perde confiança, doc 05 §2.5) e nunca acontece quando a peça é obrigada (ADR-003, ADR-004).
 2. `:core:regras` e `:core:personalidade` são **Kotlin/JVM puro**, sem Android, determinísticos com semente e cobertos por testes.
 3. Números de balanceamento ficam em `balanceamento.json`, não espalhados no código.
 4. Nenhum texto fixo no código: UI em `strings.xml`, falas no banco JSON (doc 06).

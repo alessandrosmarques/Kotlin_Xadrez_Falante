@@ -70,6 +70,10 @@ class ModeloDeConfianca(private val regras: RegrasDeConfianca) {
                 vivas.keys.associateWith { faixa.demais } + (evento.peca to faixa.pecaMovida)
             }
 
+            is EventoDeConfianca.CedeuAInsistencia -> {
+                mapOf(evento.peca to regras.recusa.aoCeder)
+            }
+
             is EventoDeConfianca.DicaSeguida -> {
                 mapOf(evento.quemDeu to regras.dica.seguida)
             }

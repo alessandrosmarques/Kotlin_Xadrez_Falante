@@ -36,7 +36,7 @@ A coluna *Módulo* aponta para [04-arquitetura.md](04-arquitetura.md).
 | RF-22 | A moral do exército é calculada a partir das confianças e contagia cada peça (confiança efetiva). | M | `:core:personalidade` |
 | RF-23 | Peça com confiança efetiva baixa reclama ao ser movida, mas obedece. | M | `:core:personalidade`, `:core:dialogo` |
 | RF-24 | Peça com confiança efetiva muito baixa pode **recusar** o lance; o jogador continua na vez e escolhe outra peça. A recusa nunca ocorre se a peça for obrigada (único lance legal ou única peça com lances legais). | M | `:core:personalidade` |
-| RF-25 | A decisão de recusa é determinística por peça e por lance (tocar de novo não muda o resultado). | M | `:core:personalidade` |
+| RF-25 | A decisão de recusa é determinística por peça e por lance. Tocar de novo a peça que recusou é insistir: ela cede depois de 1 a 3 insistências (número sorteado, também determinístico) e perde confiança se jogar (doc 05 §2.5). | M | `:core:personalidade` |
 | RF-26 | Sabedoria em 5 níveis derivada do XP; o nível define o alcance da dica (só o próprio movimento → táticas do adversário e plano). | M | `:core:personalidade`, `:core:motor` |
 | RF-27 | A peça ganha XP ao jogar, capturar, dar xeque, sobreviver, ter conselho seguido e também ao ser capturada. | M | `:core:personalidade` |
 | RF-28 | Ao fim da partida, tela de resumo: variação de confiança, moral e XP por peça, níveis conquistados. | M | `:feature:partida` |

@@ -62,6 +62,15 @@ sealed interface Registro {
         override val ply: Int,
         val quem: IdPersonagem,
     ) : Registro
+
+    /**
+     * O jogador tocou de novo a peça [quem], que recusou no [ply]: insistiu. Com insistências
+     * suficientes ela cede; se jogar o lance, perde confiança (doc 05 §2.5).
+     */
+    data class Insistencia(
+        override val ply: Int,
+        val quem: IdPersonagem,
+    ) : Registro
 }
 
 /**
@@ -128,6 +137,10 @@ class ModeloDaPartida(private val balanceamento: BalanceamentoDaPersonalidade) {
                     eventos += evento
                 }
                 val quem = caminho.identidades[ply][lance.origem]?.personagem
+                // A peça que recusou só joga neste lance se cedeu à insistência
+                if (doPly.any { it is Registro.Recusa && it.quem == quem }) {
+                    eventos += EventoDeConfianca.CedeuAInsistencia(requireNotNull(quem))
+                }
                 val analise = doPly.filterIsInstance<Registro.LanceAnalisado>().lastOrNull()
                 if (quem != null && analise != null) eventos += EventoDeConfianca.LanceAvaliado(quem, analise.cpl)
             }

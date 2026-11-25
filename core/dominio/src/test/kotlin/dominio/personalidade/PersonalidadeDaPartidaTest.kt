@@ -52,13 +52,14 @@ class PersonalidadeDaPartidaTest {
     private fun exercito(confianca: Int) =
         ExercitoSalvo(ConfiancaDoExercito(IdPersonagem.TODOS.associateWith { confianca }), XpDoExercito.novo())
 
-    /** Uma partida local com análise, dica e recusa nos dois lados. */
+    /** Uma partida local com análise, dica, recusa e insistência nos dois lados. */
     private fun comRegistros(lances: List<Lance>): PersonalidadeDaPartida =
         emJogo
             .nova(ModoDePartida.DoisJogadores, emJogo.exercitoNovo())
             .registrar(Cor.BRANCA, Registro.LanceAnalisado(0, 30, 20))
             .registrar(Cor.PRETA, Registro.LanceAnalisado(1, 10, -400))
             .registrar(Cor.BRANCA, Registro.Recusa(2, id("bispo-c1")))
+            .registrar(Cor.BRANCA, Registro.Insistencia(2, id("bispo-c1")))
             .registrar(Cor.BRANCA, Registro.DicaMostrada(2, id("dama-d1"), lances[2].uci))
             .registrar(Cor.BRANCA, Registro.LanceAnalisado(2, 40, 40))
             .registrar(Cor.PRETA, Registro.LanceAnalisado(3, 0, -30))
@@ -139,25 +140,92 @@ class PersonalidadeDaPartidaTest {
     }
 
     @Test
-    fun `deve recusar de novo a mesma peca no mesmo lance e nunca a obrigada`() {
+    fun `deve recusar enquanto o jogador insiste e ceder no numero sorteado`() {
         val inicio = partida(semente = 11L)
         val rebelde = emJogo.nova(ModoDePartida.ContraIa(1, Cor.PRETA), exercito(0))
 
-        // Toca peças até uma recusar (com confiança 0, 60% de chance cada)
+        // Toca peças até uma recusar (com confiança 0, 70% de chance cada)
         val (recusou, depois) =
             IdPersonagem.TODOS.firstNotNullOf { quem ->
                 val reacao = emJogo.tocar(rebelde, inicio, quem.casaInicial(Cor.BRANCA))
                 reacao?.takeIf { it.obediencia == Obediencia.RECUSA }?.let { quem to it.personalidade }
             }
 
-        // Então: a mesma peça recusa de novo; outra, no mesmo lance, não pode (limite de frustração)
-        emJogo.tocar(depois, inicio, recusou.casaInicial(Cor.BRANCA))?.obediencia shouldBe Obediencia.RECUSA
+        // Outra peça, no mesmo lance, não pode recusar (limite de frustração)
         val outra = IdPersonagem.TODOS.first { it != recusou }
         emJogo.tocar(depois, inicio, outra.casaInicial(Cor.BRANCA))?.obediencia shouldBe Obediencia.RECLAMA
-        depois.lado(Cor.BRANCA)?.registros shouldBe listOf(Registro.Recusa(0, recusou))
+        // Insiste até ceder: de 1 a 3 insistências (balanceamento.json), recusando antes disso
+        var atual = depois
+        var insistencias = 0
+        while (true) {
+            val reacao = requireNotNull(emJogo.tocar(atual, inicio, recusou.casaInicial(Cor.BRANCA)))
+            atual = reacao.personalidade
+            insistencias++
+            if (reacao.cedeu) {
+                reacao.obediencia shouldBe Obediencia.RECLAMA
+                break
+            }
+            reacao.obediencia shouldBe Obediencia.RECUSA
+        }
+        (insistencias in 1..3) shouldBe true
+        atual.lado(Cor.BRANCA)?.registros shouldBe
+            listOf(Registro.Recusa(0, recusou)) + List(insistencias) { Registro.Insistencia(0, recusou) }
+        // Cedida, segue cedida no lance, sem contar mais insistências
+        val outraVez = requireNotNull(emJogo.tocar(atual, inicio, recusou.casaInicial(Cor.BRANCA)))
+        outraVez.cedeu shouldBe true
+        outraVez.personalidade shouldBe atual
         // Peça do adversário ou casa vazia: sem reação
         emJogo.tocar(depois, inicio, casa("e7")).shouldBeNull()
         emJogo.tocar(depois, inicio, casa("e4")).shouldBeNull()
+    }
+
+    @Test
+    fun `deve sortear sempre o mesmo numero de insistencias para a peca no lance`() {
+        val rebelde = emJogo.nova(ModoDePartida.ContraIa(1, Cor.PRETA), exercito(0))
+        val numeros =
+            (0L until 200L).mapNotNull { semente ->
+                val inicio = partida(semente = semente)
+                val recusa = emJogo.tocar(rebelde, inicio, casa("e2"))?.takeIf { it.obediencia == Obediencia.RECUSA }
+                recusa?.let { insistirAteCeder(it.personalidade, inicio, casa("e2")) }?.also { n ->
+                    // De novo, do zero: o mesmo número
+                    insistirAteCeder(recusa.personalidade, inicio, casa("e2")) shouldBe n
+                }
+            }
+
+        numeros.toSet() shouldBe setOf(1, 2, 3)
+    }
+
+    @Test
+    fun `deve tirar confianca da peca que cedeu e jogou o lance`() {
+        val (semente, recusa) =
+            (0L until 200L).firstNotNullOf { semente ->
+                val rebelde = emJogo.nova(ModoDePartida.ContraIa(1, Cor.PRETA), exercito(20))
+                emJogo
+                    .tocar(rebelde, partida(semente = semente), casa("e2"))
+                    ?.takeIf { it.obediencia == Obediencia.RECUSA }
+                    ?.let { semente to it.personalidade }
+            }
+        val jogou = partida("e2e4", semente = semente)
+        val outraJogou = partida("d2d4", semente = semente)
+
+        val peao = id("peao-e2")
+        // O peão que cedeu e foi perde 5 (ao_ceder); se outra peça jogou, ele não muda
+        emJogo.estado(recusa, Cor.BRANCA, jogou)?.confianca?.de(peao) shouldBe 15
+        emJogo.estado(recusa, Cor.BRANCA, outraJogou)?.confianca?.de(peao) shouldBe 20
+    }
+
+    private fun insistirAteCeder(
+        personalidade: PersonalidadeDaPartida,
+        partida: EstadoPartida,
+        casa: Casa,
+    ): Int {
+        var atual = personalidade
+        repeat(10) { vez ->
+            val reacao = requireNotNull(emJogo.tocar(atual, partida, casa))
+            if (reacao.cedeu) return vez + 1
+            atual = reacao.personalidade
+        }
+        error("a peça não cedeu em 10 insistências")
     }
 
     @Test

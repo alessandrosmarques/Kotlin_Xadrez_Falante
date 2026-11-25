@@ -188,6 +188,37 @@ class PartidaViewModelPersonalidadeTest {
     }
 
     @Test
+    fun `deve ceder a peca que recusou quando o jogador insiste`() {
+        // Dado: uma peça recusou
+        repositorio.exercitoGuardado = exercito(0)
+        val viewModel = novoViewModel()
+        val recusou =
+            IdPersonagem.TODOS.first { quem ->
+                viewModel.processar(PartidaIntent.SelecionarPeca(quem.casaInicial(Cor.BRANCA)))
+                val aviso = viewModel.uiState.value.aviso
+                if (aviso?.recusou != true) viewModel.processar(PartidaIntent.SelecionarPeca(null))
+                aviso?.recusou == true
+            }
+
+        // Quando: o jogador toca nela de novo até ela ceder (de 1 a 3 vezes)
+        val toques =
+            (1..3).first {
+                viewModel.processar(PartidaIntent.SelecionarPeca(recusou.casaInicial(Cor.BRANCA)))
+                viewModel.uiState.value.aviso
+                    ?.cedeu == true
+            }
+
+        // Então: ela vai, reclamando, e cada insistência fica gravada
+        viewModel.uiState.value.aviso
+            ?.recusou shouldBe false
+        viewModel.uiState.value.chaveDaSelecao shouldBe toques
+        gravada.personalidade
+            ?.lados
+            ?.single()
+            ?.registros shouldBe listOf(Registro.Recusa(0, recusou)) + List(toques) { Registro.Insistencia(0, recusou) }
+    }
+
+    @Test
     fun `deve retomar a partida com a mesma personalidade`() {
         val viewModel = novoViewModel()
         viewModel.jogar("e2e4")

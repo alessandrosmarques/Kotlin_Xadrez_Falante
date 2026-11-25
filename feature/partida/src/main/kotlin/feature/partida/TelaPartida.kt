@@ -296,6 +296,7 @@ private fun FaixaDaDica(estado: PartidaUiState) {
             aviso?.recusou == true -> stringResource(R.string.partida_peca_recusou, aviso.quem)
             estado.buscandoDica -> stringResource(R.string.partida_dica_pensando)
             estado.dica != null -> textoDaDica(estado.dica)
+            aviso?.cedeu == true -> stringResource(R.string.partida_peca_cedeu, aviso.quem)
             aviso != null -> stringResource(R.string.partida_peca_reclamou, aviso.quem)
             else -> return
         }

@@ -126,6 +126,21 @@ class DecisorDeObediencia(private val regras: RegrasDeConfianca) {
     }
 
     /**
+     * Quantas insistências a peça [id], que recusou no [contexto], aguenta antes de ceder (doc 05
+     * §2.5): sorteado de `insistencias.minima` a `insistencias.maxima`, sempre o mesmo para a peça
+     * no lance (desfazer e refazer não muda).
+     */
+    fun insistenciasParaCeder(
+        id: IdPersonagem,
+        contexto: ContextoDoToque,
+    ): Int {
+        val sorteio = Random(contexto.semente xor id.codigo.hashCode().toLong() xor contexto.ply.toLong())
+        // O primeiro número da sequência é o da recusa; o seguinte, o das insistências
+        sorteio.nextDouble()
+        return sorteio.nextInt(regras.recusa.insistenciasMinimas, regras.recusa.insistenciasMaximas + 1)
+    }
+
+    /**
      * Chance de recusa da peça rebelde (doc 05 §2.5): `p = fator × ((limiar − ce) / limiar)^expoente + base`,
      * com o limiar no início da faixa desconfiada. Zero fora da faixa rebelde.
      */

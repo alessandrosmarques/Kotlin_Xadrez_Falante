@@ -13,6 +13,18 @@ internal val PESOS =
         TipoPeca.REI to 6,
     )
 
+/** A recusa e a insistência do doc 05 §2.5. */
+internal val RECUSA_DO_DOC05 =
+    RegrasDeRecusa(
+        base = 0.2,
+        fator = 0.5,
+        expoente = 2.0,
+        lancesEntreRecusas = 6,
+        insistenciasMinimas = 1,
+        insistenciasMaximas = 3,
+        aoCeder = -5,
+    )
+
 /** As regras de confiança do doc 05 §2, como estão no `balanceamento.json` do app. */
 internal fun regrasDeConfiancaDoDoc05() =
     RegrasDeConfianca(
@@ -24,7 +36,7 @@ internal fun regrasDeConfiancaDoDoc05() =
         pesoDaMoral = 0.2,
         faixas = FaixasDeConfianca(leal = 70, neutra = 40, desconfiada = 30),
         chanceDeReclamar = 0.35,
-        recusa = RegrasDeRecusa(base = 0.2, fator = 0.5, expoente = 2.0, lancesEntreRecusas = 6),
+        recusa = RECUSA_DO_DOC05,
         porCpl =
             listOf(
                 FaixaDeCpl(10, 3),

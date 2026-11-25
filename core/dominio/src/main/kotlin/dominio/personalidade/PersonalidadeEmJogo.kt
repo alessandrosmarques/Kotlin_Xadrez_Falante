@@ -20,12 +20,16 @@ import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 /**
  * O que a peça tocada fez (passo 42).
  *
- * @property personalidade a personalidade depois do toque (com a recusa registrada, se houve).
+ * @property personalidade a personalidade depois do toque (com a recusa ou a insistência
+ *   registrada, se houve).
+ * @property cedeu a peça tinha recusado e cedeu à insistência: vai, reclamando, e perde confiança
+ *   se jogar.
  */
 data class ReacaoAoToque(
     val quem: IdPersonagem,
     val obediencia: Obediencia,
     val personalidade: PersonalidadeDaPartida,
+    val cedeu: Boolean = false,
 )
 
 /**
@@ -112,9 +116,10 @@ class PersonalidadeEmJogo(balanceamento: BalanceamentoDaPersonalidade) {
     }
 
     /**
-     * O jogador tocou na peça da [casa], na vez dela (passos 39 e 42). A peça que já recusou neste
-     * lance recusa de novo (RF-25); as outras decidem pela confiança efetiva, com a obediência
-     * forçada e o limite de frustração. `null` se a peça não tem personalidade.
+     * O jogador tocou na peça da [casa], na vez dela (passos 39 e 42). Tocar de novo a peça que já
+     * recusou neste lance é insistir: ela recusa até o número sorteado de insistências e então
+     * cede ([insistir]). As outras decidem pela confiança efetiva, com a obediência forçada e o
+     * limite de frustração. `null` se a peça não tem personalidade.
      *
      * @param recusasLigadas falso com "Recusas desligadas" (Q3): a peça só reclama.
      */
@@ -133,12 +138,12 @@ class PersonalidadeEmJogo(balanceamento: BalanceamentoDaPersonalidade) {
                 ?.personagem
         if (lado == null || quem == null || partida.acabou) return null
         val ply = partida.lances.size
-        if (lado.registros.any { it is Registro.Recusa && it.ply == ply && it.quem == quem }) {
-            return ReacaoAoToque(quem, Obediencia.RECUSA, personalidade)
-        }
-        val estado = requireNotNull(estado(personalidade, vez, partida))
         val contexto =
             ContextoDoToque(partida.semente, ply, modelo.lancesDesdeAUltimaRecusa(lado.registros, ply), recusasLigadas)
+        if (lado.registros.any { it is Registro.Recusa && it.ply == ply && it.quem == quem }) {
+            return insistir(personalidade, vez, quem, contexto)
+        }
+        val estado = requireNotNull(estado(personalidade, vez, partida))
         val decisao =
             decisor.decidir(
                 quem,
@@ -155,5 +160,30 @@ class PersonalidadeEmJogo(balanceamento: BalanceamentoDaPersonalidade) {
                 personalidade
             }
         return ReacaoAoToque(quem, decisao, depois)
+    }
+
+    /**
+     * Mais um toque na peça [quem], que recusou neste lance (doc 05 §2.5): conta a insistência e,
+     * ao chegar no número sorteado, a peça cede e vai reclamando. Depois de ceder, segue cedida no
+     * lance, sem contar mais nada.
+     */
+    private fun insistir(
+        personalidade: PersonalidadeDaPartida,
+        vez: Cor,
+        quem: IdPersonagem,
+        contexto: ContextoDoToque,
+    ): ReacaoAoToque {
+        val antes =
+            requireNotNull(personalidade.lado(vez)).registros.count {
+                it is Registro.Insistencia && it.ply == contexto.ply && it.quem == quem
+            }
+        val precisa = decisor.insistenciasParaCeder(quem, contexto)
+        if (antes >= precisa) return ReacaoAoToque(quem, Obediencia.RECLAMA, personalidade, cedeu = true)
+        val depois = personalidade.registrar(vez, Registro.Insistencia(contexto.ply, quem))
+        return if (antes + 1 >= precisa) {
+            ReacaoAoToque(quem, Obediencia.RECLAMA, depois, cedeu = true)
+        } else {
+            ReacaoAoToque(quem, Obediencia.RECUSA, depois)
+        }
     }
 }

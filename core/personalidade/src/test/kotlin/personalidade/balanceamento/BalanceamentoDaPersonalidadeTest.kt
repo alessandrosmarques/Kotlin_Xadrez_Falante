@@ -87,10 +87,13 @@ class BalanceamentoDaPersonalidadeTest {
                     )
                 },
             "confianca.chance_de_reclamar_desconfiada" to { regrasDeConfiancaDoDoc05().copy(chanceDeReclamar = 1.5) },
-            "confianca.recusa.base" to { RegrasDeRecusa(-0.1, 0.5, 2.0, 3) },
-            "confianca.recusa.fator" to { RegrasDeRecusa(0.6, 0.5, 2.0, 3) },
-            "confianca.recusa.expoente" to { RegrasDeRecusa(0.1, 0.5, 0.0, 3) },
-            "confianca.recusa.lances_entre_recusas" to { RegrasDeRecusa(0.1, 0.5, 2.0, 0) },
+            "confianca.recusa.base" to { RegrasDeRecusa(-0.1, 0.5, 2.0, 3, 1, 3, -5) },
+            "confianca.recusa.fator" to { RegrasDeRecusa(0.6, 0.5, 2.0, 3, 1, 3, -5) },
+            "confianca.recusa.expoente" to { RegrasDeRecusa(0.1, 0.5, 0.0, 3, 1, 3, -5) },
+            "confianca.recusa.lances_entre_recusas" to { RegrasDeRecusa(0.1, 0.5, 2.0, 0, 1, 3, -5) },
+            "confianca.recusa.insistencias" to { RegrasDeRecusa(0.1, 0.5, 2.0, 3, 0, 3, -5) },
+            "confianca.recusa.insistencias" to { RegrasDeRecusa(0.1, 0.5, 2.0, 3, 4, 3, -5) },
+            "confianca.recusa.ao_ceder" to { RegrasDeRecusa(0.1, 0.5, 2.0, 3, 1, 3, 5) },
             "confianca.por_cpl" to { regrasDeConfiancaDoDoc05().copy(porCpl = listOf(FaixaDeCpl(null, -10))) },
             "confianca.por_cpl" to
                 { regrasDeConfiancaDoDoc05().copy(porCpl = listOf(FaixaDeCpl(10, 3), FaixaDeCpl(50, 1))) },

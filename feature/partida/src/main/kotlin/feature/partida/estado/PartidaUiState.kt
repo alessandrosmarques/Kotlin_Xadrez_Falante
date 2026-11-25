@@ -26,10 +26,12 @@ data class TempoNaTela(
  * A peça tocada reclamou ([recusou] falso: ela vai) ou recusou o lance (passo 42).
  *
  * @property quem o nome do personagem.
+ * @property cedeu ela tinha recusado e cedeu à insistência do jogador: vai, mas perde confiança.
  */
 data class AvisoDaPeca(
     val quem: String,
     val recusou: Boolean,
+    val cedeu: Boolean = false,
 )
 
 /**

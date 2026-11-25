@@ -91,7 +91,10 @@ def narrar_partida(partida: dict, exercitos: dict, bal: dict, semente_cli: int |
             contagem[lado]["recusas"] += 1
             lances_desde_recusa[lado] = 0
             linhas.append("- 🚫 " + falas.dizer(eu.personagens[pid], "recusa", destino=destino_txt))
-            linhas.append("  - _No app, o jogador teria que escolher outra peça. Aqui a partida real segue._")
+            # Na partida real a peça jogou: no app, é o jogador que insistiu até ela ceder (doc 05 §2.5)
+            eu.ajustar(pid, cfg["recusa"]["ao_ceder"])
+            linhas.append("  - _O jogador insistiu e a peça cedeu, contrariada: perde confiança "
+                          f"({cfg['recusa']['ao_ceder']})._")
         elif decisao == "reclama":
             contagem[lado]["reclamações"] += 1
             linhas.append("- 😒 " + falas.dizer(eu.personagens[pid], "reclamacao", destino=destino_txt))

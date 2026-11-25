@@ -59,7 +59,7 @@ data class RegrasDeConfianca(
         val amplitude = maxima - minima
         val variacoes =
             porCpl.flatMap { listOf(it.pecaMovida, it.demais) } + dica.todas() + sacrificioAToa.todas() +
-                fimDaPartida.todas() + sacrificioComProposito
+                fimDaPartida.todas() + sacrificioComProposito + recusa.aoCeder
         exigir(variacoes.all { it in -amplitude..amplitude }, "confianca") {
             "variação maior que a escala inteira ($amplitude pontos): ${variacoes.filter {
                 it !in -amplitude..amplitude
@@ -104,12 +104,18 @@ data class FaixasDeConfianca(
  * com o limiar no início da faixa desconfiada.
  *
  * @property lancesEntreRecusas no máximo uma recusa a cada tantos lances do jogador.
+ * @property insistenciasMinimas o jogador que toca de novo a peça que recusou insiste; ela cede
+ *   depois de um número sorteado de insistências, de [insistenciasMinimas] a [insistenciasMaximas].
+ * @property aoCeder variação da confiança da peça que cedeu e jogou o lance.
  */
 data class RegrasDeRecusa(
     val base: Double,
     val fator: Double,
     val expoente: Double,
     val lancesEntreRecusas: Int,
+    val insistenciasMinimas: Int,
+    val insistenciasMaximas: Int,
+    val aoCeder: Int,
 ) {
     init {
         exigir(base in FRACAO, "confianca.recusa.base") { "fora de 0..1: $base" }
@@ -120,6 +126,10 @@ data class RegrasDeRecusa(
         exigir(lancesEntreRecusas >= 1, "confianca.recusa.lances_entre_recusas") {
             "precisa ser ao menos 1: $lancesEntreRecusas"
         }
+        exigir(insistenciasMinimas in 1..insistenciasMaximas, "confianca.recusa.insistencias") {
+            "use 1 ≤ minima ≤ maxima (minima $insistenciasMinimas, maxima $insistenciasMaximas)"
+        }
+        exigir(aoCeder <= 0, "confianca.recusa.ao_ceder") { "ceder não aumenta a confiança: $aoCeder" }
     }
 }
 

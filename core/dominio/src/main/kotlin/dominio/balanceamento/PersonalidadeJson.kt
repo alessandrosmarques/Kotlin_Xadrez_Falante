@@ -69,7 +69,7 @@ internal data class ConfiancaJson(
             pesoDaMoral = pesoDaMoral,
             faixas = FaixasDeConfianca(faixas.leal, faixas.neutra, faixas.desconfiada),
             chanceDeReclamar = chanceDeReclamar,
-            recusa = RegrasDeRecusa(recusa.base, recusa.fator, recusa.expoente, recusa.lancesEntreRecusas),
+            recusa = recusa.converter(),
             porCpl = porCpl.map { FaixaDeCpl(it.ate, it.pecaMovida, it.demais) },
             dica =
                 VariacoesDaDica(
@@ -112,6 +112,17 @@ internal data class RecusaJson(
     val fator: Double,
     val expoente: Double,
     @SerialName("lances_entre_recusas") val lancesEntreRecusas: Int,
+    val insistencias: InsistenciasJson,
+    @SerialName("ao_ceder") val aoCeder: Int,
+) {
+    fun converter() =
+        RegrasDeRecusa(base, fator, expoente, lancesEntreRecusas, insistencias.minima, insistencias.maxima, aoCeder)
+}
+
+@Serializable
+internal data class InsistenciasJson(
+    val minima: Int,
+    val maxima: Int,
 )
 
 @Serializable

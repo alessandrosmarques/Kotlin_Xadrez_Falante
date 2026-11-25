@@ -95,6 +95,10 @@ object FormatoDaPersonalidade {
             is Registro.Recusa -> {
                 RegistroJson(TIPO_RECUSA, registro.ply, quem = registro.quem.codigo)
             }
+
+            is Registro.Insistencia -> {
+                RegistroJson(TIPO_INSISTENCIA, registro.ply, quem = registro.quem.codigo)
+            }
         }
 
     private fun registroDoJson(registro: RegistroJson): Registro =
@@ -123,6 +127,10 @@ object FormatoDaPersonalidade {
                 Registro.Recusa(registro.ply, personagem(requireNotNull(registro.quem)))
             }
 
+            TIPO_INSISTENCIA -> {
+                Registro.Insistencia(registro.ply, personagem(requireNotNull(registro.quem)))
+            }
+
             else -> {
                 throw IllegalArgumentException("registro desconhecido: ${registro.tipo}")
             }
@@ -146,6 +154,7 @@ object FormatoDaPersonalidade {
     private const val TIPO_DICA = "dica"
     private const val TIPO_DICA_AVALIADA = "dica_avaliada"
     private const val TIPO_RECUSA = "recusa"
+    private const val TIPO_INSISTENCIA = "insistencia"
 }
 
 @Serializable
