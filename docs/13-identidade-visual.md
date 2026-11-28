@@ -16,6 +16,7 @@ A imagem [`visual/wireframe-tabuleiro.jpg`](visual/wireframe-tabuleiro.jpg) é a
 | `wireframe-partida.html` / `.jpg` | Wireframe da **tela de partida** (celular 1080×2400). Ver seção abaixo. |
 | `renderizar.ps1` | Gera o JPG a partir do HTML com o Chrome headless e `System.Drawing` (sem dependências). Aceita `-Html`, `-Jpg`, `-Largura` e `-Altura`. |
 | `comparacao-fontes.jpg` | Comparação das fontes candidatas (Patrick Hand, Kalam, Shantell Sans, Caveat). |
+| `icone/` | Ícone do app (peão bruxo, aprovado em 28/11/2026): `gerar_icone.py` gera os VectorDrawables do ícone adaptável e o `icone-play.svg` da ficha da Play. Ver "Ícone do app". |
 | `capturas/` | Capturas do app no emulador, usadas como evidência dos passos (ex.: `passo05-menu.png`). |
 | `rascunho-v1-glifos.jpg` | Primeiro rascunho (glifos Unicode, visual genérico). Rejeitado; mantido só como histórico. |
 | `rascunho-v2-retangular.jpg` | Segunda versão: mesmo estilo, mas com o tabuleiro alongado (parecia retangular). Substituída em 02/11/2026; mantida como histórico. |
@@ -201,6 +202,14 @@ O desenho de `visual/pecas.js` foi portado para `core/ui/src/main/kotlin/ui/peca
 - **Contraste:** texto colorido nos tons da paleta acima.
 - **Fonte grande:** as telas que rolam seguem a fonte do sistema inteira, e os botões quebram a linha em vez de cortar. A tela da partida não rola, porque rolar brigaria com o arrasto das peças. Nela, a fileira de ações e o painel da peça seguem a fonte até 130 % (`FonteLimitada`), e o texto dos botões ainda encolhe para caber. Capturas a 200 %: `painel-da-peca-fonte-200.png` e `tela-do-exercito-fonte-200.png`.
 - **Exceção aceita:** as casas do tabuleiro têm uns 40 dp num celular de 411 dp, abaixo dos 48 dp do Accessibility Scanner. Oito casas de 48 dp mais as margens não cabem na largura de um celular. O tabuleiro também aceita arrastar.
+
+### Ícone do app
+Aprovado pelo responsável em 28/11/2026 (opção A de três): o **peão bruxo**, peão branco sorridente com os braços para cima e o chapéu da skin Bruxaria, sobre um canto de tabuleiro 2×2 nas cores das casas. Um personagem só lê melhor no tamanho da tela inicial, e o chapéu diz "bruxo".
+- **Ícone adaptável** (`minSdk` 26, sem PNG por densidade): `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` com `drawable/ic_launcher_fundo.xml`, `ic_launcher_frente.xml` e `ic_launcher_monocromatico.xml` (ícones temáticos do Android 13+: só traço e pupilas).
+- **Fonte única:** `docs/visual/icone/gerar_icone.py` (Python, biblioteca padrão), com as formas do `pecas.js` e o chapéu do `DesenhoPeca`. Mudou o peão ou o chapéu? Rode `python docsisual\icone\gerar_icone.py` e confira no emulador. Não edite os XML à mão.
+- **Enquadramento:** o rosto no centro e o topo do chapéu com folga, porque o launcher recorta além do miolo de 72 de 108; a base some no recorte redondo.
+- **Sombreado sem gradiente:** a cor clara inteira e a sombra num grupo recortado a 60 % da largura. Com gradiente (`<aapt:attr>`), o launcher do emulador deixou de desenhar o contorno.
+- **Play:** `docs/visual/icone/icone-play.svg` (512 px, quadro inteiro); o PNG da ficha sai dele no passo 60. Captura no launcher: `capturas/icone-launcher.png`.
 
 ### Falas
 Balões brancos com contorno de tinta, fonte manuscrita, no máximo duas linhas curtas. Exemplos usados no wireframe (ainda não estão no banco de falas):

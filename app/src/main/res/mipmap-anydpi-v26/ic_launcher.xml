@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone do app: o peão bruxo sobre um canto de tabuleiro (docs/visual/icone/gerar_icone.py).
+     O monocromático é o dos ícones temáticos do Android 13+. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_fundo" />
+    <foreground android:drawable="@drawable/ic_launcher_frente" />
+    <monochrome android:drawable="@drawable/ic_launcher_monocromatico" />
+</adaptive-icon>
