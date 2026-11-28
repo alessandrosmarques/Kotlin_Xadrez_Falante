@@ -232,7 +232,7 @@ A progressão de XP não mudou: os números de XP e a escada ficaram como estava
 - **Desfazer e refazer.** Desfazer tira os registros dos lances desfeitos e os guarda. Refazer **o mesmo lance** no mesmo ponto devolve a análise, a dica e a recusa dele, e o estado volta a ser exatamente o de antes, sem analisar de novo. Outro lance esquece o que foi desfeito.
 - **Toque na peça.** O `PersonalidadeEmJogo.tocar` decide se a peça obedece, reclama ou recusa:
   - tocar de novo a peça que já recusou neste lance é insistir (`Registro.Insistencia`): ela recusa até o número sorteado (`DecisorDeObediencia.insistenciasParaCeder`) e então cede (`ReacaoAoToque.cedeu`), e a faixa avisa "Galopante cedeu, mas perde confiança se for."; o lance jogado por ela gera `EventoDeConfianca.CedeuAInsistencia`;
-  - na recusa, o tabuleiro solta a peça e a faixa avisa: "Galopante recusou. Insista ou escolha outra peça.";
+  - na recusa, o tabuleiro solta a peça e a faixa avisa só "Galopante recusou.": que dá para insistir o jogador descobre sozinho (decisão do responsável depois do teste no celular, 28/11/2026);
   - a reclamação aparece como "Galopante resmunga, mas vai.".
 
   O balão, o painel e a moral na tela são do passo 43.

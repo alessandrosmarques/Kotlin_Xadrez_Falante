@@ -67,6 +67,7 @@ Banco `xadrezbruxo.db` (`BancoXadrezBruxo`, versão 3 desde o passo 33) com a ta
 
 | Chave | Configuração | Padrão |
 |---|---|---|
+| `baloesDeFala` | balões de fala das peças (desligado, elas não falam; recusa e dica seguem na faixa) | ligado |
 | `frequenciaFalas` | frequência das falas: `pouca`, `normal` ou `muita` | `normal` |
 | `audioDasFalas` | áudio das falas | desligado |
 | `recusasAtivas` | as peças podem recusar | ligado |
@@ -75,7 +76,7 @@ Banco `xadrezbruxo.db` (`BancoXadrezBruxo`, versão 3 desde o passo 33) com a ta
 
 Também ficam no DataStore `guiaVisto` e `perfilAtivo`.
 
-- **Na partida:** valem a partir da partida aberta depois da mudança, pelo `PartidaViewModel`. A frequência e o áudio vão para os balões, as recusas para o toque na peça e as animações para o tabuleiro.
+- **Na partida:** valem a partir da partida aberta depois da mudança, pelo `PartidaViewModel`. Os balões ligados, a frequência e o áudio vão para os balões, as recusas para o toque na peça e as animações para o tabuleiro.
 - **Tela:** "Configurações e créditos" no menu. Os créditos citam a GPLv3 do jogo, o Stockfish 15.1 (GPLv3), as fontes Kalam e Shantell Sans (OFL 1.1), as bibliotecas (Apache 2.0) e o endereço do código.
 - **Tema:** sem escolha de tema na v1; o tabuleiro fica nas cores padrão (decisão do passo 56).
 - **Teste de persistência:** `RepositorioDeConfiguracoesDataStoreTest` reabre o arquivo com outro DataStore, como faz o app reiniciado.

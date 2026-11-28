@@ -50,6 +50,7 @@ class RepositorioDeConfiguracoesDataStoreTest {
                 Configuracoes(
                     guiaVisto = true,
                     perfilAtivo = 3L,
+                    baloesDeFala = false,
                     frequenciaDeFalas = FrequenciaDeFalas.POUCA,
                     audioDasFalas = true,
                     recusasLigadas = false,

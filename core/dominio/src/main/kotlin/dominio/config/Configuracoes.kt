@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.Flow
  *
  * @property guiaVisto a primeira partida guiada já foi vista ou pulada (passo 52).
  * @property perfilAtivo o perfil que joga agora (passo 53).
+ * @property baloesDeFala mostrar os balões de fala das peças; desligado, elas ficam caladas (a
+ *   recusa e a dica continuam na faixa sob o tabuleiro).
  * @property frequenciaDeFalas quanto as peças falam (RF-34, passo 55).
  * @property audioDasFalas tocar o áudio das falas que têm áudio (ADR-007); desligado por padrão.
  * @property recusasLigadas as peças podem recusar; desligado, só reclamam (Q3, acessibilidade).
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.Flow
 data class Configuracoes(
     val guiaVisto: Boolean = false,
     val perfilAtivo: Long = PERFIL_PADRAO,
+    val baloesDeFala: Boolean = true,
     val frequenciaDeFalas: FrequenciaDeFalas = FrequenciaDeFalas.NORMAL,
     val audioDasFalas: Boolean = false,
     val recusasLigadas: Boolean = true,

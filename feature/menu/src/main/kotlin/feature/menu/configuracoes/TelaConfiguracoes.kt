@@ -74,7 +74,7 @@ fun TelaConfiguracoes(
 
 /**
  * Conteúdo sem estado das configurações (passo 55):
- * - falas: frequência (RF-34) e áudio (ADR-007);
+ * - falas: balões ligados, frequência (RF-34) e áudio (ADR-007);
  * - jogo: recusas (Q3), girar o tabuleiro (RF-12) e reduzir animações (doc 13);
  * - créditos e licenças (RF-46).
  *
@@ -123,6 +123,13 @@ private fun Falas(
     aoMudar: ((Configuracoes) -> Configuracoes) -> Unit,
 ) {
     Secao(stringResource(R.string.config_falas))
+    Chave(
+        stringResource(R.string.config_baloes),
+        stringResource(R.string.config_baloes_explicacao),
+        configuracoes.baloesDeFala,
+    ) { ligado ->
+        aoMudar { it.copy(baloesDeFala = ligado) }
+    }
     Text(stringResource(R.string.config_frequencia), style = MaterialTheme.typography.bodyLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem)) {
         FrequenciaDeFalas.entries.forEach { frequencia ->

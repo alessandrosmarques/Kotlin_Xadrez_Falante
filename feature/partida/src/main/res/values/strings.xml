@@ -10,7 +10,7 @@
     <string name="partida_dica_sem_lance">%1$s: não sei o que sugerir.</string>
     <string name="partida_dica_plano">Plano: %1$s.</string>
     <!-- Obediência (passo 42): %1$s é o nome do personagem. O balão e as falas chegam nos passos 43 e 46 -->
-    <string name="partida_peca_recusou">%1$s recusou. Insista ou escolha outra peça.</string>
+    <string name="partida_peca_recusou">%1$s recusou.</string>
     <!-- A peça que recusou cedeu à insistência (ela perde confiança ao jogar) -->
     <string name="partida_peca_cedeu">%1$s cedeu, mas perde confiança se for.</string>
     <string name="partida_peca_reclamou">%1$s resmunga, mas vai.</string>
@@ -126,7 +126,7 @@
     <!-- Primeira partida guiada (passo 52): as peças se apresentam; %1$s é o nome de quem fala -->
     <string name="guia_opiniao">Oi! Sou %1$s. Aqui cada peça tem opinião. Toque em mim.</string>
     <string name="guia_confianca">Sou %1$s. Lance bom dá confiança; lance ruim, a gente lembra.</string>
-    <string name="guia_recusa">%1$s aqui. Sem confiança, a peça recusa. Insista ou escolha outra.</string>
+    <string name="guia_recusa">%1$s aqui. Sem confiança, a peça recusa.</string>
     <string name="guia_dica">Sou %1$s. Na dúvida, toque em Dica: a mais sábia ajuda.</string>
     <string name="guia_rosto">Rosto e barra mostram o humor de cada um. Boa partida!</string>
     <string name="guia_pular">Pular apresentação (%1$d de %2$d)</string>

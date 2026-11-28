@@ -50,6 +50,15 @@ class TelaConfiguracoesTest {
     }
 
     @Test
+    fun `deve desligar os baloes de fala`() {
+        abrir()
+
+        compose.onNodeWithText("Balões de fala").assertIsOn().performClick()
+
+        configuracoes shouldBe Configuracoes(baloesDeFala = false)
+    }
+
+    @Test
     fun `deve ligar e desligar as opcoes do jogo`() {
         abrir()
 

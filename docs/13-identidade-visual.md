@@ -39,7 +39,7 @@ Versão 0.1, 03/11/2026, aguardando aprovação. Mostra a Italiana após 1.e4 e5
 | Histórico | lances em notação portuguesa (R, D, T, B, C); o último lance fica destacado em azul | RF-08 |
 | Tabuleiro | tabuleiro quadrado do wireframe aprovado. Último lance em azul translúcido, peça selecionada em amarelo, lances legais como bolinhas no centro da casa, captura como contorno vermelho tracejado da casa | RF-01, RF-03 |
 | Balão | fala da peça (aqui, a recusa do cavalo-g1) | RF-23, RF-24, RF-32 |
-| Aviso | faixa escura curta: "O cavalo recusou. Insista ou escolha outra peça." | RF-24 |
+| Aviso | faixa escura curta: "O cavalo recusou." (sem dizer que dá para insistir: o jogador descobre) | RF-24 |
 | Barra do jogador | nome, cor, de quem é a vez, barra de moral do exército, relógio | RF-22 |
 | Painel da peça | retrato, nome do personagem, identidade (casa de origem), sotaque, confiança (barra vermelha quando baixa e rótulo de humor), sabedoria em 5 estrelas, XP do nível | RF-20, RF-21, RF-26, RF-27, RF-40 |
 | Ações | Dica (destacada), Desfazer, Empate, Desistir, Voz (a Dica entrou no passo 41; no botão compacto o texto encolhe para caber, sem cortar) | RF-04, RF-05, RF-30, RF-34 |

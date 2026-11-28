@@ -329,7 +329,7 @@ class PartidaViewModel
                 Obediencia.RECUSA -> {
                     // O jogador continua na vez (ADR-004): o tabuleiro solta esta; tocar de novo é insistir
                     aviso = AvisoDaPeca(nomeDe(reacao.quem), recusou = true)
-                    // A recusa sempre fala (prioridade mais alta da fila, passo 49)
+                    // A recusa fala primeiro (prioridade mais alta da fila, passo 49), se há balões
                     baloes.falar(SituacaoDaFala.RECUSA, reacao.quem, casa, estado)
                     pecaSelecionada = null
                     chaveDaSelecao++
@@ -582,6 +582,7 @@ class PartidaViewModel
 
         /** As configurações que valem na partida (passo 55). */
         private fun aplicarConfiguracoes(config: Configuracoes) {
+            baloes.ligados = config.baloesDeFala
             baloes.frequencia = config.frequenciaDeFalas
             baloes.audioLigado = config.audioDasFalas
             recusasLigadas = config.recusasLigadas

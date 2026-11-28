@@ -36,6 +36,9 @@ internal class BaloesDaPartida(
     private val comPersonalidade: (Cor) -> Boolean,
     private val aoMudar: () -> Unit,
 ) {
+    /** Os "Balões de fala" das configurações: desligados, nenhuma peça fala no tabuleiro. */
+    var ligados: Boolean = true
+
     /** Quanto as peças falam (configurações, passo 55). */
     var frequencia: FrequenciaDeFalas = FrequenciaDeFalas.NORMAL
 
@@ -52,8 +55,8 @@ internal class BaloesDaPartida(
         get() = fila.atual
 
     /**
-     * A peça [quem], na [casa], fala na [situacao]. Quieta se a frequência cala a situação ou se
-     * não há fala para ela.
+     * A peça [quem], na [casa], fala na [situacao]. Quieta se os balões estão desligados, se a
+     * frequência cala a situação ou se não há fala para ela.
      */
     fun falar(
         situacao: SituacaoDaFala,
@@ -62,6 +65,7 @@ internal class BaloesDaPartida(
         partida: EstadoPartida,
         variaveis: Map<String, ValorDaVariavel> = emptyMap(),
     ) {
+        if (!ligados) return
         val pedido = PedidoDeFala(situacao, quem, partida.semente, partida.lances.size, variaveis)
         val fala = falas.selecionar(pedido, frequencia, memoria) ?: return
         memoria = memoria.lembrar(quem, fala.id)

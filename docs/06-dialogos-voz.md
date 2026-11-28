@@ -141,6 +141,7 @@ A escolha segue a configuração "Áudio das falas" (DataStore, desligada por pa
   - `FonteDeAudioNosAssets`: lê a lista de cada pasta uma vez, e arquivo ausente nunca é erro;
   - `TocadorAndroid`: `MediaPlayer` com `USAGE_GAME` e `CONTENT_TYPE_SPEECH`, foco de áudio passageiro (outro app só abaixa o som) e nada no silencioso ou no vibrar. O arquivo que não abre não derruba o app.
 - **Nos balões:** quando o áudio toca, o balão mostra o `textoAudio` (ADR-007) e o tempo de leitura conta sobre ele. A fala interrompida para o áudio.
+- **Configuração "Balões de fala"** (28/11/2026): ligada por padrão; desligada, nenhuma peça fala (`BaloesDaPartida.ligados`). O guia da primeira partida continua aparecendo, e a recusa e a dica seguem na faixa sob o tabuleiro.
 - **Configuração (passo 55):** "Áudio das falas", desligado por padrão, nas configurações do jogador. Os balões só pedem o áudio quando ela está ligada. A frequência das falas (pouca, normal ou muita) também fica nas configurações.
 - **Para ganhar voz:** basta pôr os `.ogg` em `core/dialogo/src/main/assets/audio/pt-BR/`, com o id da fala no nome. O `.ogg` não é comprimido no APK, por isso o `openFd` funciona.
 
