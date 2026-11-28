@@ -7,8 +7,9 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +35,7 @@ class RepositorioDeConfiguracoesDataStoreTest {
             val antes = repositorio.configuracoes.first()
             repositorio.atualizar { it.copy(guiaVisto = true) }
             val depois = repositorio.configuracoes.first()
-            escopo.cancel()
+            escopo.coroutineContext.job.cancelAndJoin()
 
             antes.guiaVisto shouldBe false
             depois.guiaVisto shouldBe true
@@ -60,7 +61,9 @@ class RepositorioDeConfiguracoesDataStoreTest {
             val primeiro = CoroutineScope(Dispatchers.IO + SupervisorJob())
             RepositorioDeConfiguracoesDataStore(PreferenceDataStoreFactory.create(scope = primeiro) { arquivo })
                 .atualizar { mudadas }
-            primeiro.cancel()
+            // Esperar o escopo terminar: com só cancel(), o 1º DataStore pode ainda estar com o
+            // arquivo aberto e o 2º falha com "multiple DataStores active" (visto no CI)
+            primeiro.coroutineContext.job.cancelAndJoin()
 
             // Outro DataStore no mesmo arquivo: como o app aberto de novo
             val segundo = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -68,7 +71,7 @@ class RepositorioDeConfiguracoesDataStoreTest {
                 RepositorioDeConfiguracoesDataStore(PreferenceDataStoreFactory.create(scope = segundo) { arquivo })
                     .configuracoes
                     .first()
-            segundo.cancel()
+            segundo.coroutineContext.job.cancelAndJoin()
 
             lidas shouldBe mudadas
         }
