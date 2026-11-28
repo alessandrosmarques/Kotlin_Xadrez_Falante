@@ -17,6 +17,7 @@ import javax.inject.Inject
 /** As chaves gravadas: nomes estáveis, nunca o nome de uma propriedade Kotlin (doc 08). */
 private val GUIA_VISTO = booleanPreferencesKey("guiaVisto")
 private val PERFIL_ATIVO = longPreferencesKey("perfilAtivo")
+private val BALOES_DE_FALA = booleanPreferencesKey("baloesDeFala")
 private val FREQUENCIA_FALAS = stringPreferencesKey("frequenciaFalas")
 private val AUDIO_DAS_FALAS = booleanPreferencesKey("audioDasFalas")
 private val RECUSAS_ATIVAS = booleanPreferencesKey("recusasAtivas")
@@ -28,6 +29,7 @@ private fun Preferences.paraConfiguracoes(): Configuracoes =
     Configuracoes(
         guiaVisto = this[GUIA_VISTO] ?: false,
         perfilAtivo = this[PERFIL_ATIVO] ?: PERFIL_PADRAO,
+        baloesDeFala = this[BALOES_DE_FALA] ?: true,
         frequenciaDeFalas = FrequenciaDeFalas.doCodigo(this[FREQUENCIA_FALAS]),
         audioDasFalas = this[AUDIO_DAS_FALAS] ?: false,
         recusasLigadas = this[RECUSAS_ATIVAS] ?: true,
@@ -48,6 +50,7 @@ class RepositorioDeConfiguracoesDataStore
                 val novas = mudanca(preferencias.paraConfiguracoes())
                 preferencias[GUIA_VISTO] = novas.guiaVisto
                 preferencias[PERFIL_ATIVO] = novas.perfilAtivo
+                preferencias[BALOES_DE_FALA] = novas.baloesDeFala
                 preferencias[FREQUENCIA_FALAS] = novas.frequenciaDeFalas.codigo
                 preferencias[AUDIO_DAS_FALAS] = novas.audioDasFalas
                 preferencias[RECUSAS_ATIVAS] = novas.recusasLigadas

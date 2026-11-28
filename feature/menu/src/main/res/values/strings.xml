@@ -29,6 +29,8 @@
     <string name="config_titulo">Configurações</string>
     <string name="config_voltar">Menu</string>
     <string name="config_falas">Falas das peças</string>
+    <string name="config_baloes">Balões de fala</string>
+    <string name="config_baloes_explicacao">Desligado, as peças não falam. Recusas e dicas continuam aparecendo sob o tabuleiro.</string>
     <string name="config_frequencia">Quanto as peças falam</string>
     <string name="config_frequencia_pouca">Pouco</string>
     <string name="config_frequencia_normal">Normal</string>

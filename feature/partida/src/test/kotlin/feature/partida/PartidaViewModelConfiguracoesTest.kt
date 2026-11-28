@@ -36,7 +36,7 @@ private object ReprodutorQueToca : ReprodutorDeFala {
     override fun parar() = Unit
 }
 
-/** As configurações na partida (passo 55): recusas, frequência e áudio das falas e animações. */
+/** As configurações na partida (passo 55): recusas, balões, frequência e áudio das falas e animações. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PartidaViewModelConfiguracoesTest {
     @JvmField
@@ -102,6 +102,28 @@ class PartidaViewModelConfiguracoesTest {
         normal.uiState.value.balao
             ?.situacao shouldBe SituacaoDaFala.RECLAMACAO
     }
+
+    @Test
+    fun `deve calar as pecas com os baloes desligados e manter o aviso da recusa`() {
+        val semBaloes = novoViewModel(Configuracoes(baloesDeFala = false))
+        val comBaloes = novoViewModel(Configuracoes())
+
+        val recusouSemBalao = semBaloes.tocarAteRecusar()
+        val recusouComBalao = comBaloes.tocarAteRecusar()
+
+        recusouSemBalao shouldBe true
+        semBaloes.uiState.value.balao shouldBe null
+        recusouComBalao shouldBe true
+        comBaloes.uiState.value.balao
+            ?.situacao shouldBe SituacaoDaFala.RECUSA
+    }
+
+    /** Toca as peças uma a uma até uma recusar; devolve se alguma recusou. */
+    private fun PartidaViewModel.tocarAteRecusar(): Boolean =
+        IdPersonagem.TODOS.any { id ->
+            processar(PartidaIntent.SelecionarPeca(id.casaInicial(Cor.BRANCA)))
+            uiState.value.aviso?.recusou == true
+        }
 
     @Test
     fun `deve tocar o audio so com o audio das falas ligado e reduzir as animacoes`() {
