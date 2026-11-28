@@ -9,7 +9,7 @@
 | Contrato | JUnit 5 + dublê `StockfishFalso` (JVM, no CI); AndroidX Test + Stockfish empacotado (emulador, fora do CI) | cliente UCI: na JVM, fila, prazos, `stop`, queda e trava com o dublê; no aparelho, os mesmos casos com o motor real (passo 31) |
 | Instrumentado | AndroidX Test, Compose UI Test | fluxos: nova partida, lance, recusa, fim de partida; Room (migrações); TTS com motor falso |
 | Ponta a ponta | UiAutomator (módulo `:e2e`, fora do CI) | matar o processo no meio da partida e retomar (passo 27) |
-| Desempenho | Macrobenchmark (módulo `:benchmark`, fora do CI) | quadros das animações do tabuleiro (passo 22); depois inicialização e resposta da IA |
+| Desempenho | Macrobenchmark e Baseline Profile (módulo `:benchmark`, fora do CI) | quadros das animações do tabuleiro (passo 22), abertura a frio e geração do Baseline Profile (passo 58) |
 | Conteúdo | script de validação | JSON das falas contra o esquema (doc 06) |
 
 ### Casos obrigatórios
@@ -42,12 +42,46 @@ Resultado em 10/11/2026 (Intel Core i5-11400H, JDK 21.0.8, Windows 11):
 A meta fica cerca de 40 vezes acima do medido, então não houve otimização. Num aparelho Android intermediário a JVM costuma ser de 5 a 10 vezes mais lenta, o que ainda deixa os lances legais abaixo de 0,3 ms. O passo 22 (animações) e o 35 (motor) medem no aparelho.
 
 ## Quadros das animações (passo 22)
-Módulo `:benchmark` (`com.android.test`, Macrobenchmark 1.5.0 e UiAutomator 2.4.1, Apache-2.0), fora do CI porque precisa de aparelho ou emulador. O teste `AnimacaoTabuleiroBenchmark` abre a partida e joga 1.e4 e5 2.Cf3 Cc6 3.Bc4 Cf6 4.Cg5 d5 5.exd5 Cxd5 6.O-O tocando nas casas: passa por seleção (pulinho), deslize, duas capturas (queda com susto) e roque. Mede com `FrameTimingMetric` o app no tipo de build `benchmark` (como o release, com a chave de debug e `profileable` só nesse tipo).
+Módulo `:benchmark` (`com.android.test`, Macrobenchmark 1.5.0 e UiAutomator 2.4.1, Apache-2.0), fora do CI porque precisa de aparelho ou emulador. O teste `AnimacaoTabuleiroBenchmark` abre a partida e joga 1.e4 e5 2.Cf3 Cc6 3.Bc4 Cf6 4.Cg5 d5 5.exd5 Cxd5 6.O-O tocando nas casas: passa por seleção (pulinho), deslize, duas capturas (queda com susto) e roque. Mede com `FrameTimingMetric` o app no tipo de build `benchmarkRelease`, que o plugin do Baseline Profile cria a partir do release (com R8, assinado com a chave de debug e `profileable`). Antes de medir, o teste desliga nas configurações os balões de fala e as recusas e pula a apresentação da primeira partida (passo 58): no modo 2 jogadores o exército do perfil tem personalidade, e sem isso cada repetição jogava uma abertura diferente.
 ```powershell
-# com o emulador Pixel_7 (ou um aparelho) ligado
-.\gradlew.bat :benchmark:connectedBenchmarkAndroidTest
+# com o emulador Pixel_7 (ou um aparelho) ligado; com mais de um aparelho conectado, escolha um
+$env:ANDROID_SERIAL = 'emulator-5554'
+.\gradlew.bat :benchmark:connectedBenchmarkReleaseAndroidTest
 ```
-O resultado fica em `benchmark/build/outputs/connected_android_test_additional_output/`.
+O resultado fica em `benchmark/build/outputs/connected_android_test_additional_output/benchmarkRelease/`. **Atenção:** a tarefa desinstala o app no fim; não rode num aparelho com dados que precisam ser mantidos.
+
+## Desempenho e estabilidade (passo 58)
+- **R8:** o release encolhe e otimiza o código e tira recursos sem uso (`isMinifyEnabled`, `isShrinkResources`); as regras do app ficam em `app/proguard-rules.pro`, e as bibliotecas trazem as suas. Conferido no `benchmarkRelease`: menu, configurações, partida e a abertura completa no emulador, sem erro.
+- **Baseline Profile:** `GeradorDeBaselineProfile` (`:benchmark`) percorre menu, configurações, partida nova e a abertura com animações; o plugin `androidx.baselineprofile` grava o perfil em `app/src/release/generated/baselineProfiles/` (versionado) e o `profileinstaller` o instala no aparelho. Gerar de novo depois de mudar telas ou o caminho do jogador:
+  ```powershell
+  $env:ANDROID_SERIAL = 'emulator-5554'
+  .\gradlew.bat :app:generateBaselineProfile
+  ```
+- **Abertura a frio** (`InicializacaoBenchmark`, `StartupTimingMetric`, 10 repetições): sem perfil e com o perfil.
+- **StrictMode** no debug (`XadrezBruxoApp`): registra no logcat (tag `StrictMode`) disco e rede na thread principal e objetos sem `close()`. Achou ~300 ms na abertura: o primeiro `getResource` do `balanceamento.json` e dos catálogos abria e varria o APK inteiro. O app passou a lê-los dos assets (os mesmos arquivos dos módulos de origem, ligados no `app/build.gradle.kts`); depois disso, a abertura e uma partida não registram violação.
+- **LeakCanary** só no debug (`debugImplementation`): os testes de ponta a ponta (`FluxosDaPartidaTest`, `PartidaContraIaTest` nos níveis 1, 4 e 7) rodaram sem vazamento apontado e sem ANR.
+- **Tamanho:** `.\gradlew.bat :app:bundleRelease` e o bundletool 1.18.3 (baixado à parte, não versionado): `build-apks` e `get-size total --dimensions=ABI`.
+
+| Medida (28/11/2026) | Emulador `Pixel_7` (Android 16) | Meta |
+|---|---|---|
+| Abertura a frio, mediana, sem perfil | 450 ms | — |
+| Abertura a frio, mediana, com o Baseline Profile | 422 ms | ≤ 1,5 s (RNF-06) |
+| Quadros da abertura (318 quadros), CPU P50 / P90 / P99 | 4,5 / 18,8 / 23,8 ms | 60 fps em aparelho intermediário (RNF-03) |
+| Quadros acima do prazo | ~10 % (também com toques do `adb` e `gfxinfo`, sem UiAutomator; a GPU do emulador leva 14 ms na mediana) | — |
+| Download pela Play por ABI (arm64-v8a / armeabi-v7a / x86_64) | 2,69 / 2,68 / 2,70 MB | ≤ 30 MB (RNF-07) |
+| AAB inteiro | 6,1 MB | — |
+
+No emulador os quadros servem para comparar versões, não como valor absoluto.
+
+**No aparelho intermediário** (moto g54 5G do responsável, Android 15, tela de 120 Hz; 28/11/2026). O Macrobenchmark desinstala o app no fim, então a medição foi à mão, sem apagar os dados: o `benchmarkRelease` instalado por cima com `adb install -r`, a mesma abertura do benchmark tocada pelo `adb` com 900 ms entre toques, quadros pelo `dumpsys gfxinfo` (zerado depois de abrir a partida) e a abertura a frio por `am start -W` (10 vezes). Pelo `adb`, este Android não deixa o `profileinstaller` gravar o perfil (`RESULT_NOT_WRITABLE`) nem aceita o `.dm` feito com o perfil do APK, por isso foram medidos os dois extremos: `verify` (nada compilado, o pior caso) e `speed` (tudo compilado, perto do que o Baseline Profile entrega pela Play).
+
+| Medida no moto g54 | Sem compilação (`verify`) | Tudo compilado (`speed`) | Meta |
+|---|---|---|---|
+| Abertura a frio, mediana (mín.–máx.) | 376 ms (355–717) | 311 ms (298–672) | ≤ 1,5 s (RNF-06) |
+| Quadros da abertura (~400–440), P50 / P90 / P95 / P99 | 11 / 19–20 / 22–24 / 29–31 ms | 11 / 14 / 16 / 21 ms | 60 fps (RNF-03) |
+| Quadros com atraso (*janky*) | 5,4–5,7 % (3 rodadas) | 2,7 % (1 rodada) | — |
+
+**Leitura:** compilado, 95 % dos quadros cabem nos 16,7 ms de 60 fps; uns 3 % atrasam, e a thread de UI aparece em 7 deles. Antes de o ART compilar (primeiras aberturas sem o perfil), os atrasos dobram. A Play instala o Baseline Profile junto com o app, então o jogador fica perto da coluna `speed`.
 
 ## Testes de ponta a ponta (passos 27 e 28)
 Módulo `:e2e` (`com.android.test` que se instrumenta sozinho, UiAutomator 2.4.1 e `androidx.test:runner` 1.7.0, Apache-2.0), fora do CI porque precisa de emulador. Roda num processo separado do app, por isso consegue matá-lo e abri-lo de novo. `FluxosDaPartidaTest`:

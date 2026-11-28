@@ -22,7 +22,7 @@
 ├── :core:dialogo        ← Android: banco de frases, seleção de fala, reprodutor de fala
 ├── :core:dados          ← Android: Room (perfis, personagens, partidas), DataStore (configurações)
 ├── :core:testes         ← Kotlin/JVM puro, só em testImplementation: semente fixa, posições por FEN, dispatcher de teste
-├── :benchmark           ← com.android.test: Macrobenchmark no aparelho (quadros das animações), fora do CI
+├── :benchmark           ← com.android.test: Macrobenchmark e Baseline Profile no aparelho, fora do CI
 └── :e2e                 ← com.android.test: testes de ponta a ponta com UiAutomator (matar o processo e retomar), fora do CI
 ```
 

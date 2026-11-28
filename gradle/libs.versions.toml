@@ -48,6 +48,10 @@ uiautomator = "2.4.1"
 espresso = "3.7.0"
 # Executor dos testes instrumentados do :e2e (passo 27); a mesma versão que o Macrobenchmark já usa
 androidxTestRunner = "1.7.0"
+# Passo 58 (Apache-2.0, aprovadas pelo responsável em 28/11/2026): instala o Baseline Profile no aparelho
+# (o plugin androidx.baselineprofile usa a versão do Macrobenchmark) e acha vazamentos só no debug
+profileinstaller = "1.4.1"
+leakcanary = "2.14"
 
 [libraries]
 # Android
@@ -95,6 +99,8 @@ androidx-test-espresso = { module = "androidx.test.espresso:espresso-core", vers
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
 androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmarkMacro" }
 androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
+leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
 # Plugins usados pelos plugins de convenção (build-logic)
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
@@ -116,6 +122,7 @@ ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
+androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmarkMacro" }
 # Plugins de convenção do projeto (build-logic/convention)
 xadrezbruxo-android-application = { id = "xadrezbruxo.android.application" }
 xadrezbruxo-android-library = { id = "xadrezbruxo.android.library" }

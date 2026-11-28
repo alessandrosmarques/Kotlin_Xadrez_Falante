@@ -14,4 +14,5 @@ plugins {
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.kover) apply false
     alias(libs.plugins.roborazzi) apply false
+    alias(libs.plugins.androidx.baselineprofile) apply false
 }

@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.xadrezbruxo.android.hilt)
     // Rotas de navegação tipadas são objetos @Serializable
     alias(libs.plugins.kotlin.serialization)
+    // Passo 58: recebe o Baseline Profile gerado pelo :benchmark e cria o tipo benchmarkRelease
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -18,14 +20,20 @@ android {
     // O Stockfish (libstockfish.so, de :core:motor) é um executável: o Android precisa extraí-lo
     // para o nativeLibraryDir na instalação, o único lugar de onde o app pode executá-lo (passo 30)
     packaging.jniLibs.useLegacyPackaging = true
+    // O balanceamento.json e os catálogos também entram como assets (passo 58): no Android, ler
+    // recurso Java com getResource abre e varre o APK inteiro na primeira vez (~300 ms na thread
+    // principal, visto com o StrictMode). O arquivo continua um só, no módulo de origem.
+    sourceSets.getByName("main").assets.srcDir("../core/dominio/src/main/resources")
+    sourceSets.getByName("main").assets.srcDir("../core/personalidade/src/main/resources")
     buildTypes {
-        // Para o Macrobenchmark (passo 22): igual ao release, mas assinado com a chave de debug
-        // e "profileable" (manifesto em src/benchmark), sem mexer no release de verdade
-        create("benchmark") {
-            initWith(getByName("release"))
-            signingConfig = signingConfigs.getByName("debug")
-            matchingFallbacks += listOf("release")
-            isDebuggable = false
+        // R8 (passo 58): encolhe e otimiza o código e tira recursos sem uso. As bibliotecas trazem
+        // as próprias regras (Hilt, Room, serialização); as do app ficam em proguard-rules.pro.
+        // O Macrobenchmark mede o tipo benchmarkRelease, que o plugin do Baseline Profile cria a
+        // partir deste, com R8, assinado com a chave de debug e "profileable"
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }
@@ -35,6 +43,11 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
+    // Instala o Baseline Profile na instalação do app: a abertura já começa com o código compilado
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":benchmark"))
+    // Vazamentos de memória só no debug; não entra no app publicado
+    debugImplementation(libs.leakcanary.android)
 
     implementation(project(":feature:menu"))
     implementation(project(":feature:partida"))
