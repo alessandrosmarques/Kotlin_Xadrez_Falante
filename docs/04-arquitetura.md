@@ -91,7 +91,7 @@ sequenceDiagram
 
 ## Concorrência
 - Motor: dois processos do Stockfish, cada um com seu `ClienteUci` (`Mutex`/fila de comandos): um para o jogo (o adversário) e outro para a análise dos lances (CPL, dicas), que roda em paralelo sem atrasar a IA ([ADR-011](adr/ADR-011-processo-de-analise.md)). As análises são canceláveis (`stop` UCI): desfazer, sair de vista ou, no futuro, tocar outra peça.
-- TTS: fila própria; nova fala interrompe a anterior se tiver prioridade maior (recusa > alerta > dica > comentário).
+- Balões: a `FilaDeBaloes` mostra uma fala por vez, e a de prioridade maior passa à frente (recusa > alerta > dica > comentário). O TTS fica para depois da v1 (ADR-007).
 
 ## Tecnologias e versões
 Versões exatas em `gradle/libs.versions.toml` (passo 4, 04/11/2026): Gradle 9.8.2, AGP 9.5.0, Kotlin 2.4.21, KSP 2.3.13, Compose BOM 2026.09.00, Hilt 2.60.1, Room 2.8.5, JUnit 6.1.3. `compileSdk` 37.2 (exigido pelo Compose BOM), `targetSdk` 36, `minSdk` 26. Bytecode Java 17, compilado com o JBR 21 do Android Studio. O AGP 9 compila Kotlin nos módulos Android sem o plugin `kotlin-android`. `:core:dominio` é Kotlin/JVM puro, como `:core:regras` e `:core:personalidade`.

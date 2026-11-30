@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Backup no Android 12 ou mais novo (passo 29.1, doc 08). Só o banco de partidas sai do aparelho,
-    para a conta Google do próprio jogador; não há servidor nosso.
+    Backup no Android 12 ou mais novo (passo 29.1, doc 08). Só o banco (partidas, exército, perfis) e
+    as configurações (DataStore) saem do aparelho, para a conta Google do próprio jogador; não há
+    servidor nosso.
     disableIfNoEncryptionKeySet: sem bloqueio de tela, não há criptografia de ponta a ponta, e
     então nada vai para a nuvem.
 -->

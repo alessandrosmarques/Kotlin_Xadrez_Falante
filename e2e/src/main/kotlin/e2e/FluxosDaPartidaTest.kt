@@ -44,6 +44,7 @@ class FluxosDaPartidaTest {
         // Apaga o banco e as preferências do app: cada teste começa sem partida gravada
         dispositivo.executeShellCommand("pm clear $PACOTE")
         app.abrir(limparTarefa = true)
+        app.desligarBaloes()
     }
 
     /** O sistema mata o app em segundo plano; ao voltar, a tela da partida é recriada do banco. */

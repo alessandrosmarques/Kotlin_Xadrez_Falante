@@ -44,9 +44,9 @@ class ReprodutorAudioIndexadoTest {
     }
 
     @Test
-    fun `presente e ligado - toca o audio`() {
+    fun `presente - toca o audio`() {
         val tocador = TocadorDeTeste()
-        val reprodutor = ReprodutorAudioIndexado(fonte, tocador, audioLigado = { true })
+        val reprodutor = ReprodutorAudioIndexado(fonte, tocador)
 
         presentes.forEach { reprodutor.tocar(it) shouldBe true }
 
@@ -54,36 +54,19 @@ class ReprodutorAudioIndexadoTest {
     }
 
     @Test
-    fun `presente e desligado - so o balao`() {
+    fun `ausente - so o balao, sem erro`() {
         val tocador = TocadorDeTeste()
-        val reprodutor = ReprodutorAudioIndexado(fonte, tocador, audioLigado = { false })
-
-        presentes.forEach { reprodutor.tocar(it) shouldBe false }
-
-        tocador.tocados shouldBe emptyList()
-    }
-
-    @Test
-    fun `ausente e ligado - so o balao, sem erro`() {
-        val tocador = TocadorDeTeste()
-        val reprodutor = ReprodutorAudioIndexado(fonte, tocador, audioLigado = { true })
+        val reprodutor = ReprodutorAudioIndexado(fonte, tocador)
 
         reprodutor.tocar(ausente) shouldBe false
 
         tocador.tocados shouldBe emptyList()
-    }
-
-    @Test
-    fun `ausente e desligado - so o balao`() {
-        val reprodutor = ReprodutorAudioIndexado(fonte, TocadorDeTeste(), audioLigado = { false })
-
-        reprodutor.tocar(ausente) shouldBe false
     }
 
     @Test
     fun `deve seguir so com o balao quando o tocador nao consegue e parar o audio anterior`() {
         val tocador = TocadorDeTeste(consegue = false)
-        val reprodutor = ReprodutorAudioIndexado(fonte, tocador, audioLigado = { true })
+        val reprodutor = ReprodutorAudioIndexado(fonte, tocador)
 
         reprodutor.tocar("gaucho.recusa.001") shouldBe false
         reprodutor.parar()
@@ -94,13 +77,13 @@ class ReprodutorAudioIndexadoTest {
 
     @Test
     fun `nao deve derrubar o app com o tocador de verdade, com ou sem arquivo`() {
-        val reprodutor = ReprodutorAudioIndexado(fonte, TocadorAndroid(contexto), audioLigado = { true })
+        val reprodutor = ReprodutorAudioIndexado(fonte, TocadorAndroid(contexto))
 
         // Sem arquivo: nem abre. Com o exemplo (só cabeçalho, sem som): o tocador desiste sem erro
         reprodutor.tocar(ausente) shouldBe false
         reprodutor.tocar("gaucho.recusa.001")
         reprodutor.parar()
-        ReprodutorAudioIndexado(FonteDeAudioNosAssets(contexto.assets), TocadorAndroid(contexto), { true })
+        ReprodutorAudioIndexado(FonteDeAudioNosAssets(contexto.assets), TocadorAndroid(contexto))
             .tocar("qualquer.coisa.001") shouldBe false
     }
 }

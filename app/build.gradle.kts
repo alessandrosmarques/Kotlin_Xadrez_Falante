@@ -25,6 +25,8 @@ android {
     // principal, visto com o StrictMode). O arquivo continua um só, no módulo de origem.
     sourceSets.getByName("main").assets.srcDir("../core/dominio/src/main/resources")
     sourceSets.getByName("main").assets.srcDir("../core/personalidade/src/main/resources")
+    // Lidos só como assets no app: a cópia na raiz do APK, como recurso Java, ficaria sem uso
+    packaging.resources.excludes += listOf("balanceamento.json", "catalogo/**")
     buildTypes {
         // R8 (passo 58): encolhe e otimiza o código e tira recursos sem uso. As bibliotecas trazem
         // as próprias regras (Hilt, Room, serialização); as do app ficam em proguard-rules.pro.

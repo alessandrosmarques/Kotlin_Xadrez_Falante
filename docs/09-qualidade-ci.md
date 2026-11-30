@@ -98,7 +98,9 @@ Módulo `:e2e` (`com.android.test` que se instrumenta sozinho, UiAutomator 2.4.1
     "-Pandroid.testInstrumentationRunnerArguments.medicao=true"
   ```
 
-Cada teste começa com `pm clear` (sem partida gravada).
+Cada teste começa com `pm clear` (sem partida gravada). Depois, os testes de fluxo e o da partida contra a IA desligam os **balões de fala** nas configurações (passo 59): um balão sobre o tabuleiro fecha com o toque seguinte, que não joga, e o palpite ou a reclamação sai conforme o sorteio da partida, então um lance sumia ao acaso. O fim da partida é reconhecido pelo título do cartão de resultado, porque com muitas peças subindo de nível o botão "Ver tabuleiro" fica abaixo da área visível; quando um elemento não aparece, a falha lista os textos da tela. O `MedicaoDaPartidaTest` mantém os balões, porque mede o uso real.
+
+**Regressão completa no emulador:** rode os módulos que têm testes instrumentados (`:core:motor`, `:feature:menu`, `:feature:partida`, `:feature:exercito`, `:e2e`). O `connectedDebugAndroidTest` da raiz também tenta os módulos sem testes instrumentados (`:app`, `:core:dados`, `:core:dialogo`) e falha neles com "Process crashed", porque o APK de teste vazio não traz o executor.
 ```powershell
 # com o emulador Pixel_7 ligado
 .\gradlew.bat :e2e:connectedDebugAndroidTest
@@ -162,14 +164,14 @@ Resultado em 11/11/2026, emulador `Pixel_7` (Android 16, x86_64, GPU do host), 5
 Nenhum quadro passou de 16,7 ms de CPU; 6 de 1.588 (0,4 %) terminaram até 1,1 ms além do prazo. Antes da otimização (peças redesenhadas forma a forma a cada quadro) a mediana já atrasava 2,9 ms e o P99 28 ms; a correção foi gravar casas, moldura e cada desenho de peça em camadas na GPU (`CamadasDoTabuleiro`), regravadas só quando mudam. Medir de novo num aparelho real nos passos 35 e 57.
 
 ## Qualidade estática
-ktlint, detekt, Android Lint (`warningsAsErrors` para segurança e i18n), Kover (≥ 80% em `:core:regras` e `:core:personalidade`), verificação das regras de dependência entre módulos (doc 04), verificação de licenças das dependências.
+ktlint, detekt, Android Lint (configuração padrão do AGP: erro quebra o build, aviso não), Kover (≥ 80% em `:core:regras` e `:core:personalidade`) e a verificação das regras de dependência entre módulos (doc 04). As licenças das dependências são conferidas na revisão de cada PR (skill `revisao-arquitetura`), não por uma tarefa automática.
 
 ## GitHub Actions
 | Workflow | Gatilho | Passos |
 |---|---|---|
-| `ci.yml` | PR, push na `main` e manual | JDK 21, `gradle/actions/setup-gradle` (cache e validação do wrapper), plataforma Android 37.2, `verificarArquitetura ktlintCheck detekt detektMain lint test verifyRoborazziDebug koverVerify assembleDebug`, APK de debug como artefato (14 dias); relatórios como artefato quando falha. Validação das falas entra com o banco de falas (doc 06). |
-| `instrumentado.yml` | PR com rótulo `instrumentado` e diário | emulador (`reactivecircus/android-emulator-runner`), `connectedDebugAndroidTest` |
+| `ci.yml` | PR, push na `main` e manual | JDK 21, `gradle/actions/setup-gradle` (cache e validação do wrapper), plataforma Android 37.2, `verificarArquitetura ktlintCheck detekt detektMain lint test verifyRoborazziDebug koverVerify assembleDebug`, APK de debug como artefato (14 dias); relatórios como artefato quando falha. O banco de falas é validado pelo `BancoDeFalasTest`, que roda no `test` (doc 06). |
+| `instrumentado.yml` | — | **fora da v1**: os testes no emulador (instrumentados, ATF, `:e2e`, `:benchmark`) rodam à mão, com os comandos deste doc |
 | `stockfish.yml` | — | **não será criado** (passo 30): os binários são versionados, e o `ci.yml` confere as somas pelo `verificarStockfish`, que roda em todo build |
-| `release.yml` | tag `v*` | `bundleRelease` assinado com segredos do repositório, anexa AAB e código-fonte à release (GPL) |
+| `release.yml` | tag `v*` | **a criar no passo 60:** `bundleRelease` assinado com segredos do repositório, anexa AAB e código-fonte à release (GPL) |
 
 Fluxo de trabalho: *trunk-based* com branches curtas, PR obrigatório, CI verde e revisão (skill `revisao-arquitetura`) antes do merge; Conventional Commits em pt-BR (`feat:`, `fix:` …).

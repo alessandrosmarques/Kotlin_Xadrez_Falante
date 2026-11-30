@@ -13,7 +13,7 @@ Partida(id PK, modo, perfilBrancasId?, perfilPretasId?, nivelIa?, semente, fenIn
 EventoPersonagem(id PK, partidaId FK, personagemId FK, ply, tipo, deltaConfianca, deltaXp)
 ```
 
-- `EventoPersonagem` é o registro de auditoria de cada mudança de confiança/XP; permite o resumo da partida (RF-28), o histórico do personagem (RF-40) e depuração do balanceamento.
+- Modelo planejado no passo 1. `EventoPersonagem` **não foi criado** (passo 42): a auditoria de cada mudança de confiança/XP sai dos registros da partida, gravados na coluna `personalidade` (ver abaixo).
 - `Personagem.confianca/xp` são o valor consolidado; ao fim de cada lance a transação grava a partida, os eventos e os novos valores juntos (RNF-10).
 - Partida em andamento: no máximo uma por perfil/modo (`emAndamento = 1`).
 
@@ -101,8 +101,8 @@ Também ficam no DataStore `guiaVisto` e `perfilAtivo`.
 ## Backup
 - `android:allowBackup="true"` com `dataExtractionRules` incluindo o banco e o DataStore (backup na conta Google do próprio usuário, sem servidor nosso).
 - Implementado (passo 29.1), decisão do responsável de manter o backup para o histórico sobreviver à troca de aparelho:
-  - Android 12+: `app/src/main/res/xml/regras_de_extracao.xml`. Só o domínio `database` (o banco de partidas) vai para a nuvem e para a transferência entre aparelhos. A nuvem tem `disableIfNoEncryptionKeySet="true"`: sem bloqueio de tela não há criptografia de ponta a ponta, e nada é enviado.
-  - Android 8 a 11: `regras_de_backup.xml` (`fullBackupContent`), o mesmo banco com `requireFlags="clientSideEncryption"` (Android 9+).
-  - Cache (PGN exportado), arquivos e preferências ficam fora. O DataStore entra nas duas listas quando existir (domínio `file`, pasta `datastore/`).
+  - Android 12+: `app/src/main/res/xml/regras_de_extracao.xml`. O domínio `database` (o banco: partidas, exército e perfis) e a pasta `datastore/` do domínio `file` (as configurações, desde o passo 52) vão para a nuvem e para a transferência entre aparelhos. A nuvem tem `disableIfNoEncryptionKeySet="true"`: sem bloqueio de tela não há criptografia de ponta a ponta, e nada é enviado.
+  - Android 8 a 11: `regras_de_backup.xml` (`fullBackupContent`), o mesmo banco e o DataStore com `requireFlags="clientSideEncryption"` (Android 9+).
+  - Cache (PGN exportado) e os outros arquivos ficam fora.
   - Um backup antigo restaurado num app novo passa pelas migrações acima.
 - Futuro: exportar/importar exército em arquivo JSON.

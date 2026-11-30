@@ -73,7 +73,7 @@ fun decidirObediencia(personagem: Personagem, obrigada: Boolean, contexto: Conte
 - **Nada falha para o jogador sem explicação.** Arquivo de áudio ausente cai para só texto. Se o motor cair, ele reinicia, e a tela mostra "pensando…" sem travar.
 
 ## 7. Coroutines e Flow
-- **Dispatchers injetados** (`@IoDispatcher`, `@DefaultDispatcher`), nunca `Dispatchers.IO` direto na classe: isso permite testar com `StandardTestDispatcher`.
+- **Dispatchers injetados** pelo construtor, nunca `Dispatchers.IO` direto na classe: só os módulos do Hilt escolhem o dispatcher de verdade (ex.: `ModuloMotor`), e os testes passam um `StandardTestDispatcher`.
 - Concorrência estruturada: `viewModelScope` ou escopo injetado; **proibido `GlobalScope`**.
 - Trabalho cancelável (análise do motor, CPL) verifica `ensureActive()` e trata `CancellationException` sem engoli-la.
 - UI recebe `StateFlow<UiState>` (estado) e `Channel`/`SharedFlow` só para eventos únicos (navegação, vibração).

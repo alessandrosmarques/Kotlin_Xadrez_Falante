@@ -26,4 +26,4 @@ Fonte da verdade: `docs/05-modelo-personalidade.md` (números) e ADRs 003, 004 e
 ## Ao implementar
 - Escreva o teste com semente fixa antes do código.
 - Cubra os casos de obediência forçada e limite de frustração.
-- Toda mudança de confiança/XP gera um `EventoPersonagem`.
+- Toda mudança de confiança/XP sai de um registro da partida (`PersonalidadeDaPartida`), gravado com ela; o resumo e a auditoria são refeitos a partir dos registros (doc 08).
