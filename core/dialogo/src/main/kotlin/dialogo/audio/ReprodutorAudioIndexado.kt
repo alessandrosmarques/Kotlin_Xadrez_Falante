@@ -27,21 +27,20 @@ interface Tocador {
 }
 
 /**
- * O áudio pelo id da fala (passo 50, ADR-007): com o áudio ligado e o arquivo
- * `audio/<idioma>/<id>.ogg` existindo, toca e o balão mostra o `textoAudio`; em qualquer outro
- * caso, só o balão. Para ganhar voz, basta pôr os arquivos na pasta, sem mexer no código.
+ * O áudio pelo id da fala (passo 50, ADR-007): com o arquivo `audio/<idioma>/<id>.ogg` existindo,
+ * toca e o balão mostra o `textoAudio`; sem o arquivo, só o balão. Para ganhar voz, basta pôr os
+ * arquivos na pasta, sem mexer no código.
  *
- * @param audioLigado a configuração "Áudio das falas", desligada por padrão (configurações, passo 55).
+ * A configuração "Áudio das falas" fica com quem chama (`BaloesDaPartida`), que só pede o áudio
+ * com ela ligada.
  */
 class ReprodutorAudioIndexado(
     private val fonte: FonteDeAudio,
     private val tocador: Tocador,
-    private val audioLigado: () -> Boolean,
     private val idioma: String = "pt-BR",
 ) : ReprodutorDeFala {
     override fun tocar(id: String): Boolean {
         tocador.parar()
-        if (!audioLigado()) return false
         val caminho = caminhoDoAudio(idioma, id)
         return fonte.existe(caminho) && tocador.tocar(caminho)
     }

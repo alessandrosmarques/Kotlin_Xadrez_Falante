@@ -5,10 +5,12 @@ import android.content.Intent
 import android.graphics.Rect
 import android.os.SystemClock
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertNotNull
+import java.util.regex.Pattern
 
 /** Pacote do app controlado pelos testes. */
 const val PACOTE = "io.github.alessandrosmarques.xadrezbruxo"
@@ -21,6 +23,9 @@ private const val TAG_LANCES = "lances"
 
 /** Começo do botão que pula a primeira partida guiada ("Pular apresentação (1 de 5)"). */
 private const val TEXTO_PULAR = "Pular apresentação"
+
+/** Quantas vezes procurar de novo o botão de pular, se ele for redesenhado no meio do toque. */
+private const val TENTATIVAS_DE_PULAR = 3
 
 /** Quanto o primeiro lance espera a apresentação aparecer. */
 private const val ESPERA_DA_APRESENTACAO_MS = 3_000L
@@ -65,12 +70,38 @@ class AppNaTela(
         alvo.click()
     }
 
+    /**
+     * Desliga os "Balões de fala" nas configurações e volta ao menu. Um balão sobre o tabuleiro
+     * fecha com o toque seguinte, que então não joga (passo 49), e um palpite ou reclamação sai
+     * conforme o sorteio da partida: com os balões ligados, um lance podia sumir ao acaso (visto
+     * no passo 59). A recusa e a dica continuam na faixa sob o tabuleiro.
+     */
+    fun desligarBaloes() {
+        clicarNoTexto("Configurações e créditos")
+        val linha =
+            dispositivo.wait(
+                Until.findObject(By.checkable(true).hasDescendant(By.text("Balões de fala"))),
+                ESPERA_MS,
+            )
+        assertNotNull("não achei a opção \"Balões de fala\"", linha)
+        if (linha.isChecked) linha.click()
+        dispositivo.pressBack()
+        dispositivo.wait(Until.hasObject(By.text("Nova partida")), ESPERA_MS)
+    }
+
     /** O elemento de testTag [id] (as testTags viram resource-id na tela da partida). */
     fun objeto(id: String): UiObject2 {
         val achado = dispositivo.wait(Until.findObject(By.res(id)), ESPERA_MS)
-        assertNotNull("não achei o elemento \"$id\"", achado)
+        assertNotNull("não achei o elemento \"$id\"; na tela: ${textosNaTela()}", achado)
         return achado
     }
+
+    /** Os textos visíveis agora, para a mensagem de falha dizer em que tela o teste estava. */
+    fun textosNaTela(): String =
+        dispositivo
+            .findObjects(By.text(Pattern.compile(".+")))
+            .mapNotNull { runCatching { it.text }.getOrNull() }
+            .joinToString(" | ")
 
     /** Se o elemento de testTag [id] está na tela agora, sem esperar. */
     fun existe(id: String): Boolean = dispositivo.hasObject(By.res(id))
@@ -101,9 +132,19 @@ class AppNaTela(
         // A apresentação aparece um instante depois do tabuleiro: no primeiro lance, espera por ela
         val espera = if (primeiroLance) ESPERA_DA_APRESENTACAO_MS else 0L
         primeiroLance = false
-        val pular = dispositivo.wait(Until.findObject(By.textStartsWith(TEXTO_PULAR)), espera) ?: return
-        pular.click()
-        SystemClock.sleep(PAUSA_ENTRE_TOQUES_MS)
+        dispositivo.wait(Until.hasObject(By.textStartsWith(TEXTO_PULAR)), espera)
+        // O texto do botão muda a cada fala ("1 de 5", "2 de 5"): o objeto achado pode deixar de
+        // existir antes do toque. Procura de novo em vez de falhar
+        repeat(TENTATIVAS_DE_PULAR) {
+            val pular = dispositivo.findObject(By.textStartsWith(TEXTO_PULAR)) ?: return
+            try {
+                pular.click()
+                SystemClock.sleep(PAUSA_ENTRE_TOQUES_MS)
+                return
+            } catch (_: StaleObjectException) {
+                // o botão foi redesenhado; a próxima volta acha o novo
+            }
+        }
     }
 
     /** Toca no centro da [casa] ("e2") e espera a animação acabar. */

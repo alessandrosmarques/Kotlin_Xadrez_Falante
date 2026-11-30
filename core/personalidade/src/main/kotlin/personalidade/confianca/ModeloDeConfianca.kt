@@ -54,8 +54,8 @@ class ModeloDeConfianca(private val regras: RegrasDeConfianca) {
     fun exercitoNovo(): ConfiancaDoExercito = ConfiancaDoExercito(IdPersonagem.TODOS.associateWith { regras.inicial })
 
     /**
-     * Quanto cada personagem muda com o [evento] (só os que mudam). Serve também para o registro
-     * de auditoria da partida (doc 08, `EventoPersonagem`).
+     * Quanto cada personagem muda com o [evento] (só os que mudam). Os registros da partida guardam
+     * os eventos, e o resumo e a auditoria são refeitos a partir deles (doc 08).
      *
      * @param vivas as peças deste exército no tabuleiro, com o tipo atual e a casa.
      */

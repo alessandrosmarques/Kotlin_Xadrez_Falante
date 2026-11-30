@@ -66,9 +66,9 @@ object ModuloDialogo {
     }
 
     /**
-     * O áudio das falas (passo 50, ADR-007): toca `audio/<idioma>/<id>.ogg` quando existe e o áudio
-     * está ligado. A configuração "Áudio das falas" entra no passo 55; até lá fica desligada, o
-     * padrão da v1.
+     * O áudio das falas (passo 50, ADR-007): toca `audio/<idioma>/<id>.ogg` quando existe. A
+     * configuração "Áudio das falas" (passo 55, desligada por padrão) é aplicada pela partida, que só
+     * pede o áudio com ela ligada.
      */
     @Provides
     @Singleton
@@ -78,7 +78,6 @@ object ModuloDialogo {
         ReprodutorAudioIndexado(
             fonte = FonteDeAudioNosAssets(contexto.assets),
             tocador = TocadorAndroid(contexto),
-            audioLigado = { false },
             idioma = IDIOMA,
         )
 }

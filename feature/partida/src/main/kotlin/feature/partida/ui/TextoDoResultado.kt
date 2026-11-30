@@ -8,8 +8,8 @@ import io.github.alessandrosmarques.xadrezbruxo.feature.partida.R
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 
 /**
- * Frase curta com o fim da partida, para a faixa sob o tabuleiro. A tela de resultado completa
- * entra no passo 26.
+ * Frase curta com o fim da partida, para a faixa sob o tabuleiro. O resultado completo fica no
+ * `CartaoDeResultado`.
  */
 @Composable
 fun textoDoResultado(resultado: ResultadoPartida): String =

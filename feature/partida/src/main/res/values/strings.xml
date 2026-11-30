@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="partida_titulo">Partida</string>
     <string name="partida_desfazer">Desfazer</string>
     <!-- Dicas das peças (passo 41, RF-30): %1$s é o nome do personagem, %2$s o lance em notação -->
     <string name="partida_dica">Dica</string>

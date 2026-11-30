@@ -6,7 +6,6 @@ import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -49,8 +48,10 @@ class PartidaContraIaTest {
     /** Critério do passo 33: uma partida completa contra cada nível, sem ANR. */
     @Test
     fun deveJogarUmaPartidaCompletaContraCadaNivelSemAnr() {
-        for (numero in niveisPedidos()) {
+        for ((indice, numero) in niveisPedidos().withIndex()) {
             app.abrir(limparTarefa = true)
+            // A configuração fica gravada: basta desligar os balões uma vez
+            if (indice == 0) app.desligarBaloes()
             jogarPartidaContra(numero)
         }
 
@@ -79,7 +80,7 @@ class PartidaContraIaTest {
             SystemClock.elapsedRealtime() - inicio < LIMITE_DA_PARTIDA_MS,
         )
         // O cartão de resultado cobre a tela (o UiAutomator só vê a janela ativa): fecha para ler a faixa
-        if (dispositivo.hasObject(By.text(VER_TABULEIRO))) app.clicarNoTexto(VER_TABULEIRO)
+        jogador.fecharCartaoDeResultado()
         val resultado = app.objeto(TAG_RESULTADO).text
         Log.i(
             ETIQUETA,

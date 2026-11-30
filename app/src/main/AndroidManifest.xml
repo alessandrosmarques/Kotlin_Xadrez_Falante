@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sem permissão INTERNET: o app é offline e não coleta dados (CLAUDE.md, regra 5).
-     Backup: só o banco de partidas, na conta Google do jogador e criptografado (doc 08). -->
+     Backup: só o banco (partidas, exército, perfis) e as configurações (DataStore), na conta Google
+     do jogador e criptografado (doc 08). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 

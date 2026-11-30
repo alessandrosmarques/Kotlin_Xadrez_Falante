@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A SIL Open Font License 1.1 pede que o texto da licença acompanhe as fontes. Nenhum código lê
+     estes arquivos, e sem esta regra o encolhimento de recursos do release (R8, passo 58) os tira
+     do APK (visto na revisão do passo 59). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/licenca_fonte_kalam,@raw/licenca_fonte_shantell_sans" />

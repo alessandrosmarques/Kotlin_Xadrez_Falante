@@ -2,7 +2,9 @@ package io.github.alessandrosmarques.xadrezbruxo.e2e
 
 import android.os.SystemClock
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
@@ -11,12 +13,22 @@ import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
 import io.github.alessandrosmarques.xadrezbruxo.regras.notacao.San
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.fail
+import java.util.regex.Pattern
 import kotlin.random.Random
 
 /** Faixa com o fim da partida, sob o tabuleiro. */
 const val TAG_RESULTADO = "resultado"
 
 private const val TAG_FALHA_IA = "falha-ia"
+
+/**
+ * Títulos que só aparecem no cartão de resultado (`resultado_titulo_*` e `resumo_titulo*` do
+ * strings.xml da partida). O cartão é um diálogo, outra janela, onde a testTag não vira
+ * resource-id. "Empate" fica de fora porque também é o botão da fileira de ações; o empate é
+ * reconhecido pelo resumo do exército, que vem no mesmo cartão.
+ */
+private val TITULO_DO_CARTAO =
+    Pattern.compile("Xeque-mate!|Desistência|Acabou o tempo|Como o exército saiu|Exército das (brancas|pretas)")
 private const val TAG_LANCES = "lances"
 
 /** Botão do cartão de resultado, que abre num diálogo por cima da tela no fim da partida. */
@@ -77,8 +89,30 @@ class JogadorNaTela(
     /** Quantos meios-lances a partida tem agora, ou `null` se a faixa está coberta. */
     fun meiosLances(): Int? = posicaoNaTela()?.second
 
-    /** A partida acabou: a faixa de resultado ou o cartão de resultado está na tela. */
-    fun partidaAcabou(): Boolean = app.existe(TAG_RESULTADO) || dispositivo.hasObject(By.text(VER_TABULEIRO))
+    /**
+     * A partida acabou: a faixa de resultado ou o cartão de resultado está na tela. O cartão é
+     * reconhecido pelo título, não só pelo botão: com muitas peças subindo de nível, o botão fica
+     * abaixo da área visível do cartão (visto no passo 59).
+     */
+    fun partidaAcabou(): Boolean = app.existe(TAG_RESULTADO) || cartaoAberto()
+
+    private fun cartaoAberto(): Boolean =
+        dispositivo.hasObject(By.text(TITULO_DO_CARTAO)) || dispositivo.hasObject(By.text(VER_TABULEIRO))
+
+    /**
+     * Fecha o cartão de resultado com "Ver tabuleiro", se ele estiver aberto, rolando o cartão até o
+     * botão quando a lista de quem subiu de nível o empurra para baixo.
+     */
+    fun fecharCartaoDeResultado() {
+        if (!cartaoAberto()) return
+        val botao =
+            dispositivo.findObject(By.text(VER_TABULEIRO))
+                ?: dispositivo
+                    .findObject(By.scrollable(true))
+                    ?.scrollUntil(Direction.DOWN, Until.findObject(By.text(VER_TABULEIRO)))
+        requireNotNull(botao) { "não achei \"$VER_TABULEIRO\"; na tela: ${app.textosNaTela()}" }.click()
+        dispositivo.wait(Until.gone(By.text(VER_TABULEIRO)), ESPERA_MS)
+    }
 
     /** Confere que o sistema não mostrou o diálogo de ANR e que o app continua na frente. */
     fun conferirSemAnr() {
@@ -132,7 +166,7 @@ class JogadorNaTela(
         esperados: Int,
         mensagem: String,
     ) {
-        if (!esperarLance(esperados, ESPERA_DA_IA_MS)) fail(mensagem)
+        if (!esperarLance(esperados, ESPERA_DA_IA_MS)) fail("$mensagem; na tela: ${app.textosNaTela()}")
     }
 
     /** Se a faixa chegou a [esperados] meios-lances (ou a partida acabou) em até [espera] ms. */
