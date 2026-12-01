@@ -53,7 +53,9 @@ jobs:
         with:
           name: xadrezbruxo-debug-apk
           path: app/build/outputs/apk/debug/*.apk
-          retention-days: 14
+          # 3 dias bastam para testar o PR num aparelho; com 14, a cota de artefatos do repositório
+          # privado estourou (~1 GB) e o CI ficou vermelho mesmo com o código certo (29/11/2026)
+          retention-days: 3
           if-no-files-found: error
 
       # Em caso de falha, os relatórios mostram o que quebrou sem precisar rodar de novo
