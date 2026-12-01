@@ -174,4 +174,6 @@ ktlint, detekt, Android Lint (configuração padrão do AGP: erro quebra o build
 | `stockfish.yml` | — | **não será criado** (passo 30): os binários são versionados, e o `ci.yml` confere as somas pelo `verificarStockfish`, que roda em todo build |
 | `release.yml` | tag `v*` | **a criar no passo 60:** `bundleRelease` assinado com segredos do repositório, anexa AAB e código-fonte à release (GPL) |
 
+**KSP fora do cache de build** (`ConvencaoAndroidHilt`): no CI, uma saída do KSP restaurada do cache veio sem os `.java` gerados, o `javac` do módulo ficou `NO-SOURCE` e o Hilt do app acusou `MissingBinding` (PRs #64 e #66, sem mudança de código). Desde então o KSP sempre roda.
+
 Fluxo de trabalho: *trunk-based* com branches curtas, PR obrigatório, CI verde e revisão (skill `revisao-arquitetura`) antes do merge; Conventional Commits em pt-BR (`feat:`, `fix:` …).
