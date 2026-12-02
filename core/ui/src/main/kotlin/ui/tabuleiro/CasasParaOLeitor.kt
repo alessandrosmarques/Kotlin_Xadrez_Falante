@@ -73,10 +73,14 @@ private fun descricaoDaCasa(
 ): String {
     val coordenada = "${LETRAS[casa.coluna]}${casa.fileira + 1}"
     val conteudo =
-        when {
-            peca == null -> stringResource(R.string.tabuleiro_vazia)
-            peca.nome == null -> nomeDaPeca(peca.figura, peca.lado)
-            else -> stringResource(R.string.tabuleiro_personagem, peca.nome, nomeDaPeca(peca.figura, peca.lado))
+        if (peca == null) {
+            stringResource(R.string.tabuleiro_vazia)
+        } else {
+            val tipo = nomeDaPeca(peca.figura, peca.lado)
+            // A peça se chama pelo tipo (passo 57): só um apelido do jogador vale ser lido antes,
+            // senão o leitor diria "Peão, peão branco"
+            val apelido = peca.nome?.takeUnless { tipo.startsWith(it, ignoreCase = true) }
+            if (apelido == null) tipo else stringResource(R.string.tabuleiro_personagem, apelido, tipo)
         }
     val estado =
         when (casa) {

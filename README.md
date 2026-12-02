@@ -4,11 +4,11 @@ Jogo de xadrez para Android em que as peças são personagens: falam com o jogad
 
 **Repositório:** [github.com/alessandrosmarques/xadrezbruxo](https://github.com/alessandrosmarques/xadrezbruxo), privado até a v1.
 
-**Status:** marcos M0 a M5 prontos e M6 (qualidade e lançamento) em andamento: passos 1 a 56, 58 e 59 concluídos; no passo 57 falta o playtest com 5 pessoas (kit em [docs/playtest/](docs/playtest/README.md)); o passo 60 é a publicação da v1.0.0. O que o jogo faz está no [manual do jogador](docs/manual-do-jogador.md); o histórico de cada passo, com as evidências, fica no [Andamento do plano](docs/14-plano-v1.md#andamento).
+**Status:** marcos M0 a M5 prontos e M6 (qualidade e lançamento) em andamento: passos 1 a 59 concluídos (o playtest com 5 pessoas foi em 01/12/2026, [relatório](docs/playtest/relatorio-2026-12-01.md)); falta o passo 60, a publicação da v1.0.0. O que o jogo faz está no [manual do jogador](docs/manual-do-jogador.md); o histórico de cada passo, com as evidências, fica no [Andamento do plano](docs/14-plano-v1.md#andamento).
 
 **O que a v1 tem:**
 - Xadrez FIDE completo (`:core:regras`: lances legais validados por perft, empates, SAN/PGN, detector de táticas), contra a IA (Stockfish 15.1 em 7 níveis, de Aprendiz a Arquimago) ou 2 jogadores no mesmo aparelho, com relógio opcional.
-- 16 personagens com sotaque e temperamento, confiança, moral, recusa (nunca quando a peça é obrigada), sabedoria que dá dicas cada vez melhores e XP guardados entre partidas; até 4 perfis, cada um com o seu exército.
+- 16 peças, chamadas pelo tipo (Rei, Dama, Torre...), com sotaque e temperamento, confiança, moral, recusa (nunca quando a peça é obrigada), sabedoria que dá dicas cada vez melhores e XP guardados entre partidas; até 4 perfis, cada um com o seu exército.
 - 287 falas em pt-BR nos 7 sotaques, em balões, com áudio opcional por fala; primeira partida guiada pelas próprias peças.
 - Histórico e exportação em PGN, skins Clássica e Bruxaria, ícone do peão bruxo.
 - Acessibilidade: tabuleiro jogável com o leitor de tela, contraste AA e fonte grande.

@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * O painel da peça (passo 43), como no wireframe da partida: o Galopante desconfiado, nível 2,
+ * O painel da peça (passo 43), como no wireframe da partida: o Cavalo desconfiado, nível 2,
  * com 140 de 300 XP. A captura de referência fica em `src/test/screenshots/`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -37,7 +37,7 @@ class PainelDaPecaTelaTest {
 
     private val galopante =
         PainelDaPeca(
-            nome = "Galopante",
+            nome = "Cavalo",
             codigo = "cavalo-g1",
             sotaque = "Gaúcho",
             tipo = TipoPeca.CAVALO,
@@ -62,7 +62,9 @@ class PainelDaPecaTelaTest {
 
         compose
             .onNodeWithTag(TAG_PAINEL_DA_PECA)
-            .assertContentDescriptionEquals("Galopante: confiança 28, desconfiado; sabedoria nível 2; 140 de XP")
+            .assertContentDescriptionEquals(
+                "Cavalo, cavalo-g1 · sotaque gaúcho. Confiança 28 · desconfiado. Sabedoria nível 2. XP 140 / 300.",
+            )
     }
 
     @Test

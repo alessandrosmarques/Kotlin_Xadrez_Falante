@@ -37,8 +37,8 @@ class AcessibilidadeDoExercitoTest {
         humor: Humor,
     ) = FichaNaTela(
         id = requireNotNull(IdPersonagem.doCodigo(codigo)),
-        nome = "Galopante",
-        nomeDoElenco = "Galopante",
+        nome = "Cavalo",
+        nomeDoElenco = "Cavalo",
         sotaque = "Gaúcho",
         temperamento = "Orgulhoso e desconfiado",
         tipo = tipo,

@@ -1,21 +1,21 @@
 {
-  "_nota": "Elenco inicial aprovado (doc 05 §1.2). Ids pela casa de origem do lado das brancas; as pretas usam os mesmos ids nas casas espelhadas. sotaque e temperamento são ids dos catálogos independentes (ADR-008).",
+  "_nota": "Elenco (doc 05 §1.2). Desde o playtest de 01/12/2026, cada peça se chama pelo próprio tipo. Ids pela casa de origem do lado das brancas; as pretas usam os mesmos ids nas casas espelhadas. sotaque e temperamento são ids dos catálogos independentes (ADR-008).",
   "personagens": {
-    "rei-e1":    { "nome": "Dom Tibúrcio",    "sotaque": "mineiro",    "temperamento": "nervoso-cauteloso" },
-    "dama-d1":   { "nome": "Dona Ventania",   "sotaque": "carioca",    "temperamento": "confiante-mandao" },
-    "torre-a1":  { "nome": "Bastião",         "sotaque": "caipira",    "temperamento": "tranquilo-leal" },
-    "torre-h1":  { "nome": "Muralha",         "sotaque": "nordestino", "temperamento": "protetor-brincalhao" },
-    "bispo-c1":  { "nome": "Maestro Cochilo", "sotaque": "italiano",   "temperamento": "sabio-sonolento" },
-    "bispo-f1":  { "nome": "Sir Diagonal",    "sotaque": "ingles",     "temperamento": "educado-ironico" },
-    "cavalo-b1": { "nome": "Pé-de-Vento",     "sotaque": "nordestino", "temperamento": "aventureiro" },
-    "cavalo-g1": { "nome": "Galopante",       "sotaque": "gaucho",     "temperamento": "orgulhoso-desconfiado" },
-    "peao-a2":   { "nome": "Juca",            "sotaque": "caipira",    "temperamento": "otimista" },
-    "peao-b2":   { "nome": "Biruta",          "sotaque": "carioca",    "temperamento": "agitado" },
-    "peao-c2":   { "nome": "Peppino",         "sotaque": "italiano",   "temperamento": "dramatico" },
-    "peao-d2":   { "nome": "Tonhão",          "sotaque": "gaucho",     "temperamento": "valente" },
-    "peao-e2":   { "nome": "Zezinho",         "sotaque": "mineiro",    "temperamento": "medroso" },
-    "peao-f2":   { "nome": "Cabrito",         "sotaque": "nordestino", "temperamento": "esperto-piadista" },
-    "peao-g2":   { "nome": "Willy",           "sotaque": "ingles",     "temperamento": "formal" },
-    "peao-h2":   { "nome": "Tatu",            "sotaque": "caipira",    "temperamento": "preguicoso" }
+    "rei-e1":    { "nome": "Rei",    "sotaque": "mineiro",    "temperamento": "nervoso-cauteloso" },
+    "dama-d1":   { "nome": "Dama",   "sotaque": "carioca",    "temperamento": "confiante-mandao" },
+    "torre-a1":  { "nome": "Torre",         "sotaque": "caipira",    "temperamento": "tranquilo-leal" },
+    "torre-h1":  { "nome": "Torre",         "sotaque": "nordestino", "temperamento": "protetor-brincalhao" },
+    "bispo-c1":  { "nome": "Bispo", "sotaque": "italiano",   "temperamento": "sabio-sonolento" },
+    "bispo-f1":  { "nome": "Bispo",    "sotaque": "ingles",     "temperamento": "educado-ironico" },
+    "cavalo-b1": { "nome": "Cavalo",     "sotaque": "nordestino", "temperamento": "aventureiro" },
+    "cavalo-g1": { "nome": "Cavalo",       "sotaque": "gaucho",     "temperamento": "orgulhoso-desconfiado" },
+    "peao-a2":   { "nome": "Peão",            "sotaque": "caipira",    "temperamento": "otimista" },
+    "peao-b2":   { "nome": "Peão",          "sotaque": "carioca",    "temperamento": "agitado" },
+    "peao-c2":   { "nome": "Peão",         "sotaque": "italiano",   "temperamento": "dramatico" },
+    "peao-d2":   { "nome": "Peão",          "sotaque": "gaucho",     "temperamento": "valente" },
+    "peao-e2":   { "nome": "Peão",         "sotaque": "mineiro",    "temperamento": "medroso" },
+    "peao-f2":   { "nome": "Peão",         "sotaque": "nordestino", "temperamento": "esperto-piadista" },
+    "peao-g2":   { "nome": "Peão",           "sotaque": "ingles",     "temperamento": "formal" },
+    "peao-h2":   { "nome": "Peão",            "sotaque": "caipira",    "temperamento": "preguicoso" }
   }
 }

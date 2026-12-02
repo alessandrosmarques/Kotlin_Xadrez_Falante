@@ -14,6 +14,8 @@
     <string name="partida_peca_cedeu">%1$s cedeu, mas perde confiança se for.</string>
     <string name="partida_peca_reclamou">%1$s resmunga, mas vai.</string>
     <!-- Personalidade na tela (passo 43) -->
+    <!-- O leitor de tela lê isto na faixa de lances antes do primeiro lance -->
+    <string name="partida_sem_lances">Nenhum lance ainda</string>
     <string name="partida_moral">Moral do exército</string>
     <string name="partida_moral_valor">%1$d%%</string>
     <string name="painel_identidade">%1$s · sotaque %2$s</string>
@@ -24,8 +26,9 @@
     <string name="painel_xp">XP</string>
     <string name="painel_xp_valor">%1$d / %2$d</string>
     <string name="painel_xp_maximo">%1$d · nível máximo</string>
-    <!-- Para leitores de tela: nome, confiança, humor, nível e XP -->
-    <string name="painel_descricao">%1$s: confiança %2$d, %3$s; sabedoria nível %4$d; %5$d de XP</string>
+    <!-- Para leitores de tela, com os textos que aparecem no painel: nome, identidade, confiança
+         com o humor, nível e XP (o Accessibility Scanner aponta texto visível que o leitor não lê) -->
+    <string name="painel_descricao">%1$s, %2$s. Confiança %3$s. Sabedoria %4$s. XP %5$s.</string>
     <string name="humor_confiante">confiante</string>
     <string name="humor_neutro">neutro</string>
     <string name="humor_desconfiado">desconfiado</string>
@@ -122,11 +125,12 @@
     <string name="resultado_empate_tempo">O tempo acabou, mas o outro lado não tinha como dar mate.</string>
     <!-- Placar do PGN e duração: "0-1 · 2 lances" -->
     <string name="resultado_placar">%1$s · %2$s</string>
-    <!-- Primeira partida guiada (passo 52): as peças se apresentam; %1$s é o nome de quem fala -->
-    <string name="guia_opiniao">Oi! Sou %1$s. Aqui cada peça tem opinião. Toque em mim.</string>
-    <string name="guia_confianca">Sou %1$s. Lance bom dá confiança; lance ruim, a gente lembra.</string>
+    <!-- Primeira partida guiada (passo 52): as peças se apresentam; %1$s é o nome de quem fala. Quem
+         fala é fixo (GuiaNaTela): o rei e o cavalo levam "o", a dama "a"; o peão fala "%1$s aqui" -->
+    <string name="guia_opiniao">Oi! Sou o %1$s. Aqui cada peça tem opinião. Toque em mim.</string>
+    <string name="guia_confianca">Sou o %1$s. Lance bom dá confiança; lance ruim, a gente lembra.</string>
     <string name="guia_recusa">%1$s aqui. Sem confiança, a peça recusa.</string>
-    <string name="guia_dica">Sou %1$s. Na dúvida, toque em Dica: a mais sábia ajuda.</string>
+    <string name="guia_dica">Sou a %1$s. Na dúvida, toque em Dica: a mais sábia ajuda.</string>
     <string name="guia_rosto">Rosto e barra mostram o humor de cada um. Boa partida!</string>
     <string name="guia_pular">Pular apresentação (%1$d de %2$d)</string>
     <!-- Resumo da partida (passo 44, RF-28) -->
@@ -138,7 +142,9 @@
     <string name="resumo_xp">+%1$d XP</string>
     <string name="resumo_capturada">capturada</string>
     <string name="resumo_fala_autor">— %1$s</string>
-    <string name="resumo_peca_descricao">%1$s: confiança de %2$d para %3$d, %4$d de XP ganho%5$s</string>
+    <!-- Para o leitor de tela, com os textos da linha: "Torre (torre-a1): 60 → 52 +20 XP, capturada" -->
+    <string name="resumo_peca_descricao">%1$s: %2$s %3$s%4$s</string>
+    <string name="resumo_peca_com_casa">%1$s (%2$s)</string>
     <string name="resumo_peca_descricao_subiu">, subiu para o nível %1$d</string>
     <string name="resumo_peca_descricao_capturada">, capturada</string>
     <plurals name="resultado_lances">

@@ -75,7 +75,7 @@ class AcessibilidadeDaPartidaTest {
 
     private val painel =
         PainelDaPeca(
-            nome = "Galopante",
+            nome = "Cavalo",
             codigo = "cavalo-g1",
             sotaque = "Gaúcho",
             tipo = TipoPeca.CAVALO,
@@ -125,10 +125,10 @@ class AcessibilidadeDaPartidaTest {
                             moralDepois = 68,
                             pecas =
                                 listOf(
-                                    PecaNoResumo("Sir Diagonal", TipoPeca.BISPO, rosto, 60, 70, 46, 1, 2, true),
-                                    PecaNoResumo("Cabrito", TipoPeca.PEAO, rosto, 60, 52, 13, 1, 1, false),
+                                    PecaNoResumo("Bispo", TipoPeca.BISPO, rosto, 60, 70, 46, 1, 2, true),
+                                    PecaNoResumo("Peão", TipoPeca.PEAO, rosto, 60, 52, 13, 1, 1, false),
                                 ),
-                            quemFala = "Sir Diagonal",
+                            quemFala = "Bispo",
                             fala = "Nível 2. Como era de esperar.",
                         ),
                     ),

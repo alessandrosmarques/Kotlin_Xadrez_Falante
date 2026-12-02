@@ -58,6 +58,7 @@ data class PersonalidadeNaTela(
  * Uma peça no resumo da partida (passo 44): de onde a confiança e o XP saíram e aonde chegaram.
  *
  * @property rosto o rosto do humor com a confiança do fim.
+ * @property codigo a casa de origem ("torre-a1"), que separa peças do mesmo tipo para o leitor de tela.
  */
 data class PecaNoResumo(
     val nome: String,
@@ -70,6 +71,7 @@ data class PecaNoResumo(
     val nivelDepois: Int,
     val sobreviveu: Boolean,
     val skin: SkinDaPeca = SkinDaPeca.CLASSICA,
+    val codigo: String = "",
 ) {
     /** Se a peça subiu de nível nesta partida. */
     val subiu: Boolean

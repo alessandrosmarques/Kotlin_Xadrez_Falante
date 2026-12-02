@@ -114,7 +114,8 @@ private fun TituloDoResumo(
 @Composable
 private fun FalaDeEncerramento(resumo: ResumoNaTela) {
     val fala = resumo.fala ?: return
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    // Fala e autor num item só: "— Rei" sozinho se repetia nos dois exércitos (Accessibility Scanner)
+    Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             "“$fala”",
             style = MaterialTheme.typography.bodyLarge,
@@ -166,17 +167,22 @@ private fun LinhaDaPeca(
     }
 }
 
-/** A linha inteira numa frase, para o leitor de tela. */
+/**
+ * A linha inteira numa frase, para o leitor de tela, com os mesmos textos que aparecem nela e a casa
+ * de origem: duas torres com os mesmos números davam descrições iguais, e o Accessibility Scanner
+ * aponta texto visível que o leitor não lê (passo 57).
+ */
 @Composable
 private fun descricaoDa(peca: PecaNoResumo): String {
     val subiu = if (peca.subiu) stringResource(R.string.resumo_peca_descricao_subiu, peca.nivelDepois) else ""
     val capturada = if (peca.sobreviveu) "" else stringResource(R.string.resumo_peca_descricao_capturada)
+    val quem =
+        if (peca.codigo.isBlank()) peca.nome else stringResource(R.string.resumo_peca_com_casa, peca.nome, peca.codigo)
     return stringResource(
         R.string.resumo_peca_descricao,
-        peca.nome,
-        peca.confiancaAntes,
-        peca.confiancaDepois,
-        peca.xpGanho,
+        quem,
+        stringResource(R.string.resumo_confianca, peca.confiancaAntes, peca.confiancaDepois),
+        stringResource(R.string.resumo_xp, peca.xpGanho),
         subiu + capturada,
     )
 }

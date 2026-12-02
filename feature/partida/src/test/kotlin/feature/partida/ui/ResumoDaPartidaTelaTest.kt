@@ -43,11 +43,11 @@ class ResumoDaPartidaTelaTest {
             moralDepois = 68,
             pecas =
                 listOf(
-                    PecaNoResumo("Sir Diagonal", TipoPeca.BISPO, rosto, 60, 70, 46, 1, 2, sobreviveu = true),
-                    PecaNoResumo("Dona Ventania", TipoPeca.DAMA, rosto, 60, 73, 81, 1, 1, sobreviveu = true),
-                    PecaNoResumo("Cabrito", TipoPeca.PEAO, rosto, 60, 52, 13, 1, 1, sobreviveu = false),
+                    PecaNoResumo("Bispo", TipoPeca.BISPO, rosto, 60, 70, 46, 1, 2, sobreviveu = true),
+                    PecaNoResumo("Dama", TipoPeca.DAMA, rosto, 60, 73, 81, 1, 1, sobreviveu = true),
+                    PecaNoResumo("Peão", TipoPeca.PEAO, rosto, 60, 52, 13, 1, 1, sobreviveu = false),
                 ),
-            quemFala = "Sir Diagonal",
+            quemFala = "Bispo",
             fala = "Nível 2. Como era de esperar.",
         )
 
@@ -59,15 +59,30 @@ class ResumoDaPartidaTelaTest {
         compose.setContent { XadrezBruxoTheme { ResumoDaPartidaTela(resumo, comCor = false) } }
 
         compose.onNodeWithText("“Nível 2. Como era de esperar.”").assertExists()
-        compose.onNodeWithText("— Sir Diagonal").assertExists()
+        compose.onNodeWithText("— Bispo").assertExists()
         compose.onNodeWithText("Moral 60% → 68%").assertExists()
-        compose.onNodeWithText("★ Sir Diagonal subiu para o nível 2!").assertExists()
+        compose.onNodeWithText("★ Bispo subiu para o nível 2!").assertExists()
         compose
-            .onNodeWithContentDescription("Cabrito: confiança de 60 para 52, 13 de XP ganho, capturada")
+            .onNodeWithContentDescription("Peão: 60 → 52 +13 XP, capturada")
             .assertExists()
         compose
-            .onNodeWithContentDescription("Sir Diagonal: confiança de 60 para 70, 46 de XP ganho, subiu para o nível 2")
+            .onNodeWithContentDescription("Bispo: 60 → 70 +46 XP, subiu para o nível 2")
             .assertExists()
+    }
+
+    @Test
+    fun `deve separar pecas do mesmo tipo pela casa de origem`() {
+        val torres =
+            resumo.copy(
+                pecas =
+                    listOf("torre-a1", "torre-h1").map {
+                        PecaNoResumo("Torre", TipoPeca.TORRE, rosto, 60, 52, 20, 1, 1, sobreviveu = true, codigo = it)
+                    },
+            )
+        compose.setContent { XadrezBruxoTheme { ResumoDaPartidaTela(torres, comCor = false) } }
+
+        compose.onNodeWithContentDescription("Torre (torre-a1): 60 → 52 +20 XP").assertExists()
+        compose.onNodeWithContentDescription("Torre (torre-h1): 60 → 52 +20 XP").assertExists()
     }
 
     @Test

@@ -114,6 +114,7 @@ internal class RetratoDaPersonalidade(
                         nivelDepois = peca.nivelDepois,
                         sobreviveu = peca.sobreviveu,
                         skin = skinDe(exercito.cor, peca.id),
+                        codigo = peca.id.codigo,
                     )
                 },
             quemFala = nomeDe(exercito.fala.quem),

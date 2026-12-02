@@ -169,9 +169,8 @@ object CarregadorDeCatalogos {
         }
         val faltando = IdPersonagem.TODOS - ids.toSet()
         exigir(faltando.isEmpty(), ELENCO) { "faltam personagens: $faltando" }
-        exigir(lidos.none { it.nome.isBlank() } && lidos.map { it.nome }.toSet().size == lidos.size, ELENCO) {
-            "todo personagem precisa de um nome, e os nomes não se repetem"
-        }
+        // O nome pode repetir: desde o playtest do passo 57, as peças se chamam pelo tipo ("Torre")
+        exigir(lidos.none { it.nome.isBlank() }, ELENCO) { "todo personagem precisa de um nome" }
         val sotaquesAtivos = sotaques.filter { it.ativo }.map { it.id }.toSet()
         val temperamentosAtivos = temperamentos.filter { it.ativo }.map { it.id }.toSet()
         val personagens =

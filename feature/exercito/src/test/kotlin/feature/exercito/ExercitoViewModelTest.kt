@@ -63,7 +63,7 @@ class ExercitoViewModelTest {
             estado.moral shouldBe 80
             estado.historico.partidas shouldBe 6
             val galopante = estado.fichas.single { it.id == cavalo }
-            galopante.nome shouldBe "Galopante"
+            galopante.nome shouldBe "Cavalo"
             galopante.sotaque shouldBe "Gaúcho"
             galopante.nivel shouldBe 3
             galopante.xpDoProximo shouldBe 700
@@ -88,8 +88,8 @@ class ExercitoViewModelTest {
                     ?.single { it.id == cavalo }
 
             renomeado?.nome shouldBe "Relâmpago"
-            renomeado?.nomeDoElenco shouldBe "Galopante"
-            original?.nome shouldBe "Galopante"
+            renomeado?.nomeDoElenco shouldBe "Cavalo"
+            original?.nome shouldBe "Cavalo"
         }
 
     @Test

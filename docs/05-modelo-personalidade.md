@@ -64,27 +64,27 @@ A expressão do rosto em jogo é a expressão base do temperamento, modulada pel
 
 As peças sem personalidade (as do computador) ficam com o rosto do wireframe.
 
-### 1.2 Elenco inicial (`elenco.json`)
-Aprovado pelo responsável em 04/11/2026.
+### 1.2 Elenco (`elenco.json`)
+Aprovado pelo responsável em 04/11/2026. **Desde o playtest (passo 57, 01/12/2026), cada peça se chama pelo próprio tipo** (Rei, Dama, Torre, Bispo, Cavalo, Peão); os nomes próprios do elenco inicial ("Dom Tibúrcio", "Galopante"...) saíram, decisão do responsável. Sotaque e temperamento continuam por casa de origem, e o jogador pode dar um apelido na tela do exército (passo 54). O nome pode repetir: o carregador só exige que não seja vazio.
 
 | Id | Nome | `sotaqueId` | `temperamentoId` |
 |---|---|---|---|
-| `rei-e1` | Dom Tibúrcio | `mineiro` | `nervoso-cauteloso` |
-| `dama-d1` | Dona Ventania | `carioca` | `confiante-mandao` |
-| `torre-a1` | Bastião | `caipira` | `tranquilo-leal` |
-| `torre-h1` | Muralha | `nordestino` | `protetor-brincalhao` |
-| `bispo-c1` | Maestro Cochilo | `italiano` | `sabio-sonolento` |
-| `bispo-f1` | Sir Diagonal | `ingles` | `educado-ironico` |
-| `cavalo-b1` | Pé-de-Vento | `nordestino` | `aventureiro` |
-| `cavalo-g1` | Galopante | `gaucho` | `orgulhoso-desconfiado` |
-| `peao-a2` | Juca | `caipira` | `otimista` |
-| `peao-b2` | Biruta | `carioca` | `agitado` |
-| `peao-c2` | Peppino | `italiano` | `dramatico` |
-| `peao-d2` | Tonhão | `gaucho` | `valente` |
-| `peao-e2` | Zezinho | `mineiro` | `medroso` |
-| `peao-f2` | Cabrito | `nordestino` | `esperto-piadista` |
-| `peao-g2` | Willy | `ingles` | `formal` |
-| `peao-h2` | Tatu | `caipira` | `preguicoso` |
+| `rei-e1` | Rei | `mineiro` | `nervoso-cauteloso` |
+| `dama-d1` | Dama | `carioca` | `confiante-mandao` |
+| `torre-a1` | Torre | `caipira` | `tranquilo-leal` |
+| `torre-h1` | Torre | `nordestino` | `protetor-brincalhao` |
+| `bispo-c1` | Bispo | `italiano` | `sabio-sonolento` |
+| `bispo-f1` | Bispo | `ingles` | `educado-ironico` |
+| `cavalo-b1` | Cavalo | `nordestino` | `aventureiro` |
+| `cavalo-g1` | Cavalo | `gaucho` | `orgulhoso-desconfiado` |
+| `peao-a2` | Peão | `caipira` | `otimista` |
+| `peao-b2` | Peão | `carioca` | `agitado` |
+| `peao-c2` | Peão | `italiano` | `dramatico` |
+| `peao-d2` | Peão | `gaucho` | `valente` |
+| `peao-e2` | Peão | `mineiro` | `medroso` |
+| `peao-f2` | Peão | `nordestino` | `esperto-piadista` |
+| `peao-g2` | Peão | `ingles` | `formal` |
+| `peao-h2` | Peão | `caipira` | `preguicoso` |
 
 Distribuição: caipira 3, nordestino 3, carioca 2, gaúcho 2, mineiro 2, italiano 2, inglês 2.
 
@@ -232,8 +232,8 @@ A progressão de XP não mudou: os números de XP e a escada ficaram como estava
 - **Desfazer e refazer.** Desfazer tira os registros dos lances desfeitos e os guarda. Refazer **o mesmo lance** no mesmo ponto devolve a análise, a dica e a recusa dele, e o estado volta a ser exatamente o de antes, sem analisar de novo. Outro lance esquece o que foi desfeito.
 - **Toque na peça.** O `PersonalidadeEmJogo.tocar` decide se a peça obedece, reclama ou recusa:
   - tocar de novo a peça que já recusou neste lance é insistir (`Registro.Insistencia`): ela recusa até o número sorteado (`DecisorDeObediencia.insistenciasParaCeder`) e então cede (`ReacaoAoToque.cedeu`), e a faixa avisa "Galopante cedeu, mas perde confiança se for."; o lance jogado por ela gera `EventoDeConfianca.CedeuAInsistencia`;
-  - na recusa, o tabuleiro solta a peça e a faixa avisa só "Galopante recusou.": que dá para insistir o jogador descobre sozinho (decisão do responsável depois do teste no celular, 28/11/2026);
-  - a reclamação aparece como "Galopante resmunga, mas vai.".
+  - na recusa, o tabuleiro solta a peça e a faixa avisa só "Cavalo recusou.": que dá para insistir o jogador descobre sozinho (decisão do responsável depois do teste no celular, 28/11/2026);
+  - a reclamação aparece como "Cavalo resmunga, mas vai.".
 
   O balão, o painel e a moral na tela são do passo 43.
 
