@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -129,6 +130,24 @@ class TelaExercitoTest {
     }
 
     @Test
+    fun `o carrossel deve trocar a ficha pela peca escolhida e pelas setas`() {
+        compose.setContent { XadrezBruxoTheme { ConteudoDoExercito(estado, { _, _ -> }, {}, {}) } }
+
+        // Começa pela primeira peça; a ficha mostra só ela
+        compose.onNodeWithText("Relâmpago").assertIsDisplayed()
+        compose.onNodeWithText("Dama").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Relâmpago, cavalo-g1, 1 de 2").assertIsSelected()
+
+        compose.onNodeWithTag(tagDaPecaNoCarrossel("dama-d1")).performClick()
+        compose.onNodeWithText("Dama").assertIsDisplayed()
+        compose.onNodeWithText("Relâmpago").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Dama, dama-d1, 2 de 2").assertIsSelected()
+
+        compose.onNodeWithContentDescription("Peça anterior").performClick()
+        compose.onNodeWithText("Relâmpago").assertIsDisplayed()
+    }
+
+    @Test
     fun `deve vestir o exercito inteiro ou so uma peca`() {
         val vestidos = mutableListOf<Pair<List<IdPersonagem>, SkinDaPeca>>()
         compose.setContent {
@@ -147,8 +166,9 @@ class TelaExercitoTest {
             .filter(isSelected())
             .assertCountEquals(0)
         // Para o leitor de tela, cada botão diz a quem se aplica (passo 57)
-        compose.onNodeWithContentDescription("Bruxaria para todo o exército").performClick()
-        // A ficha da dama volta à clássica sozinha
+        compose.onNodeWithContentDescription("Bruxaria para todo o exército").performScrollTo().performClick()
+        // A ficha da dama (escolhida no carrossel) volta à clássica sozinha
+        compose.onNodeWithTag(tagDaPecaNoCarrossel("dama-d1")).performScrollTo().performClick()
         compose.onNodeWithContentDescription("Clássica para Dama (dama-d1)").performScrollTo().performClick()
 
         val dama = requireNotNull(IdPersonagem.doCodigo("dama-d1"))

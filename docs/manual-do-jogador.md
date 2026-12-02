@@ -48,7 +48,7 @@ As peças ganham XP pelo que fazem nas partidas e sobem de nível de sabedoria (
 Peças pouco sábias às vezes dão dicas ruins: aprender em quem confiar faz parte do jogo.
 
 ## Seu exército
-Mostra os 16 personagens do perfil, com o histórico de partidas, a moral e a ficha de cada um.
+Mostra o histórico de partidas, a moral e as 16 peças do perfil num carrossel: deslize, toque numa vizinha ou use as setas ‹ › para escolher a peça, e a ficha embaixo mostra os dados dela.
 - **Renomear:** dê outro nome a uma peça; com o nome vazio, volta o original.
 - **Visual:** cada peça (ou o exército inteiro, em **Visual de todo o exército**) pode usar a skin Clássica ou a Bruxaria.
 - **Reiniciar exército:** todas as peças voltam à confiança inicial e perdem XP e níveis; os nomes ficam. Não dá para desfazer.

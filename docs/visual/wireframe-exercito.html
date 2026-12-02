@@ -1,0 +1,93 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#EEEAE0}svg{display:block}</style>
+</head><body>
+<svg id="c" width="1080" height="2400" viewBox="0 0 1080 2400" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="pecas.js"></script>
+<script>
+// Wireframe da tela "Seu exército" com carrossel (celular 1080×2400), proposta de 01/12/2026.
+// Em vez de 16 fichas empilhadas, um carrossel com as peças; a ficha embaixo mostra só a peça escolhida.
+const AZUL = '#2C4A7A', VERMELHO = '#B9533F', VERDE = '#6E9A5B', OURO = '#D4A63A', CLARO = '#FBF8F1', CINZA = '#E4DFD3', OURO_CLARO = '#F3E6BF';
+const txt = (x, y, t, tam, cor = TINTA, ancora = 'start', extra = '') => `<text x="${x}" y="${y}" text-anchor="${ancora}" font-family="${FONTE}" font-size="${tam}" fill="${cor}" ${extra}>${t}</text>`;
+const caixa = (x, y, w, h, r = 22, fill = CLARO, sw = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${TINTA}" stroke-width="${sw}"/>`;
+function barra(x, y, w, h, frac, cor) {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${CINZA}" stroke="${TINTA}" stroke-width="2.5"/>`
+    + `<rect x="${x + 3}" y="${y + 3}" width="${Math.max(0, (w - 6) * frac)}" height="${h - 6}" rx="${(h - 6) / 2}" fill="${cor}"/>`;
+}
+function estrela(cx, cy, r, cheia) {
+  let p = '';
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; p += `${i ? 'L' : 'M'}${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`; }
+  return `<path d="${p}Z" fill="${cheia ? OURO : 'none'}" stroke="${TINTA}" stroke-width="2.4" stroke-linejoin="round"/>`;
+}
+const chip = (x, y, w, t, marcado) => caixa(x, y, w, 64, 32, marcado ? OURO_CLARO : CLARO, 2.5) + txt(x + w / 2, y + 43, t, 28, TINTA, 'middle', 'font-weight="bold"');
+const botao = (x, y, w, t, fill = CLARO) => caixa(x, y, w, 88, 44, fill, 3.5) + txt(x + w / 2, y + 58, t, 32, TINTA, 'middle', 'font-weight="bold"');
+// Retrato num círculo, como na ficha atual e no painel da partida
+let nClip = 0;
+function retrato(cx, cy, r, tipo, o, escala) {
+  const id = 'r' + (nClip++), alto = { R: 190, D: 172, B: 145, C: 130, T: 118, P: 105 }[tipo];
+  const s = escala ?? (r * 1.75) / alto;
+  return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${r}" fill="${CINZA}"/>`
+    + `<g clip-path="url(#${id})"><g transform="translate(${cx},${cy + r * 0.92}) scale(${s})">${peca(tipo, 'b', o)}</g></g>`;
+}
+
+const svg = [DEFS];
+svg.push(`<rect width="1080" height="2400" fill="#EEEAE0"/><rect width="1080" height="2400" filter="url(#manchas)"/>`);
+svg.push(txt(48, 52, '9:41', 28));
+
+const g = [];
+// ── Cabeçalho: título, histórico e moral (como hoje)
+g.push(txt(540, 190, 'Seu exército', 76, TINTA, 'middle', 'font-style="italic"'));
+g.push(txt(540, 268, '6 partidas · 3 vitórias · 1 empate · 2 derrotas', 32, AZUL, 'middle'));
+g.push(txt(60, 346, 'Moral', 34) + barra(190, 318, 700, 38, 0.58, AZUL) + txt(1020, 348, '58%', 34, TINTA, 'end'));
+
+// ── Carrossel: a peça escolhida no centro, maior e marcada; as vizinhas menores dos lados.
+// Desliza com o dedo; as setas e os pontinhos também mudam de peça.
+const Y_C = 560;
+g.push(caixa(40, 400, 1000, 380, 30, CLARO, 3));
+// Na ordem do elenco: ... Bispo (f1), Cavalo (b1), [Cavalo (g1)], Peão (a2), Peão (b2) ...
+const vizinhas = [
+  [185, 'C', { boca: 'sorriso' }], [895, 'P', { boca: 'sorriso' }],
+];
+const longe = [[60, 'B', { palpebra: true, boca: 'torto' }], [1020, 'P', { boca: 'o', sobr: 'preocupado' }]];
+g.push(`<clipPath id="carrossel"><rect x="43" y="403" width="994" height="374" rx="28"/></clipPath><g clip-path="url(#carrossel)">`);
+for (const [x, t, o] of longe) g.push(`<g opacity="0.35">${retrato(x, Y_C, 58, t, o)}<circle cx="${x}" cy="${Y_C}" r="58" fill="none" stroke="${TINTA}" stroke-width="3"/></g>`);
+for (const [x, t, o] of vizinhas) g.push(`<g opacity="0.7">${retrato(x, Y_C, 84, t, o)}<circle cx="${x}" cy="${Y_C}" r="84" fill="none" stroke="${TINTA}" stroke-width="3"/></g>`);
+g.push(`</g>`);
+// A escolhida: Cavalo de g1, bravo (confiança 28)
+g.push(`<circle cx="540" cy="${Y_C}" r="150" fill="${OURO_CLARO}" stroke="${OURO}" stroke-width="6"/>`);
+g.push(retrato(540, Y_C, 132, 'C', { sobr: 'bravo', boca: 'torto', olhar: [0.3, 0] }));
+g.push(`<circle cx="540" cy="${Y_C}" r="132" fill="none" stroke="${TINTA}" stroke-width="3.5"/>`);
+// Setas
+for (const [x, s] of [[330, '‹'], [750, '›']]) g.push(`<circle cx="${x}" cy="${Y_C}" r="34" fill="${CLARO}" stroke="${TINTA}" stroke-width="3"/>` + txt(x, Y_C + 17, s, 52, TINTA, 'middle', 'font-weight="bold"'));
+// Pontinhos: 16 peças, a 8ª escolhida; o rótulo diz em qual está
+for (let i = 0; i < 16; i++) { const x = 540 - 15 * 22 / 2 + i * 22; g.push(`<circle cx="${x}" cy="750" r="${i === 7 ? 8 : 5}" fill="${i === 7 ? TINTA : '#A8A49E'}"/>`); }
+
+// ── Ficha da peça escolhida (o mesmo conteúdo da ficha de hoje)
+const F = 820;
+g.push(caixa(40, F, 1000, 900, 30, CLARO, 3));
+g.push(txt(540, F + 92, 'Relâmpago', 56, TINTA, 'middle', 'font-weight="bold"'));
+g.push(txt(540, F + 138, '(Cavalo)', 28, TINTA, 'middle'));
+g.push(txt(540, F + 196, 'cavalo-g1 · sotaque Gaúcho · orgulhoso e desconfiado', 30, AZUL, 'middle'));
+g.push(txt(90, F + 290, 'Confiança', 32) + barra(290, F + 262, 460, 36, 0.28, VERMELHO) + txt(990, F + 292, '28 · bravo', 32, VERMELHO, 'end'));
+g.push(txt(90, F + 380, 'Sabedoria', 32) + [0, 1, 2, 3, 4].map(i => estrela(310 + i * 44, F + 368, 18, i < 2)).join('') + txt(990, F + 380, 'nível 2', 32, '#7D5C14', 'end'));
+g.push(txt(90, F + 470, 'XP', 32) + barra(290, F + 442, 460, 36, 0.2, OURO) + txt(990, F + 472, '140 / 300', 32, TINTA, 'end'));
+g.push(txt(90, F + 570, 'Visual', 32) + chip(290, F + 528, 250, 'Clássica', false) + chip(570, F + 528, 250, 'Bruxaria', true));
+g.push(botao(90, F + 660, 900, 'Renomear Relâmpago'));
+g.push(txt(540, F + 840, 'Toque numa peça do carrossel ou deslize para ver as outras.', 26, '#6B6459', 'middle', 'font-style="italic"'));
+
+// ── Exército inteiro e ações (como hoje, depois da ficha)
+const E = 1760;
+g.push(caixa(40, E, 1000, 200, 30, CLARO, 3));
+g.push(txt(540, E + 70, 'Visual de todo o exército', 38, TINTA, 'middle', 'font-weight="bold"'));
+g.push(chip(255, E + 104, 270, 'Clássica', false) + chip(555, E + 104, 270, 'Bruxaria', false));
+g.push(botao(90, 2010, 900, 'Reiniciar exército'));
+g.push(botao(290, 2130, 500, 'Menu'));
+
+svg.push(`<g filter="url(#tremido)">${g.join('')}</g>`);
+
+// ── Notas para a revisão (fora da tela do celular, só no wireframe)
+svg.push(txt(540, 2300, 'Wireframe — tela "Seu exército" com carrossel (proposta para aprovação)', 26, '#6B6459', 'middle'));
+svg.push(txt(540, 2340, 'Deslizar, tocar numa vizinha ou nas setas muda a peça', 24, '#6B6459', 'middle'));
+document.getElementById('c').innerHTML = svg.join('');
+</script>
+</body></html>
