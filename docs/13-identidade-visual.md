@@ -14,6 +14,7 @@ A imagem [`visual/wireframe-tabuleiro.jpg`](visual/wireframe-tabuleiro.jpg) é a
 | `wireframe-tabuleiro.html` | Fonte vetorial (SVG gerado por JS) do wireframe. Tem a vista do tabuleiro, as expressões e os balões. |
 | `pecas.js` | Desenho das peças (formas, rostos, braços), gradientes e filtros, compartilhado pelos wireframes. |
 | `wireframe-partida.html` / `.jpg` | Wireframe da **tela de partida** (celular 1080×2400). Ver seção abaixo. |
+| `wireframe-exercito.html` / `.jpg` | Wireframe da **tela do exército com carrossel** (celular 1080×2400), aprovado em 01/12/2026. Ver "Tela do exército". |
 | `renderizar.ps1` | Gera o JPG a partir do HTML com o Chrome headless e `System.Drawing` (sem dependências). Aceita `-Html`, `-Jpg`, `-Largura` e `-Altura`. |
 | `comparacao-fontes.jpg` | Comparação das fontes candidatas (Patrick Hand, Kalam, Shantell Sans, Caveat). |
 | `icone/` | Ícone do app (peão bruxo, aprovado em 28/11/2026): `gerar_icone.py` gera os VectorDrawables do ícone adaptável e o `icone-play.svg` da ficha da Play. Ver "Ícone do app". |
@@ -67,16 +68,17 @@ Versão 0.1, 03/11/2026, aguardando aprovação. Mostra a Italiana após 1.e4 e5
 
 Tocar no balão avança. Na faixa sob o tabuleiro fica o botão compacto "Pular apresentação (n de 5)". Enquanto o guia fala, o tabuleiro espera. O balão tem até 4 linhas.
 
-**Tela do exército (passo 54).**
+**Tela do exército (passo 54; carrossel aprovado em 01/12/2026, `wireframe-exercito.jpg`).**
 - **No topo:** o título, o histórico resumido (partidas, vitórias, empates e derrotas) e a moral em azul caneta.
-- **As fichas:** uma por personagem, cada uma num cartão de papel com contorno de nanquim:
-  - retrato redondo com o rosto do humor;
+- **Carrossel** (`CarrosselDoExercito`), para não empilhar 16 fichas: as peças na ordem do elenco, a escolhida no centro, num retrato maior com contorno dourado, e as vizinhas menores e mais apagadas dos lados. Muda de peça ao deslizar, ao tocar numa vizinha ou nas setas ‹ › (48 dp, com rótulo para o leitor de tela). Os pontinhos embaixo mostram a posição; o leitor de tela diz "Cavalo, cavalo-g1, 8 de 16".
+- **A ficha da peça escolhida**, num cartão de papel com contorno de nanquim, muda com o carrossel (o leitor de tela anuncia a troca):
   - nome, e o do elenco entre parênteses se foi renomeado;
   - identidade, sotaque e temperamento em azul caneta;
   - confiança em barra na cor da faixa, com o rótulo do humor;
   - estrelas de sabedoria em ouro e o XP;
-  - botão "Renomear".
-- **No fim:** "Reiniciar exército", que pede confirmação, e "Menu".
+  - visual Clássica/Bruxaria e o botão "Renomear";
+  - a dica "Toque numa peça do carrossel ou deslize para ver as outras."
+- **No fim:** "Visual de todo o exército", "Reiniciar exército", que pede confirmação, e "Menu".
 - **Captura de referência:** `feature/exercito/src/test/screenshots/tela-do-exercito.png`.
 
 **Resumo da partida (passo 44).** Fica no cartão de resultado, abaixo do placar (`ResumoDaPartidaTela`):

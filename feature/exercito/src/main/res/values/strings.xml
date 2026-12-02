@@ -23,6 +23,11 @@
     <string name="exercito_reiniciar_nao">Manter o exército</string>
     <string name="exercito_voltar">Menu</string>
     <string name="exercito_skin_todos">Visual de todo o exército</string>
+    <!-- Carrossel das peças (proposta aprovada em 01/12/2026). Para o leitor de tela: nome, casa de origem e posição -->
+    <string name="exercito_peca_no_carrossel">%1$s, %2$s, %3$d de %4$d</string>
+    <string name="exercito_peca_anterior">Peça anterior</string>
+    <string name="exercito_proxima_peca">Próxima peça</string>
+    <string name="exercito_dica_do_carrossel">Toque numa peça do carrossel ou deslize para ver as outras.</string>
     <!-- Para o leitor de tela: %1$s é a skin, %2$s para quem (os botões se repetem em cada ficha) -->
     <string name="exercito_skin_para">%1$s para %2$s</string>
     <string name="exercito_skin_para_todos">todo o exército</string>

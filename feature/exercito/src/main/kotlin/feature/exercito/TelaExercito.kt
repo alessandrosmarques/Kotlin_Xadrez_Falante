@@ -25,6 +25,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -34,10 +35,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -71,9 +76,6 @@ const val TAG_APELIDO = "apelido"
 
 /** Identificador da escolha da skin do exército inteiro. */
 const val TAG_SKIN_DO_EXERCITO = "skin-do-exercito"
-
-/** Tamanho do retrato na ficha. */
-private val Retrato = 56.dp
 
 /** Estrelas da sabedoria: símbolos, não texto de idioma (o nível por extenso vai ao lado). */
 private const val ESTRELA_CHEIA = "★"
@@ -142,7 +144,7 @@ fun ConteudoDoExercito(
     }
 }
 
-/** O exército carregado: resumo, skin de todos, as fichas e o botão de reiniciar. */
+/** O exército carregado: resumo, o carrossel das peças, a ficha da escolhida, a skin de todos e o reinício. */
 @Composable
 private fun Exercito(
     estado: ExercitoNaTela,
@@ -151,10 +153,13 @@ private fun Exercito(
     aoReiniciar: () -> Unit,
 ) {
     Resumo(estado)
+    // Uma peça por vez (proposta aprovada em 01/12/2026): o carrossel escolhe, a ficha embaixo mostra
+    var escolhida by rememberSaveable { mutableIntStateOf(0) }
+    val indice = escolhida.coerceIn(0, estado.fichas.lastIndex)
+    CarrosselDoExercito(estado.fichas, indice) { escolhida = it }
+    val ficha = estado.fichas[indice]
+    FichaDoPersonagem(ficha, { aoRenomear(ficha.id) }) { aoVestir(listOf(ficha.id), it) }
     SkinDoExercito(estado.fichas, aoVestir)
-    estado.fichas.forEach { ficha ->
-        FichaDoPersonagem(ficha, { aoRenomear(ficha.id) }) { aoVestir(listOf(ficha.id), it) }
-    }
     BotaoXadrezBruxo(
         stringResource(R.string.exercito_reiniciar),
         aoReiniciar,
@@ -279,19 +284,22 @@ private fun FichaDoPersonagem(
             aoRenomear,
             Modifier.fillMaxWidth(),
         )
+        DicaDoCarrossel()
     }
 }
 
-/** Retrato, nome (com o do elenco, se renomeado), identidade, sotaque e temperamento. */
+/**
+ * Nome (com o do elenco, se renomeado), identidade, sotaque e temperamento. O retrato fica no
+ * carrossel; ao trocar de peça, o leitor de tela anuncia a nova ficha.
+ */
 @Composable
 private fun CabecalhoDaFicha(ficha: FichaNaTela) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem),
-        verticalAlignment = Alignment.CenterVertically,
+        Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.Center,
     ) {
-        RetratoDaFicha(ficha.tipo, ficha.rosto, ficha.skin)
-        Column(Modifier.weight(1f)) {
-            Text(ficha.nome, style = MaterialTheme.typography.titleMedium)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(ficha.nome, style = MaterialTheme.typography.titleLarge)
             if (ficha.nome != ficha.nomeDoElenco) {
                 Text(
                     stringResource(R.string.exercito_nome_do_elenco, ficha.nomeDoElenco),
@@ -307,6 +315,7 @@ private fun CabecalhoDaFicha(ficha: FichaNaTela) {
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -354,14 +363,16 @@ private fun SabedoriaDaFicha(ficha: FichaNaTela) {
 
 /** O retrato: a peça com o rosto do humor, num círculo, como o painel da peça na partida. */
 @Composable
-private fun RetratoDaFicha(
+internal fun RetratoDaFicha(
     tipo: TipoPeca,
     rosto: ExpressaoBase,
     skin: SkinDaPeca,
+    tamanho: Dp,
+    proporcao: Float = 2f,
 ) {
     Box(
         Modifier
-            .size(Retrato)
+            .size(tamanho)
             .clip(CircleShape)
             .background(CoresXadrezBruxo.Neutro, CircleShape)
             .border(Medidas.contorno, MaterialTheme.colorScheme.outline, CircleShape),
@@ -370,7 +381,8 @@ private fun RetratoDaFicha(
         PecaXadrezBruxo(
             figura = figuraDe(tipo),
             lado = LadoPeca.BRANCO,
-            modifier = Modifier.requiredHeight(Retrato * 2).offset(y = Retrato / 8),
+            // A peça desenhada [proporcao] vezes o retrato e um pouco abaixo: mostra o rosto e o corpo
+            modifier = Modifier.requiredHeight(tamanho * proporcao).offset(y = tamanho / 8),
             expressao = rosto.paraDesenho(),
             skin = skin.paraDesenho(),
         )
