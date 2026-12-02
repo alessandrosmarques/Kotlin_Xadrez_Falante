@@ -46,7 +46,7 @@ class SeletorDeFalasTest {
 
     private fun casa(nome: String): Casa = requireNotNull(Casa.doNome(nome))
 
-    // Zezinho (peão e2): mineiro e medroso. Dom Tibúrcio (rei): mineiro e nervoso-cauteloso.
+    // Peão de e2: mineiro e medroso. Rei: mineiro e nervoso-cauteloso.
     private val zezinho = id("peao-e2")
     private val tiburcio = id("rei-e1")
 
@@ -93,7 +93,7 @@ class SeletorDeFalasTest {
 
     @Test
     fun `deve preferir as falas do temperamento de quem fala e nunca usar as de outro`() {
-        val recusasDoZezinho =
+        val recusasDoPeaoE2 =
             (0 until 2_000).map {
                 requireNotNull(seletor.selecionar(pedido(SituacaoDaFala.RECUSA, ply = it), FrequenciaDeFalas.MUITA)).id
             }
@@ -105,8 +105,8 @@ class SeletorDeFalasTest {
             }
 
         // A do medroso pesa 3 contra 1 de cada uma das 3 gerais: metade das vezes
-        (recusasDoZezinho.count { it == "mineiro.recusa.004" } / 2_000.0) shouldBe (0.5 plusOrMinus 0.04)
-        recusasDoZezinho.toSet().size shouldBe 4
+        (recusasDoPeaoE2.count { it == "mineiro.recusa.004" } / 2_000.0) shouldBe (0.5 plusOrMinus 0.04)
+        recusasDoPeaoE2.toSet().size shouldBe 4
         recusasDoTiburcio.toSet() shouldBe setOf("mineiro.recusa.001", "mineiro.recusa.002", "mineiro.recusa.003")
     }
 
@@ -123,7 +123,7 @@ class SeletorDeFalasTest {
                 fala.id
             }
 
-        // Zezinho tem 4 recusas: cada uma só volta depois das outras 3
+        // O peão de e2 tem 4 recusas: cada uma só volta depois das outras 3
         ditas.windowed(4).forEach { janela -> janela.toSet().size shouldBe 4 }
         memoria.recentes(zezinho).size shouldBe 3
         // Com 3 recusas só, o Tibúrcio não repete a última, mesmo tendo dito todas

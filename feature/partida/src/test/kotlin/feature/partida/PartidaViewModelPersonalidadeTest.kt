@@ -255,7 +255,7 @@ class PartidaViewModelPersonalidadeTest {
         val painel =
             viewModel.uiState.value.personalidade.painel
                 .shouldNotBeNull()
-        painel.nome shouldBe "Galopante"
+        painel.nome shouldBe "Cavalo"
         painel.codigo shouldBe "cavalo-g1"
         painel.sotaque shouldBe "Gaúcho"
         // ce = 0,8 × 20 + 0,2 × 75,5 = 31,1: desconfiado, nível 2 (140 XP), rumo aos 300
@@ -290,9 +290,9 @@ class PartidaViewModelPersonalidadeTest {
         resumo.cor shouldBe Cor.BRANCA
         resumo.pecas.size shouldBe 16
         resumo.moralAntes shouldBe 60
-        resumo.pecas.first().nome shouldBe "Sir Diagonal"
+        resumo.pecas.first().nome shouldBe "Bispo"
         resumo.pecas.first().subiu shouldBe true
-        resumo.quemFala shouldBe "Sir Diagonal"
+        resumo.quemFala shouldBe "Bispo"
         // A fala sai do banco (passo 48), pela situação e com o nível novo
         resumo.fala shouldBe "subiu_nivel nivel=2"
         val guardado = repositorio.exercitoGuardado.shouldNotBeNull()

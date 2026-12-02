@@ -25,3 +25,6 @@ Cada personagem tem nome, sotaque e temperamento fixos por casa de origem (Q1). 
 - Novo sotaque: entrada em `sotaques.json` + arquivo de falas `falas/<idioma>/<id>.json`. Novo temperamento: entrada em `temperamentos.json` (e, se quiser, falas marcadas com ele). Nenhuma mudança de código.
 - Personagens futuros (skins, expansões, exército da IA com personalidade) reutilizam os catálogos.
 - Nomes de exibição dos catálogos são texto de jogo, não UI: ficam no JSON por idioma, não em `strings.xml`. A i18n troca o arquivo pelo idioma.
+
+## Atualização (01/12/2026, playtest do passo 57)
+Decisão do responsável: as peças **não têm mais nome próprio**. O `nome` de cada personagem no `elenco.json` passou a ser o tipo da peça (Rei, Dama, Torre, Bispo, Cavalo, Peão), e o carregador aceita nomes repetidos. Sotaque, temperamento e o id por casa de origem continuam como acima, e o jogador ainda pode dar um apelido na tela do exército (passo 54). O leitor de tela não repete o tipo ("e2, peão branco"); só lê o apelido, quando houver.

@@ -12,7 +12,11 @@ Arquivos deste kit:
 - **[relatorio-modelo.md](relatorio-modelo.md):** o relatório que fecha o passo 57, com os ajustes feitos.
 
 ## Antes das sessões
-1. **Aparelho:** use o APK de debug do último CI verde do `main` (aba *Actions* do GitHub, artefato `xadrezbruxo-debug-apk`) ou o emulador.
+1. **Aparelho:** use a versão otimizada, igual à que vai para a Play (R8 e Baseline Profile, assinada com a chave de debug), e não o APK de debug: desde o passo 58 o debug traz o LeakCanary, que põe o ícone "Leaks" e notificações no aparelho. Com o celular conectado pelo USB:
+   ```powershell
+   .\gradlew.bat :app:assembleBenchmarkRelease
+   & "$env:ANDROID_HOME\platform-tools\adb.exe" install -r app\build\outputs\apk\benchmarkRelease\app-benchmarkRelease.apk
+   ```
 2. **Estado do app:** comece cada pessoa com o app limpo, para que ela veja a primeira partida guiada. Num celular, basta *Configurações do Android → Apps → XadrezBruxo → Armazenamento → Limpar dados*. No emulador:
    ```powershell
    & "$env:ANDROID_HOME\platform-tools\adb.exe" shell pm clear io.github.alessandrosmarques.xadrezbruxo

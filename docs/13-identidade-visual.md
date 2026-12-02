@@ -93,7 +93,7 @@ Tocar no balão avança. Na faixa sob o tabuleiro fica o botão compacto "Pular 
 
 Cores de apoio, usadas só na interface e com moderação: amarelo `#D4A63A` (seleção, XP, estrelas, Dica), vermelho `#B9533F` (confiança baixa, captura) e verde `#6E9A5B` (confiança alta, reservado).
 
-Os nomes ("Galopante", "Arquimago") e os números são só exemplos. Os textos reais vão para `strings.xml` e para o banco de falas.
+Os nomes ("Galopante", "Arquimago") e os números são só exemplos; desde o passo 57 as peças se chamam pelo tipo ("Cavalo"). Os textos reais vão para `strings.xml` e para o banco de falas.
 
 ## Fim de partida (passo 26)
 O resultado aparece num cartão claro com contorno de nanquim, sobre a tela escurecida: os dois reis lado a lado reagem ao fim (quem venceu ergue os braços e sorri, quem perdeu fica cabisbaixo, no empate os dois ficam de mãos na cintura, sem graça), título em Kalam, motivo em azul caneta e placar em Shantell Sans. Diálogos de desistir e de empate usam o mesmo cartão (`DialogoXadrezBruxo`), nunca o `AlertDialog` padrão. Referências: `feature/partida/src/test/screenshots/resultado-*.png`.
@@ -198,7 +198,8 @@ O desenho de `visual/pecas.js` foi portado para `core/ui/src/main/kotlin/ui/peca
 - A skin é escolhida por peça ou para o exército inteiro na tela do exército. Na partida, só o exército do perfil (contra a IA) veste as skins.
 
 ### Acessibilidade (passo 57, RNF-14)
-- **Leitor de tela no tabuleiro:** cada uma das 64 casas é um item (`CasasParaOLeitor`) que diz a coordenada, a peça com o nome do personagem e o estado. Exemplo: "e2, Cabrito, peão branco, selecionada". Tocar duas vezes faz o mesmo que tocar na casa, então dá para jogar com o TalkBack. Os itens ficam por cima do desenho sem receber o toque do dedo.
+- **Leitor de tela no tabuleiro:** cada uma das 64 casas é um item (`CasasParaOLeitor`) que diz a coordenada, a peça (com o apelido, se o jogador deu um) e o estado. Exemplo: "e2, peão branco, selecionada". Tocar duas vezes faz o mesmo que tocar na casa, então dá para jogar com o TalkBack. Os itens ficam por cima do desenho sem receber o toque do dedo.
+- **Accessibility Scanner** (passo 57, moto g54): faixa de lances vazia com rótulo, painel da peça e linhas do resumo lendo os textos que mostram, peças do mesmo tipo separadas pela casa de origem para o leitor de tela, e cada ficha do exército como um item só.
 - **Contraste:** texto colorido nos tons da paleta acima.
 - **Fonte grande:** as telas que rolam seguem a fonte do sistema inteira, e os botões quebram a linha em vez de cortar. A tela da partida não rola, porque rolar brigaria com o arrasto das peças. Nela, a fileira de ações e o painel da peça seguem a fonte até 130 % (`FonteLimitada`), e o texto dos botões ainda encolhe para caber. Capturas a 200 %: `painel-da-peca-fonte-200.png` e `tela-do-exercito-fonte-200.png`.
 - **Exceção aceita:** as casas do tabuleiro têm uns 40 dp num celular de 411 dp, abaixo dos 48 dp do Accessibility Scanner. Oito casas de 48 dp mais as margens não cabem na largura de um celular. O tabuleiro também aceita arrastar.

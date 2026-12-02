@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -217,14 +218,22 @@ private fun SkinDoExercito(
     val todas = fichas.map { it.skin }.distinct().singleOrNull()
     CartaoXadrezBruxo(Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.exercito_skin_todos), style = MaterialTheme.typography.titleMedium)
-        EscolhaDaSkin(todas, Modifier.testTag(TAG_SKIN_DO_EXERCITO)) { skin -> aoVestir(fichas.map { it.id }, skin) }
+        val paraQuem = stringResource(R.string.exercito_skin_para_todos)
+        EscolhaDaSkin(todas, paraQuem, Modifier.testTag(TAG_SKIN_DO_EXERCITO)) { skin ->
+            aoVestir(fichas.map { it.id }, skin)
+        }
     }
 }
 
-/** As skins lado a lado, com a [atual] marcada (ou nenhuma, se `null`). */
+/**
+ * As skins lado a lado, com a [atual] marcada (ou nenhuma, se `null`). Para o leitor de tela, cada
+ * botão diz [paraQuem] ("Clássica para todo o exército"): os botões se repetem em cada ficha, e o
+ * Accessibility Scanner aponta descrições iguais (passo 57).
+ */
 @Composable
 private fun EscolhaDaSkin(
     atual: SkinDaPeca?,
+    paraQuem: String,
     modifier: Modifier = Modifier,
     aoEscolher: (SkinDaPeca) -> Unit,
 ) {
@@ -233,10 +242,13 @@ private fun EscolhaDaSkin(
         horizontalArrangement = Arrangement.spacedBy(Medidas.espacoItem),
     ) {
         SkinDaPeca.entries.forEach { skin ->
+            val nome = nomeDaSkin(skin.paraDesenho())
+            val descricao = stringResource(R.string.exercito_skin_para, nome, paraQuem)
             FilterChip(
                 selected = atual == skin,
                 onClick = { aoEscolher(skin) },
-                label = { Text(nomeDaSkin(skin.paraDesenho())) },
+                label = { Text(nome) },
+                modifier = Modifier.semantics { contentDescription = descricao },
             )
         }
     }
@@ -250,10 +262,18 @@ private fun FichaDoPersonagem(
     aoVestir: (SkinDaPeca) -> Unit,
 ) {
     CartaoXadrezBruxo(Modifier.fillMaxWidth()) {
-        CabecalhoDaFicha(ficha)
-        ConfiancaDaFicha(ficha)
-        SabedoriaDaFicha(ficha)
-        EscolhaDaSkin(ficha.skin, aoEscolher = aoVestir)
+        // Os dados viram um item só para o leitor de tela, que começa pelo nome e pela casa: sozinhos,
+        // "60 · neutro" e "nível 1" se repetiam de ficha em ficha (Accessibility Scanner, passo 57)
+        Column(
+            Modifier.semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(Medidas.espacoItem),
+        ) {
+            CabecalhoDaFicha(ficha)
+            ConfiancaDaFicha(ficha)
+            SabedoriaDaFicha(ficha)
+        }
+        val paraQuem = stringResource(R.string.exercito_skin_para_peca, ficha.nome, ficha.id.codigo)
+        EscolhaDaSkin(ficha.skin, paraQuem, aoEscolher = aoVestir)
         BotaoXadrezBruxo(
             stringResource(R.string.exercito_renomear, ficha.nome),
             aoRenomear,

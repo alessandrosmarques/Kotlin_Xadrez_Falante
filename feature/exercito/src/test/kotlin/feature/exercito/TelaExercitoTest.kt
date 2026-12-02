@@ -6,11 +6,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.filter
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -86,7 +85,7 @@ class TelaExercitoTest {
                 listOf(
                     ficha(
                         "cavalo-g1",
-                        "Galopante",
+                        "Cavalo",
                         TipoPeca.CAVALO,
                         28,
                         FaixaDeComportamento.REBELDE,
@@ -97,7 +96,7 @@ class TelaExercitoTest {
                     ),
                     ficha(
                         "dama-d1",
-                        "Dona Ventania",
+                        "Dama",
                         TipoPeca.DAMA,
                         74,
                         FaixaDeComportamento.LEAL,
@@ -118,7 +117,7 @@ class TelaExercitoTest {
 
         compose.onNodeWithText("6 partidas · 3 vitórias · 1 empates · 2 derrotas").assertIsDisplayed()
         compose.onNodeWithText("Relâmpago").assertIsDisplayed()
-        compose.onNodeWithText("(Galopante)").assertIsDisplayed()
+        compose.onNodeWithText("(Cavalo)").assertIsDisplayed()
         compose.onNodeWithText("28 · bravo").assertIsDisplayed()
         compose.onNodeWithTag(TAG_REINICIAR).performScrollTo().performClick()
         compose.onNodeWithText("Manter o exército").performClick()
@@ -147,13 +146,10 @@ class TelaExercitoTest {
             .onChildren()
             .filter(isSelected())
             .assertCountEquals(0)
-        compose
-            .onNodeWithTag(TAG_SKIN_DO_EXERCITO)
-            .onChildren()
-            .filter(hasText("Bruxaria"))[0]
-            .performClick()
-        // A ficha da dama (a segunda) volta à clássica sozinha
-        compose.onAllNodesWithText("Clássica")[2].performScrollTo().performClick()
+        // Para o leitor de tela, cada botão diz a quem se aplica (passo 57)
+        compose.onNodeWithContentDescription("Bruxaria para todo o exército").performClick()
+        // A ficha da dama volta à clássica sozinha
+        compose.onNodeWithContentDescription("Clássica para Dama (dama-d1)").performScrollTo().performClick()
 
         val dama = requireNotNull(IdPersonagem.doCodigo("dama-d1"))
         vestidos shouldBe

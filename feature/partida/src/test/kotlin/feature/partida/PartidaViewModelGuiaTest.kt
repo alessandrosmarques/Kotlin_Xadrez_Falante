@@ -69,7 +69,7 @@ class PartidaViewModelGuiaTest {
             viewModel.uiState.value.guia
                 .shouldNotBeNull()
         primeiro.assunto shouldBe AssuntoDoGuia.OPINIAO
-        primeiro.quem shouldBe "Dom Tibúrcio"
+        primeiro.quem shouldBe "Rei"
         primeiro.casa shouldBe casa("e1")
         primeiro.numero shouldBe 1
         primeiro.total shouldBe 5

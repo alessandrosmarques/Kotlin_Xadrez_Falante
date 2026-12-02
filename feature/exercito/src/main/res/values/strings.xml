@@ -23,6 +23,11 @@
     <string name="exercito_reiniciar_nao">Manter o exército</string>
     <string name="exercito_voltar">Menu</string>
     <string name="exercito_skin_todos">Visual de todo o exército</string>
+    <!-- Para o leitor de tela: %1$s é a skin, %2$s para quem (os botões se repetem em cada ficha) -->
+    <string name="exercito_skin_para">%1$s para %2$s</string>
+    <string name="exercito_skin_para_todos">todo o exército</string>
+    <!-- %1$s é o nome da peça, %2$s a casa de origem ("Rei (rei-e1)") -->
+    <string name="exercito_skin_para_peca">%1$s (%2$s)</string>
     <string name="humor_confiante">confiante</string>
     <string name="humor_neutro">neutro</string>
     <string name="humor_desconfiado">desconfiado</string>

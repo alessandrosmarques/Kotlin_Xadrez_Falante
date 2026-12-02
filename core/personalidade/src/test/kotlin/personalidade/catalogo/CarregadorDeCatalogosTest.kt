@@ -42,7 +42,7 @@ class CarregadorDeCatalogosTest {
         catalogos.sotaques.size shouldBe 7
         catalogos.temperamentos.size shouldBe 16
         catalogos.elenco.map { it.id } shouldBe IdPersonagem.TODOS
-        rei.nome shouldBe "Dom Tibúrcio"
+        rei.nome shouldBe "Rei"
         catalogos.sotaqueDe(rei).nome shouldBe "Mineiro"
         catalogos.temperamentoDe(rei).expressaoBase.sobrancelha shouldBe "preocupado"
     }
@@ -111,8 +111,8 @@ class CarregadorDeCatalogosTest {
 
     @Test
     fun `deve recusar elenco com personagem faltando, repetido ou desconhecido`() {
-        val semJuca = elenco.lines().filterNot { "\"peao-a2\"" in it }.joinToString("\n")
-        val faltando = CarregadorDeCatalogos.ler(sotaques, temperamentos, semJuca).erroOuNull()
+        val semPeaoA2 = elenco.lines().filterNot { "\"peao-a2\"" in it }.joinToString("\n")
+        val faltando = CarregadorDeCatalogos.ler(sotaques, temperamentos, semPeaoA2).erroOuNull()
         val repetido = lerComTroca("elenco", "\"id\": \"peao-b2\"", "\"id\": \"peao-a2\"")
         val desconhecido = lerComTroca("elenco", "\"id\": \"peao-b2\"", "\"id\": \"peao-b3\"")
 
@@ -130,7 +130,7 @@ class CarregadorDeCatalogosTest {
                 lerComTroca("temperamentos", "\"boca\": \"torto\"", "\"boca\": \"bigode\"") to "expressao_base.boca",
                 lerComTroca("sotaques", "\"tom\": \"maior\"", "\"tom\": \"agudo\"") to "voz.tom",
                 lerComTroca("sotaques", "\"locale\": \"it-IT\"", "\"locale\": \"italiano\"") to "voz.locale",
-                lerComTroca("elenco", "\"nome\": \"Biruta\"", "\"nome\": \"Juca\"") to "nomes não se repetem",
+                lerComTroca("elenco", "\"nome\": \"Dama\"", "\"nome\": \" \"") to "precisa de um nome",
             )
 
         casos.forEach { (erro, trecho) ->

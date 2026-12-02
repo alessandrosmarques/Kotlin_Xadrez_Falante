@@ -48,7 +48,9 @@ class Falas:
 
 def rotulo(ex: Exercito, pid: str) -> str:
     p = ex.personagens[pid]
-    return f"{p.nome} ({NOME_PECA[p.tipo]})"
+    tipo = NOME_PECA[p.tipo]
+    # As peças se chamam pelo tipo (passo 57): o tipo entre parênteses só se o nome for outro
+    return p.nome if p.nome.lower() == tipo.lower() else f"{p.nome} ({tipo})"
 
 
 def narrar_partida(partida: dict, exercitos: dict, bal: dict, semente_cli: int | None) -> tuple[list[str], dict]:

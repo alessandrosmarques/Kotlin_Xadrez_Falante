@@ -13,10 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import io.github.alessandrosmarques.xadrezbruxo.feature.partida.R
 import io.github.alessandrosmarques.xadrezbruxo.ui.tema.Medidas
 
 /** Identificador da faixa de lances (testes e o teste de ponta a ponta do passo 27). */
@@ -36,6 +40,9 @@ fun FaixaDeLances(
 ) {
     val rolagem = rememberScrollState()
     LaunchedEffect(lancesSan.size) { rolagem.animateScrollTo(rolagem.maxValue) }
+    // Vazia, a faixa (que rola) ficava sem nada para o leitor de tela ler (Accessibility Scanner,
+    // passo 57)
+    val semLances = stringResource(R.string.partida_sem_lances)
     Text(
         text = textoDosLances(lancesSan),
         modifier =
@@ -46,6 +53,7 @@ fun FaixaDeLances(
                 .border(Medidas.contorno, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
                 .padding(horizontal = Medidas.espacoItem, vertical = Medidas.espacoItem / 2)
                 .horizontalScroll(rolagem)
+                .semantics { if (lancesSan.isEmpty()) contentDescription = semLances }
                 .testTag(TAG_LANCES),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurface,

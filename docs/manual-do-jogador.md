@@ -1,6 +1,6 @@
 # Manual do jogador
 
-XadrezBruxo é xadrez de verdade, com as regras oficiais (FIDE), mas as suas peças têm opinião. Cada uma tem nome, sotaque e temperamento, lembra como foi tratada e pode até se recusar a ir aonde você mandar. Este manual explica as telas e o que muda em relação ao xadrez comum.
+XadrezBruxo é xadrez de verdade, com as regras oficiais (FIDE), mas as suas peças têm opinião. Cada uma se chama pelo próprio tipo (Rei, Dama, Torre, Bispo, Cavalo, Peão), tem sotaque e temperamento, lembra como foi tratada e pode até se recusar a ir aonde você mandar. Este manual explica as telas e o que muda em relação ao xadrez comum.
 
 O jogo funciona sem internet, não tem anúncios e não coleta dados.
 
@@ -64,7 +64,7 @@ O histórico de partidas, com o resultado. **Compartilhar PGN** envia uma partid
 - **Créditos e licenças.**
 
 ## Acessibilidade
-- O tabuleiro funciona com o leitor de tela (TalkBack): cada casa diz a coordenada, a peça, o nome do personagem e se está selecionada.
+- O tabuleiro funciona com o leitor de tela (TalkBack): cada casa diz a coordenada, a peça (com o apelido, se você deu um) e se está selecionada.
 - Os textos seguem a fonte do sistema, inclusive em tamanhos grandes.
 - **Reduzir animações** tira os movimentos das peças.
 

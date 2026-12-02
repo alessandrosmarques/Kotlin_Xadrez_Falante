@@ -70,7 +70,7 @@ class PartidaViewModelDicaTest {
         viewModel.processar(PartidaIntent.PedirDica)
 
         val dica = viewModel.uiState.value.dica
-        dica?.quem shouldBe "Galopante"
+        dica?.quem shouldBe "Cavalo"
         // Nível 1: só os lances do próprio cavalo
         motor.pedidos
             .last()
@@ -88,7 +88,7 @@ class PartidaViewModelDicaTest {
         viewModel.processar(PartidaIntent.PedirDica)
 
         viewModel.uiState.value.dica
-            ?.quem shouldBe "Dom Tibúrcio"
+            ?.quem shouldBe "Rei"
         viewModel.uiState.value.dica
             ?.lanceSan
             .shouldBeNull()
@@ -106,7 +106,7 @@ class PartidaViewModelDicaTest {
         viewModel.jogar("b1c3")
 
         // Tocar no outro cavalo apaga a dica do primeiro; ele pode oferecer a dele sozinho (10%)
-        (depoisDeTrocar == null || (depoisDeTrocar.espontanea && depoisDeTrocar.quem == "Pé-de-Vento")) shouldBe true
+        (depoisDeTrocar == null || (depoisDeTrocar.espontanea && depoisDeTrocar.quem == "Cavalo")) shouldBe true
         viewModel.uiState.value.dica
             .shouldBeNull()
     }

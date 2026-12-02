@@ -99,7 +99,7 @@ class IdentidadesTest {
 
     @Test
     fun `deve manter a identidade do peao promovido mesmo depois de a nova peca se mover`() {
-        // Dado: o peão de a2 (Juca no elenco) corre até a8 contra o rei sozinho
+        // Dado: o peão de a2 (Peão no elenco) corre até a8 contra o rei sozinho
         val inicial = posicao("4k3/8/8/8/8/8/P7/4K3 w - - 0 1")
         val jogados =
             lances(inicial, "a2a4", "e8d7", "a4a5", "d7e7", "a5a6", "e7d7", "a6a7", "d7e7", "a7a8q", "e7f7", "a8a1")

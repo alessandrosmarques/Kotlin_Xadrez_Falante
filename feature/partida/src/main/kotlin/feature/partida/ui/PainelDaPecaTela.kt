@@ -68,8 +68,17 @@ fun PainelDaPecaTela(
 ) {
     val cores = MaterialTheme.colorScheme
     val humor = rotuloDoHumor(painel.humor)
+    // Para o leitor de tela, uma frase com os mesmos textos que aparecem no painel: o Accessibility
+    // Scanner aponta texto visível que o leitor não lê (passo 57)
     val descricao =
-        stringResource(R.string.painel_descricao, painel.nome, painel.confianca, humor, painel.nivel, painel.xp)
+        stringResource(
+            R.string.painel_descricao,
+            painel.nome,
+            stringResource(R.string.painel_identidade, painel.codigo, painel.sotaque.lowercase()),
+            stringResource(R.string.painel_confianca_valor, painel.confianca, humor),
+            stringResource(R.string.painel_nivel, painel.nivel),
+            textoDoXp(painel),
+        )
     Row(
         modifier =
             modifier
@@ -186,14 +195,7 @@ private fun androidx.compose.foundation.layout.RowScope.BarraDeXp(painel: Painel
             ((painel.xp - painel.xpDoNivel).toFloat() / (proximo - painel.xpDoNivel)).coerceIn(0f, 1f)
         }
     Barra(fracao, CoresXadrezBruxo.Ouro, Modifier.weight(1f))
-    Text(
-        if (proximo == null) {
-            stringResource(R.string.painel_xp_maximo, painel.xp)
-        } else {
-            stringResource(R.string.painel_xp_valor, painel.xp, proximo)
-        },
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    Text(textoDoXp(painel), style = MaterialTheme.typography.bodyMedium)
 }
 
 /** A barra do wireframe, do `:core:ui`. */
@@ -227,3 +229,9 @@ internal fun rotuloDoHumor(humor: Humor): String =
 
 /** Confiança e moral vão de 0 a 100. */
 private const val CEM = 100f
+
+/** O XP como aparece no painel: "5 / 100", ou "900 · nível máximo" no último nível. */
+@Composable
+private fun textoDoXp(painel: PainelDaPeca): String =
+    painel.xpDoProximo?.let { stringResource(R.string.painel_xp_valor, painel.xp, it) }
+        ?: stringResource(R.string.painel_xp_maximo, painel.xp)
