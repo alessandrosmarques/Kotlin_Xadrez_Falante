@@ -39,11 +39,11 @@ class CarregadorDeCatalogosTest {
         val catalogos = catalogos()
         val rei = catalogos.personagem(IdPersonagem.TODOS.first())
 
-        catalogos.sotaques.size shouldBe 7
+        catalogos.sotaques.size shouldBe 8
         catalogos.temperamentos.size shouldBe 16
         catalogos.elenco.map { it.id } shouldBe IdPersonagem.TODOS
         rei.nome shouldBe "Rei"
-        catalogos.sotaqueDe(rei).nome shouldBe "Mineiro"
+        catalogos.sotaqueDe(rei).nome shouldBe "Arcaico"
         catalogos.temperamentoDe(rei).expressaoBase.sobrancelha shouldBe "preocupado"
     }
 
@@ -53,13 +53,15 @@ class CarregadorDeCatalogosTest {
 
         catalogos.elenco.groupingBy { it.sotaqueId }.eachCount() shouldBe
             mapOf(
-                "caipira" to 3,
-                "nordestino" to 3,
-                "carioca" to 2,
-                "gaucho" to 2,
-                "mineiro" to 2,
-                "italiano" to 2,
-                "ingles" to 2,
+                // Rei, Dama, Torres, Bispos e Cavalos falam o português culto e arcaico (06/12/2026)
+                "arcaico" to 8,
+                "caipira" to 2,
+                "nordestino" to 1,
+                "carioca" to 1,
+                "gaucho" to 1,
+                "mineiro" to 1,
+                "italiano" to 1,
+                "ingles" to 1,
             )
         catalogos.elenco.map { it.temperamentoId }.toSet() shouldBe catalogos.temperamentos.map { it.id }.toSet()
     }

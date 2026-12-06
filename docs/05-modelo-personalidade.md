@@ -32,6 +32,7 @@ Sotaque e temperamento são **bases independentes** ([ADR-008](adr/ADR-008-catal
 | `caipira` | Caipira | interior paulista, "r" puxado na grafia |
 | `italiano` | Italiano | estrangeiro falando português ("mamma mia") |
 | `ingles` | Inglês | estrangeiro formal ("my dear", "indeed") |
+| `arcaico` | Arcaico | português culto e arcaico da corte, sem gírias ("Vossa Mercê", "rogo", "atentai"); desde 06/12/2026, de todas as peças que não são peões |
 
 **Temperamentos (`temperamentos.json`)**
 | Id | Nome | Comportamento na fala | Expressão base |
@@ -69,14 +70,14 @@ Aprovado pelo responsável em 04/11/2026. **Desde o playtest (passo 57, 01/12/20
 
 | Id | Nome | `sotaqueId` | `temperamentoId` |
 |---|---|---|---|
-| `rei-e1` | Rei | `mineiro` | `nervoso-cauteloso` |
-| `dama-d1` | Dama | `carioca` | `confiante-mandao` |
-| `torre-a1` | Torre | `caipira` | `tranquilo-leal` |
-| `torre-h1` | Torre | `nordestino` | `protetor-brincalhao` |
-| `bispo-c1` | Bispo | `italiano` | `sabio-sonolento` |
-| `bispo-f1` | Bispo | `ingles` | `educado-ironico` |
-| `cavalo-b1` | Cavalo | `nordestino` | `aventureiro` |
-| `cavalo-g1` | Cavalo | `gaucho` | `orgulhoso-desconfiado` |
+| `rei-e1` | Rei | `arcaico` | `nervoso-cauteloso` |
+| `dama-d1` | Dama | `arcaico` | `confiante-mandao` |
+| `torre-a1` | Torre | `arcaico` | `tranquilo-leal` |
+| `torre-h1` | Torre | `arcaico` | `protetor-brincalhao` |
+| `bispo-c1` | Bispo | `arcaico` | `sabio-sonolento` |
+| `bispo-f1` | Bispo | `arcaico` | `educado-ironico` |
+| `cavalo-b1` | Cavalo | `arcaico` | `aventureiro` |
+| `cavalo-g1` | Cavalo | `arcaico` | `orgulhoso-desconfiado` |
 | `peao-a2` | Peão | `caipira` | `otimista` |
 | `peao-b2` | Peão | `carioca` | `agitado` |
 | `peao-c2` | Peão | `italiano` | `dramatico` |
@@ -86,7 +87,7 @@ Aprovado pelo responsável em 04/11/2026. **Desde o playtest (passo 57, 01/12/20
 | `peao-g2` | Peão | `ingles` | `formal` |
 | `peao-h2` | Peão | `caipira` | `preguicoso` |
 
-Distribuição: caipira 3, nordestino 3, carioca 2, gaúcho 2, mineiro 2, italiano 2, inglês 2.
+Distribuição: arcaico 8 (Rei, Dama, Torres, Bispos e Cavalos), caipira 2 e um peão de cada outro sotaque. **Desde 06/12/2026 (pedido do responsável), as peças que não são peões falam o português culto e arcaico, sem gírias** (`arcaico.json`); os sotaques regionais e estrangeiros ficaram com os peões. Antes, o Rei era mineiro, a Dama carioca, as Torres caipira e nordestina, os Bispos italiano e inglês e os Cavalos nordestino e gaúcho. O temperamento de cada nobre continua, nas falas marcadas com ele.
 
 ### 1.3 Implementado (passo 37)
 - **Arquivos.** `core/personalidade/src/main/resources/catalogo/` guarda `sotaques.json`, `temperamentos.json` e `elenco.json`, com o conteúdo das tabelas acima.

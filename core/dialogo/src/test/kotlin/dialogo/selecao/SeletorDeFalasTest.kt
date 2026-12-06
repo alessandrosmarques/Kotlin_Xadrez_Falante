@@ -46,7 +46,7 @@ class SeletorDeFalasTest {
 
     private fun casa(nome: String): Casa = requireNotNull(Casa.doNome(nome))
 
-    // Peão de e2: mineiro e medroso. Rei: mineiro e nervoso-cauteloso.
+    // Peão de e2: mineiro e medroso. Rei: arcaico e nervoso-cauteloso.
     private val zezinho = id("peao-e2")
     private val tiburcio = id("rei-e1")
 
@@ -109,7 +109,9 @@ class SeletorDeFalasTest {
         // A do medroso pesa 3 contra 1 de cada uma das 3 gerais: metade das vezes
         (recusasDoPeaoE2.count { it == "mineiro.recusa.004" } / 2_000.0) shouldBe (0.5 plusOrMinus 0.04)
         recusasDoPeaoE2.toSet().size shouldBe 4
-        recusasDoTiburcio.toSet() shouldBe setOf("mineiro.recusa.001", "mineiro.recusa.002", "mineiro.recusa.003")
+        // O rei diz as 3 gerais do arcaico e a do temperamento dele (004), nunca as dos outros nobres
+        recusasDoTiburcio.toSet() shouldBe
+            setOf("arcaico.recusa.001", "arcaico.recusa.002", "arcaico.recusa.003", "arcaico.recusa.004")
     }
 
     @Test
@@ -205,8 +207,10 @@ class SeletorDeFalasTest {
     @Test
     fun `deve falar no sotaque de quem fala`() {
         val galopante = seletor.selecionar(pedido(SituacaoDaFala.XEQUE, id("cavalo-g1")), FrequenciaDeFalas.MUITA)
+        val peaoD2 = seletor.selecionar(pedido(SituacaoDaFala.XEQUE, id("peao-d2")), FrequenciaDeFalas.MUITA)
 
-        galopante.shouldNotBeNull().id shouldStartWith "gaucho.xeque."
+        galopante.shouldNotBeNull().id shouldStartWith "arcaico.xeque."
+        peaoD2.shouldNotBeNull().id shouldStartWith "gaucho.xeque."
         SeletorDeFalas(
             emptyList(),
             catalogos,

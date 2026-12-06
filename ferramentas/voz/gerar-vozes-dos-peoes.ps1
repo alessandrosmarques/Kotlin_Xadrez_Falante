@@ -1,27 +1,27 @@
 ﻿<#
-Gera a voz dos 8 peões (03/12/2026): todos com a voz Microsoft Daniel do Windows, cada um com o tom e
-o ritmo do temperamento, para soarem diferentes. Sotaque e temperamento vêm do elenco
-(core/personalidade/src/main/resources/catalogo/elenco.json).
+Gera a voz das 16 peças (o nome do script ficou do tempo em que só os peões falavam): vozes neurais
+locais escolhidas pelo responsável em 06/12/2026, Kokoro (pm_alex, pf_dora, pm_santa) e Piper (cadu,
+faber), no ritmo do temperamento de cada uma. A tabela de peça, motor e voz fica em
+gerar_vozes_neurais.py. Antes, rode uma vez preparar-vozes-neurais.ps1.
 
-  .\ferramentas\voz\gerar-vozes-dos-peoes.ps1            # os 8
-  .\ferramentas\voz\gerar-vozes-dos-peoes.ps1 -Somente peao-b2,peao-h2
+  .\ferramentas\voz\gerar-vozes-dos-peoes.ps1            # as 16
+  .\ferramentas\voz\gerar-vozes-dos-peoes.ps1 -Somente peao-b2,rei-e1
+
+A voz anterior (Microsoft Daniel do Windows) ainda pode ser gerada peça a peça por gerar-voz.ps1.
 #>
-param([string[]]$Somente = @())
-$ErrorActionPreference = 'Stop'
-
-# Peça, sotaque, temperamento, tom, ritmo
-$peoes = @(
-  @('peao-a2', 'caipira', 'otimista', '+0%', '+0%'),            # o primeiro com voz: como saiu
-  @('peao-b2', 'carioca', 'agitado', '+8%', '+20%'),            # agitado: rápido e mais agudo
-  @('peao-c2', 'italiano', 'dramatico', '+12%', '+5%'),         # dramático: agudo, quase no ritmo
-  @('peao-d2', 'gaucho', 'valente', '-10%', '+0%'),             # valente: grave e firme
-  @('peao-e2', 'mineiro', 'medroso', '+15%', '+10%'),           # medroso: agudo e apressado
-  @('peao-f2', 'nordestino', 'esperto-piadista', '+5%', '+10%'),# piadista: leve e ligeiro
-  @('peao-g2', 'ingles', 'formal', '-5%', '-10%'),              # formal: pausado e sério
-  @('peao-h2', 'caipira', 'preguicoso', '-12%', '-20%')         # preguiçoso: lento e grave
+param(
+  [string[]]$Somente = @(),
+  [string]$Base = "$env:LOCALAPPDATA\xadrezbruxo-voz",
+  [string]$Ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source
 )
-foreach ($p in $peoes) {
-  if ($Somente -and ($Somente -notcontains $p[0])) { continue }
-  "== $($p[0]) ($($p[1]), $($p[2]), tom $($p[3]), ritmo $($p[4]))"
-  & (Join-Path $PSScriptRoot 'gerar-voz.ps1') -Peca $p[0] -Sotaque $p[1] -Temperamento $p[2] -Tom $p[3] -Ritmo $p[4] | Select-Object -Last 1
-}
+$ErrorActionPreference = 'Stop'
+$python = "$Base\venv\Scripts\python.exe"
+if (-not (Test-Path $python)) { throw 'Ambiente das vozes não encontrado: rode .\ferramentas\voz\preparar-vozes-neurais.ps1' }
+if (-not $Ffmpeg) { throw 'ffmpeg não encontrado: winget install Gyan.FFmpeg' }
+
+$argumentos = @((Join-Path $PSScriptRoot 'gerar_vozes_neurais.py'), '--base', $Base, '--ffmpeg', $Ffmpeg)
+if ($Somente) { $argumentos += @('--somente') + $Somente }
+# Os avisos do Piper vão para o stderr; com 'Stop', o PowerShell 5.1 os trataria como erro
+$ErrorActionPreference = 'Continue'
+& $python @argumentos 2>&1 | Where-Object { "$_" -notmatch 'Missing phoneme' } | ForEach-Object { "$_" }
+if ($LASTEXITCODE -ne 0) { throw 'a geração das vozes falhou' }

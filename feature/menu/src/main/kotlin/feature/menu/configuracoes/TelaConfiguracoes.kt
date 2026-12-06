@@ -210,6 +210,7 @@ private fun Creditos() {
             R.string.creditos_stockfish,
             R.string.creditos_arte,
             R.string.creditos_fontes,
+            R.string.creditos_vozes,
             R.string.creditos_bibliotecas,
             R.string.creditos_codigo,
         ).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
