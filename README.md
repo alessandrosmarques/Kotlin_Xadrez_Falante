@@ -9,15 +9,15 @@ Jogo de xadrez para Android em que as peças são personagens: falam com o jogad
 **O que a v1 tem:**
 - Xadrez FIDE completo (`:core:regras`: lances legais validados por perft, empates, SAN/PGN, detector de táticas), contra a IA (Stockfish 15.1 em 7 níveis, de Aprendiz a Arquimago) ou 2 jogadores no mesmo aparelho, com relógio opcional.
 - 16 peças, chamadas pelo tipo (Rei, Dama, Torre...), com sotaque e temperamento, confiança, moral, recusa (nunca quando a peça é obrigada), sabedoria que dá dicas cada vez melhores e XP guardados entre partidas; até 4 perfis, cada um com o seu exército.
-- 287 falas em pt-BR nos 7 sotaques, em balões, com áudio opcional por fala; primeira partida guiada pelas próprias peças.
-- Histórico e exportação em PGN, skins Clássica e Bruxaria, ícone do peão bruxo.
+- 308 falas em pt-BR nos 7 sotaques, em balões, inclusive comentários dos lances, com áudio opcional por peça; primeira partida guiada pelas próprias peças.
+- Histórico e exportação em PGN, skins Clássica e Bruxaria, ícone do tabuleiro com o peão.
 - Acessibilidade: tabuleiro jogável com o leitor de tela, contraste AA e fonte grande.
 - Release com R8 e Baseline Profile: abre em ~0,3 s e baixa ~2,7 MB por ABI (medido num moto g54, doc 09).
 
 - Kotlin + Jetpack Compose, Android 8.0+ (API 26)
 - IA offline com Stockfish (níveis por ELO)
 - Modos do MVP: contra a IA e 2 jogadores no mesmo aparelho
-- Falas em balões a partir de um banco JSON. Cada fala tem um id que aponta para um áudio opcional (liga/desliga no jogo). A v1 sai sem voz.
+- Falas em balões a partir de um banco JSON. Cada fala tem um id e pode ter áudio por peça (liga/desliga no jogo). Por enquanto só os 8 peões têm voz (sintética, com tom e ritmo de cada temperamento).
 - Gratuito, sem anúncios, código aberto sob **GPLv3**
 
 ## Documentação

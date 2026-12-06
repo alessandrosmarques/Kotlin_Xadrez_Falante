@@ -22,6 +22,7 @@ import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Lance
 import io.github.alessandrosmarques.xadrezbruxo.regras.notacao.Fen
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
 
 /**
@@ -177,6 +178,28 @@ class PersonalidadeDaPartidaTest {
         // Peça do adversário ou casa vazia: sem reação
         emJogo.tocar(depois, inicio, casa("e7")).shouldBeNull()
         emJogo.tocar(depois, inicio, casa("e4")).shouldBeNull()
+    }
+
+    @Test
+    fun `com as recusas desligadas, a peca que recusou no lance nao recusa mais`() {
+        val inicio = partida(semente = 11L)
+        val rebelde = emJogo.nova(ModoDePartida.ContraIa(1, Cor.PRETA), exercito(0))
+        val (recusou, depois) =
+            IdPersonagem.TODOS.firstNotNullOf { quem ->
+                val reacao = emJogo.tocar(rebelde, inicio, quem.casaInicial(Cor.BRANCA))
+                reacao?.takeIf { it.obediencia == Obediencia.RECUSA }?.let { quem to it.personalidade }
+            }
+
+        // O jogador desliga "Peças podem recusar" e toca de novo a mesma peça, no mesmo lance
+        val reacao =
+            requireNotNull(emJogo.tocar(depois, inicio, recusou.casaInicial(Cor.BRANCA), recusasLigadas = false))
+
+        (reacao.obediencia == Obediencia.RECUSA) shouldBe false
+        // Nem as outras: com confiança zero, todas só reclamam
+        IdPersonagem.TODOS.forEach { quem ->
+            emJogo.tocar(rebelde, inicio, quem.casaInicial(Cor.BRANCA), recusasLigadas = false)?.obediencia shouldNotBe
+                Obediencia.RECUSA
+        }
     }
 
     @Test

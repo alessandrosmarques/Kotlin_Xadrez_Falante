@@ -21,12 +21,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 /**
  * Os balões de fala da partida (passo 49): pede a fala ao banco ([Falas]), põe na [FilaDeBaloes]
  * e tira o balão da tela quando o tempo de leitura acaba. Só falam as peças com personalidade.
  *
  * @param comPersonalidade se o exército da cor tem personalidade nesta partida.
+ * @param chanceDeComentarOLance a chance de a peça comentar o lance calmo (`falas` no balanceamento).
  * @param aoMudar o balão da tela mudou: a tela precisa ser refeita.
  */
 internal class BaloesDaPartida(
@@ -34,15 +36,19 @@ internal class BaloesDaPartida(
     private val reprodutor: ReprodutorDeFala,
     private val escopo: CoroutineScope,
     private val comPersonalidade: (Cor) -> Boolean,
+    private val chanceDeComentarOLance: Double = 0.0,
     private val aoMudar: () -> Unit,
 ) {
-    /** Os "Balões de fala" das configurações: desligados, nenhuma peça fala no tabuleiro. */
+    /**
+     * Os "Balões de fala" das configurações: desligados, nenhum balão aparece. É independente do
+     * [audioLigado] (03/12/2026): com o áudio ligado, a peça que tem voz fala mesmo sem balão.
+     */
     var ligados: Boolean = true
 
     /** Quanto as peças falam (configurações, passo 55). */
     var frequencia: FrequenciaDeFalas = FrequenciaDeFalas.NORMAL
 
-    /** O "Áudio das falas" das configurações (ADR-007): desligado, só o balão. */
+    /** O "Áudio das falas" das configurações (ADR-007): desligado, só o balão (se ele estiver ligado). */
     var audioLigado: Boolean = false
 
     private var fila = FilaDeBaloes()
@@ -50,13 +56,17 @@ internal class BaloesDaPartida(
     private var tempo: Job? = null
     private var numero = 0L
 
-    /** O balão na tela, ou `null`. */
+    /**
+     * O balão na tela, ou `null`. Com os balões desligados a fila continua andando (a voz toca e o
+     * tempo conta), mas nada aparece na tela.
+     */
     val atual: BalaoNaTela?
-        get() = fila.atual
+        get() = if (ligados) fila.atual else null
 
     /**
-     * A peça [quem], na [casa], fala na [situacao]. Quieta se os balões estão desligados, se a
-     * frequência cala a situação ou se não há fala para ela.
+     * A peça [quem], na [casa], fala na [situacao]. Quieta se a frequência cala a situação, se não há
+     * fala para ela ou se não há como falar: com os balões desligados, só a fala com áudio, e com o
+     * áudio ligado (03/12/2026).
      */
     fun falar(
         situacao: SituacaoDaFala,
@@ -65,12 +75,17 @@ internal class BaloesDaPartida(
         partida: EstadoPartida,
         variaveis: Map<String, ValorDaVariavel> = emptyMap(),
     ) {
-        if (!ligados) return
+        if (!ligados && !audioLigado) return
         val pedido = PedidoDeFala(situacao, quem, partida.semente, partida.lances.size, variaveis)
         val fala = falas.selecionar(pedido, frequencia, memoria) ?: return
+        // Sem balão, a fala sem áudio não teria como aparecer: nem entra na fila, para não atrasar a voz
+        if (!ligados && !reprodutor.temAudio(fala.id, quem)) return
         memoria = memoria.lembrar(quem, fala.id)
         val antes = fila.atual
-        fila = fila.oferecer(BalaoNaTela(fala.id, fala.texto, casa, fala.situacao, ++numero, fala.textoDoAudio))
+        fila =
+            fila.oferecer(
+                BalaoNaTela(fala.id, fala.texto, casa, fala.situacao, ++numero, fala.textoDoAudio, quem = quem),
+            )
         if (fila.atual !== antes) contarTempo()
     }
 
@@ -99,7 +114,11 @@ internal class BaloesDaPartida(
         avisarAmeaca(antes, depois, quemJogou)
     }
 
-    /** Quem jogou comenta: a promoção, a captura ou o xeque, nessa ordem; o lance calmo, nada. */
+    /**
+     * Quem jogou comenta: a promoção, a captura ou o xeque, nessa ordem. O lance calmo, só às vezes
+     * ([chanceDeComentarOLance], 02/12/2026): a peça ganha vida sem encher a tela de balões. O sorteio
+     * usa a semente e o lance, para desfazer e refazer dizerem o mesmo.
+     */
     private fun comentarOLance(
         quem: IdPersonagem,
         lance: Lance,
@@ -108,10 +127,25 @@ internal class BaloesDaPartida(
     ) {
         val situacao =
             when {
-                lance.promocao != null -> SituacaoDaFala.PROMOCAO
-                capturou -> SituacaoDaFala.CAPTURA_FEITA
-                depois.emXeque -> SituacaoDaFala.XEQUE
-                else -> return
+                lance.promocao != null -> {
+                    SituacaoDaFala.PROMOCAO
+                }
+
+                capturou -> {
+                    SituacaoDaFala.CAPTURA_FEITA
+                }
+
+                depois.emXeque -> {
+                    SituacaoDaFala.XEQUE
+                }
+
+                Random(depois.semente xor depois.lances.size.toLong()).nextDouble() < chanceDeComentarOLance -> {
+                    SituacaoDaFala.LANCE
+                }
+
+                else -> {
+                    return
+                }
             }
         falar(situacao, quem, lance.destino, depois, mapOf("destino" to ValorDaVariavel.NaCasa(lance.destino)))
     }
@@ -171,7 +205,8 @@ internal class BaloesDaPartida(
             reprodutor.parar()
             return
         }
-        val balao = novo.copy(comAudio = audioLigado && reprodutor.tocar(novo.id))
+        val quem = novo.quem
+        val balao = novo.copy(comAudio = audioLigado && quem != null && reprodutor.tocar(novo.id, quem))
         fila = fila.copy(atual = balao)
         tempo =
             escopo.launch {

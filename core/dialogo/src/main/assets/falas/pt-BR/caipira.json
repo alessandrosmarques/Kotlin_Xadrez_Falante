@@ -44,6 +44,9 @@
     { "id": "caipira.derrota.003", "situacao": "derrota", "texto": "Faz parte, cumpadi. Amanhã a gente planta de novo." },
     { "id": "caipira.empate.001", "situacao": "empate", "texto": "Empatô, sô. Cada um volta pro seu sítio." },
     { "id": "caipira.empate.002", "situacao": "empate", "texto": "Nem lá, nem cá, cumpadi." },
-    { "id": "caipira.empate.003", "situacao": "empate", "texto": "Empate igual cerca: divide os dois lado." }
+    { "id": "caipira.empate.003", "situacao": "empate", "texto": "Empate igual cerca: divide os dois lado." },
+    { "id": "caipira.lance.001", "situacao": "lance", "texto": "Lá vou eu, sô, devagar e sempre!" },
+    { "id": "caipira.lance.002", "situacao": "lance", "texto": "Bora, que a estrada é comprida, cumpadi." },
+    { "id": "caipira.lance.003", "situacao": "lance", "texto": "Um passinho pra frente, que tá bão!" }
   ]
 }

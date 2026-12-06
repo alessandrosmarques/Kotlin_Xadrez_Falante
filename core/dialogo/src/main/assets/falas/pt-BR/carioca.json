@@ -44,6 +44,9 @@
     { "id": "carioca.derrota.003", "situacao": "derrota", "texto": "Vacilamos feio. Na próxima é nóis." },
     { "id": "carioca.empate.001", "situacao": "empate", "texto": "Empatou, mermão. Ninguém leva o biscoito." },
     { "id": "carioca.empate.002", "situacao": "empate", "texto": "Zero a zero no Maraca, rapaz." },
-    { "id": "carioca.empate.003", "situacao": "empate", "texto": "Ih, empatou. Divide o açaí." }
+    { "id": "carioca.empate.003", "situacao": "empate", "texto": "Ih, empatou. Divide o açaí." },
+    { "id": "carioca.lance.001", "situacao": "lance", "texto": "Partiu, mermão!" },
+    { "id": "carioca.lance.002", "situacao": "lance", "texto": "Tô indo, na moral!" },
+    { "id": "carioca.lance.003", "situacao": "lance", "texto": "Chega mais, que eu tô chegando!" }
   ]
 }

@@ -140,7 +140,10 @@ class PersonalidadeEmJogo(balanceamento: BalanceamentoDaPersonalidade) {
         val ply = partida.lances.size
         val contexto =
             ContextoDoToque(partida.semente, ply, modelo.lancesDesdeAUltimaRecusa(lado.registros, ply), recusasLigadas)
-        if (lado.registros.any { it is Registro.Recusa && it.ply == ply && it.quem == quem }) {
+        // Insistir só existe com as recusas ligadas: desligadas no meio do lance (a partida salva com
+        // a recusa e retomada), a peça decide de novo e, sem recusa, só reclama (visto no celular)
+        val recusouNesteLance = lado.registros.any { it is Registro.Recusa && it.ply == ply && it.quem == quem }
+        if (recusasLigadas && recusouNesteLance) {
             return insistir(personalidade, vez, quem, contexto)
         }
         val estado = requireNotNull(estado(personalidade, vez, partida))

@@ -47,6 +47,12 @@ enum class SituacaoDaFala(
     VITORIA("vitoria", Prioridade.COMENTARIO),
     DERROTA("derrota", Prioridade.COMENTARIO),
     EMPATE("empate", Prioridade.COMENTARIO),
+
+    /**
+     * O lance calmo (02/12/2026): a peça comenta que andou. Tem a prioridade da reclamação para
+     * aparecer já na frequência normal, mas só sai numa parte dos lances (`falas` no balanceamento).
+     */
+    LANCE("lance", Prioridade.RECLAMACAO),
     ;
 
     /** A situação de cada código. */
@@ -59,7 +65,8 @@ enum class SituacaoDaFala(
 /**
  * Quanto as peças falam (RF-34, doc 06 §1): a prioridade mínima da fala que aparece.
  *
- * @property prioridadeMinima pouca = só alerta, tática e recusa; normal = também dica e reclamação.
+ * @property prioridadeMinima pouca = só alerta, tática e recusa; normal = também dica, reclamação e o
+ *   comentário do lance calmo; muita = também os outros comentários.
  * @property codigo o valor gravado nas configurações, estável (doc 08).
  */
 enum class FrequenciaDeFalas(

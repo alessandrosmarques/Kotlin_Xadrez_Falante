@@ -44,6 +44,9 @@
     { "id": "ingles.derrota.003", "situacao": "derrota", "texto": "Perdemos com elegância, ao menos." },
     { "id": "ingles.empate.001", "situacao": "empate", "texto": "Empate. Um acordo entre cavalheiros." },
     { "id": "ingles.empate.002", "situacao": "empate", "texto": "Igualdade perfeita. How proper." },
-    { "id": "ingles.empate.003", "situacao": "empate", "texto": "Empate. Dividamos o chá." }
+    { "id": "ingles.empate.003", "situacao": "empate", "texto": "Empate. Dividamos o chá." },
+    { "id": "ingles.lance.001", "situacao": "lance", "texto": "Avançando, if you please." },
+    { "id": "ingles.lance.002", "situacao": "lance", "texto": "Um passo elegante, indeed." },
+    { "id": "ingles.lance.003", "situacao": "lance", "texto": "Very well, sigo em frente." }
   ]
 }

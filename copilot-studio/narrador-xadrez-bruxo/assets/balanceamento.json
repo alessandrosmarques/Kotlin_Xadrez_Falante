@@ -39,5 +39,9 @@
     "vitoria": 20,
     "empate": 8,
     "promocao": 25
+  },
+  "falas": {
+    "_sobre": "Quanto as peças comentam a partida (02/12/2026). chance_de_comentar_o_lance: de 0 a 1, a chance de a peça comentar um lance calmo; comentar todo lance enche a tela de balões.",
+    "chance_de_comentar_o_lance": 0.35
   }
 }

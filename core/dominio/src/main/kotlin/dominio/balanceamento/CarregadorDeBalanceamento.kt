@@ -66,12 +66,22 @@ object CarregadorDeBalanceamento {
                 personalidade
             }
 
+            arquivo.falas.chanceDeComentarOLance !in 0.0..1.0 -> {
+                Resultado.Falha(
+                    ErroBalanceamento.ForaDaFaixa(
+                        "falas",
+                        "chance_de_comentar_o_lance fora de 0..1: ${arquivo.falas.chanceDeComentarOLance}",
+                    ),
+                )
+            }
+
             else -> {
                 Resultado.Sucesso(
                     Balanceamento(
                         (niveis as Resultado.Sucesso).valor,
                         (cpl as Resultado.Sucesso).valor,
                         (personalidade as Resultado.Sucesso).valor,
+                        BalanceamentoDasFalas(arquivo.falas.chanceDeComentarOLance),
                     ),
                 )
             }
@@ -217,6 +227,14 @@ private data class ArquivoJson(
     @SerialName("niveis_ia") val niveisIa: List<NivelJson>,
     val cpl: CplJson,
     val personalidade: PersonalidadeJson,
+    val falas: FalasJson,
+)
+
+/** A seção `falas` como está no disco (02/12/2026). */
+@Serializable
+private data class FalasJson(
+    @SerialName("_sobre") val sobre: String = "",
+    @SerialName("chance_de_comentar_o_lance") val chanceDeComentarOLance: Double,
 )
 
 /** A seção `cpl` como está no disco. */

@@ -32,3 +32,8 @@ O jogador deve poder ligar ou desligar o áudio no jogo. Com o áudio ligado, a 
 - Um relatório de cobertura (falas com e sem áudio) e um CSV de roteiro (id, texto, textoAudio) facilitam gravar ou gerar os áudios depois.
 - A validação no CI garante ids únicos, no formato certo e ligados ao sotaque e à situação do arquivo.
 - O tamanho do app vai crescer quando os áudios entrarem. Formato `.ogg` (Opus/Vorbis) mono, de baixa taxa.
+
+## Atualização (02/12/2026): áudio por peça
+Decisão do responsável: dar voz **só ao Peão de a2**. Como as falas são por sotaque, e o caipira é também o da Torre de a1 e o do Peão de h2, o áudio passou a ser procurado **pela peça que fala**: `audio/<idioma>/<peça>/<id>.ogg` (ex.: `audio/pt-BR/peao-a2/caipira.recusa.001.ogg`). Sem o arquivo da peça, só o balão, como antes. Efeitos sonoros (ao mover, ao ser capturada) chegaram a ser feitos e foram tirados a pedido do responsável: a peça ganha vida só pela fala, que passou a incluir o comentário do lance calmo (situação `lance`). O relatório de cobertura (passo 51) passou a listar, por fala, as peças que têm o áudio. A voz do Peão de a2 é a Microsoft Daniel do Windows; a licença dela para distribuir no app ainda precisa ser conferida antes da publicação (doc 06).
+
+Em 03/12/2026 os outros 7 peões ganharam voz, a mesma Daniel com tom e ritmo do temperamento de cada um (doc 06).

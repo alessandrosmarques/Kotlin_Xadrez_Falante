@@ -66,7 +66,8 @@ object ModuloDialogo {
     }
 
     /**
-     * O áudio das falas (passo 50, ADR-007): toca `audio/<idioma>/<id>.ogg` quando existe. A
+     * O áudio das falas (passo 50, ADR-007): toca `audio/<idioma>/<peça>/<id>.ogg` quando existe
+     * (áudio por peça desde 02/12/2026). A
      * configuração "Áudio das falas" (passo 55, desligada por padrão) é aplicada pela partida, que só
      * pede o áudio com ela ligada.
      */

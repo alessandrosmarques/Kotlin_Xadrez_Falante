@@ -48,7 +48,7 @@ A coluna *Módulo* aponta para [04-arquitetura.md](04-arquitetura.md).
 |---|---|---|---|
 | RF-30 | Ao tocar uma peça, ela pode oferecer uma dica de lance em balão de fala; o jogador pode pedir dica explicitamente (botão). | M | `:core:dialogo`, `:feature:partida` |
 | RF-31 | Peças de sabedoria alta podem alertar ameaças e sugerir lances de outras peças. | M | `:core:personalidade` |
-| RF-32 | Falas exibidas em balão, que o jogador pode desligar nas configurações ("Balões de fala"; a recusa e a dica continuam na faixa sob o tabuleiro). Cada fala tem um id com áudio opcional, que toca quando o "Áudio das falas" está ligado e o arquivo existe (ADR-007). Voz TTS só depois da v1. | M | `:core:dialogo` |
+| RF-32 | Falas exibidas em balão, que o jogador pode desligar nas configurações ("Balões de fala"; a recusa e a dica continuam na faixa sob o tabuleiro; independente do "Áudio das falas": sem balão, a peça com voz ainda fala). Cada fala tem um id com áudio opcional, que toca quando o "Áudio das falas" está ligado e o arquivo existe (ADR-007). Voz TTS só depois da v1. | M | `:core:dialogo` |
 | RF-33 | Falas para as situações: dica, alerta, reclamação, recusa, captura (de/por), xeque, promoção, vitória, derrota, empate, subida de nível. | M | `:core:dialogo` |
 | RF-34 | Controles: voz liga/desliga, volume, frequência de falas (pouca, normal, muita), só texto. | M | `:feature:menu` |
 | RF-35 | Se a voz do idioma não estiver instalada, o app avisa uma vez e segue só com texto, oferecendo abrir as configurações de TTS do Android. (Depois da v1, junto com o TTS.) | F | `:core:dialogo` |

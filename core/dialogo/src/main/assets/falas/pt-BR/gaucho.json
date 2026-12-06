@@ -44,6 +44,9 @@
     { "id": "gaucho.derrota.003", "situacao": "derrota", "texto": "Barbaridade... vamos treinar mais." },
     { "id": "gaucho.empate.001", "situacao": "empate", "texto": "Empate, tchê. Ninguém leva o churrasco." },
     { "id": "gaucho.empate.002", "situacao": "empate", "texto": "Nem pra lá, nem pra cá, bah." },
-    { "id": "gaucho.empate.003", "situacao": "empate", "texto": "Divide o chimarrão que deu empate." }
+    { "id": "gaucho.empate.003", "situacao": "empate", "texto": "Divide o chimarrão que deu empate." },
+    { "id": "gaucho.lance.001", "situacao": "lance", "texto": "Bah, lá vou eu, tchê!" },
+    { "id": "gaucho.lance.002", "situacao": "lance", "texto": "Vamo indo, tchê, sem pressa." },
+    { "id": "gaucho.lance.003", "situacao": "lance", "texto": "Mais um passo, bem campeiro!" }
   ]
 }

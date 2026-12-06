@@ -36,10 +36,17 @@ private data class FalaDoRoteiro(
     val aGravar: String
         get() = textoAudio ?: texto
 
-    /** O arquivo de áudio esperado, pela convenção do ADR-007. */
+    /** O arquivo de áudio esperado, pela convenção do ADR-007: um por peça que diz a fala. */
     val arquivo: String
-        get() = "audio/$idioma/$id.ogg"
+        get() = "audio/$idioma/<peça>/$id.ogg"
+
+    /** A chave para achar os áudios gravados desta fala, em qualquer peça. */
+    val chave: String
+        get() = "$idioma/$id"
 }
+
+/** `audio/<idioma>/<peça>/<id>.ogg` (ADR-007, áudio por peça desde 02/12/2026). */
+private val AUDIO_POR_PECA = Regex("audio/([^/]+)/([^/]+)/([^/]+)\\.ogg")
 
 /**
  * Gera o roteiro de gravação das falas e o relatório de cobertura de áudio (passo 51, doc 06 §1):
@@ -77,11 +84,12 @@ abstract class GerarRoteiroDeAudioTask : DefaultTask() {
         val todas = lerFalas(falas.get().asFile)
         val raiz = assets.get().asFile
         val existentes = audios.files.filter { it.isFile }.map { it.relativeTo(raiz).invariantSeparatorsPath }.toSet()
+        val pecas = pecasPorFala(existentes)
         escrever(roteiro.get().asFile, csv(todas))
-        escrever(cobertura.get().asFile, relatorio(todas, existentes))
+        escrever(cobertura.get().asFile, relatorio(todas, existentes, pecas))
         logger.lifecycle(
             "Roteiro com ${todas.size} falas em ${roteiro.get().asFile}; " +
-                "${todas.count { it.arquivo in existentes }} com áudio (${cobertura.get().asFile.name})",
+                "${todas.count { it.chave in pecas }} com áudio (${cobertura.get().asFile.name})",
         )
     }
 
@@ -119,12 +127,20 @@ abstract class GerarRoteiroDeAudioTask : DefaultTask() {
     private fun linha(vararg campos: String): String =
         campos.joinToString(SEPARADOR) { "\"" + it.replace("\"", "\"\"") + "\"" } + FIM_DE_LINHA
 
+    /** Para cada fala com áudio (`<idioma>/<id>`), as peças que a dizem com voz. */
+    private fun pecasPorFala(existentes: Set<String>): Map<String, List<String>> =
+        existentes
+            .mapNotNull { AUDIO_POR_PECA.matchEntire(it)?.destructured }
+            .groupBy({ (idioma, _, id) -> "$idioma/$id" }, { (_, peca, _) -> peca })
+            .mapValues { (_, lista) -> lista.sorted() }
+
     private fun relatorio(
         falas: List<FalaDoRoteiro>,
         existentes: Set<String>,
+        pecas: Map<String, List<String>>,
     ): String =
         buildString {
-            val comAudio = falas.count { it.arquivo in existentes }
+            val comAudio = falas.count { it.chave in pecas }
             appendLine("# Cobertura de áudio das falas")
             appendLine()
             appendLine("Gerado por `gerarRoteiroDeAudio` (passo 51). ${falas.size} falas, $comAudio com áudio (${pct(comAudio, falas.size)}).")
@@ -132,20 +148,27 @@ abstract class GerarRoteiroDeAudioTask : DefaultTask() {
             appendLine("| Sotaque | Falas | Com áudio | Cobertura |")
             appendLine("|---|---|---|---|")
             falas.groupBy { it.sotaque }.forEach { (sotaque, doSotaque) ->
-                val com = doSotaque.count { it.arquivo in existentes }
+                val com = doSotaque.count { it.chave in pecas }
                 appendLine("| $sotaque | ${doSotaque.size} | $com | ${pct(com, doSotaque.size)} |")
             }
             appendLine()
-            val orfaos = existentes - falas.map { it.arquivo }.toSet()
+            val chaves = falas.map { it.chave }.toSet()
+            val orfaos =
+                existentes.filterNot { caminho ->
+                    AUDIO_POR_PECA.matchEntire(caminho)?.destructured?.let { (idioma, _, id) -> "$idioma/$id" in chaves } == true
+                }
             appendLine("## Áudios sem fala")
             appendLine()
             if (orfaos.isEmpty()) appendLine("Nenhum.") else orfaos.sorted().forEach { appendLine("- `$it`") }
             appendLine()
             appendLine("## Todas as falas")
             appendLine()
-            appendLine("| Id | Áudio | A gravar |")
+            appendLine("| Id | Peças com áudio | A gravar |")
             appendLine("|---|---|---|")
-            falas.forEach { appendLine("| `${it.id}` | ${if (it.arquivo in existentes) "sim" else "não"} | ${it.aGravar.replace("|", "\\|")} |") }
+            falas.forEach {
+                val com = pecas[it.chave]?.joinToString(", ") ?: "—"
+                appendLine("| `${it.id}` | $com | ${it.aGravar.replace("|", "\\|")} |")
+            }
         }
 
     private fun pct(

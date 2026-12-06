@@ -45,7 +45,7 @@ class LeitorDeFalasTest {
         (leitor.ler(arquivos.toMap()) as Resultado.Falha).erro
 
     @Test
-    fun `deve ler um arquivo valido com as 13 situacoes`() {
+    fun `deve ler um arquivo valido com todas as situacoes`() {
         val extra =
             fala(
                 "gaucho.dica.004",
@@ -57,7 +57,7 @@ class LeitorDeFalasTest {
 
         val falas = lido.shouldBeInstanceOf<Resultado.Sucesso<List<FalasDoSotaque>>>().valor.single()
         falas.sotaque shouldBe "gaucho"
-        falas.falas.size shouldBe 13 * 3 + 1
+        falas.falas.size shouldBe SituacaoDaFala.entries.size * 3 + 1
         falas.falas.last() shouldBe
             Fala(
                 "gaucho.dica.004",

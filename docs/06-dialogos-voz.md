@@ -23,7 +23,7 @@ Arquivos JSON em `core/dialogo/src/main/assets/falas/<idioma>/<sotaque>.json`, u
 
 ### Ids e áudio
 - **`id`** é estável e único: `<sotaque>.<situacao>.<nnn>`. Nunca é reaproveitado; frase com sentido novo ganha id novo. Corrigir a grafia mantém o id.
-- **Áudio por convenção:** `core/dialogo/src/main/assets/audio/<idioma>/<id>.ogg`. Se o arquivo existir e o "Áudio das falas" estiver ligado, a peça toca o áudio e mostra o balão. Senão, só o balão. Arquivo ausente nunca é erro.
+- **Áudio por convenção, por peça** (desde 02/12/2026): `core/dialogo/src/main/assets/audio/<idioma>/<peça>/<id>.ogg` (ex.: `audio/pt-BR/peao-a2/caipira.recusa.001.ogg`). Se o arquivo existir para a peça que fala e o "Áudio das falas" estiver ligado, a peça toca o áudio e mostra o balão. Senão, só o balão. A mesma fala do sotaque pode ter voz numa peça e não em outra. Arquivo ausente nunca é erro.
 - **`textoAudio`** (obrigatório quando o `texto` tem variável): a versão sem variável que é gravada. Com o áudio ligado, o balão mostra o `textoAudio`, para que o texto e a voz coincidam.
 - **Roteiro (passo 51):** `.\gradlew.bat :core:dialogo:gerarRoteiroDeAudio` (tarefa `GerarRoteiroDeAudioTask` do `build-logic`) gera em `core/dialogo/build/roteiro/` dois arquivos:
   - `falas-roteiro.csv`: id, sotaque, situação, texto, textoAudio, o que gravar (o `textoAudio` ou o texto) e o arquivo esperado. Vai em UTF-8 com BOM, `;` e CRLF, para o Excel em português abrir com a acentuação certa.
@@ -76,8 +76,13 @@ Situações: `dica`, `recusa`, `reclamacao`, `captura_feita`, `capturado`, `aler
   5. **Variáveis:** cada uma é preenchida. Com uma variável sem valor, a fala usa o `textoAudio`.
 - **Casas por extenso.** "e4" vira "é quatro", pela tabela `assets/leitura/pt-BR.json` (colunas "á"…"agá", fileiras "um"…"oito").
 
+### Comentário do lance (02/12/2026)
+- **O que é:** a situação `lance`: depois de um lance calmo (sem captura, promoção nem xeque), a peça que andou pode comentar ("Lá vou eu, sô, devagar e sempre!"). Pedido do responsável para a peça ter vida no jogo pela fala.
+- **Quando:** numa parte dos lances, pela `chance_de_comentar_o_lance` da seção `falas` do `balanceamento.json` (0,35), sorteada com a semente da partida e o número do lance (o mesmo ao desfazer e refazer). Comentar todo lance encheria a tela de balões.
+- **Frequência:** tem a prioridade da reclamação: aparece em "Normal" e "Muito", não em "Pouco".
+
 ### Banco pt-BR (passo 47)
-- **Tamanho.** Um arquivo por sotaque do catálogo (`carioca`, `nordestino`, `gaucho`, `mineiro`, `caipira`, `italiano`, `ingles`), com 41 falas cada, 287 no total. São 3 por situação e mais 2 do temperamento de algum personagem daquele sotaque: uma dica e uma recusa. O teste do banco exige um arquivo por sotaque ativo.
+- **Tamanho.** Um arquivo por sotaque do catálogo (`carioca`, `nordestino`, `gaucho`, `mineiro`, `caipira`, `italiano`, `ingles`), com 44 falas cada, 308 no total (eram 41 e 287 até 02/12/2026, quando entraram as 3 falas de `lance` por sotaque). São 3 por situação e mais 2 do temperamento de algum personagem daquele sotaque: uma dica e uma recusa. O teste do banco exige um arquivo por sotaque ativo.
 - **Tom.** Satírico e carinhoso:
   - o sotaque aparece no vocabulário ("bah", "uai", "oxente", "mermão", "cumpadi", "mamma mia", "my dear");
   - não há palavrão, nem disfarçado;
@@ -92,7 +97,7 @@ Situações: `dica`, `recusa`, `reclamacao`, `captura_feita`, `capturado`, `aler
 
 ### Validador (passo 46)
 - **Onde fica.** O esquema está em `:core:dialogo`, pacote `dialogo.banco`:
-  - `SituacaoDaFala`: as 13 situações, com código e prioridade;
+  - `SituacaoDaFala`: as 14 situações, com código e prioridade (a 14ª, `lance`, desde 02/12/2026);
   - `VariaveisDaFala`;
   - `Fala` e `FalasDoSotaque`.
 
@@ -135,15 +140,37 @@ Na v1, a interface `ReprodutorDeFala` tem duas implementações:
 A escolha segue a configuração "Áudio das falas" (DataStore, desligada por padrão).
 
 **Implementado (passo 50).**
-- **No domínio** (`dominio.fala`): a interface `ReprodutorDeFala`, com `tocar(id)` e `parar()`, e o `ReprodutorSomenteTexto`.
+- **No domínio** (`dominio.fala`): a interface `ReprodutorDeFala`, com `tocar(id, quem)` e `parar()`, e o `ReprodutorSomenteTexto`.
 - **No `:core:dialogo`** (`dialogo.audio`):
-  - `ReprodutorAudioIndexado`: toca `audio/<idioma>/<id>.ogg` quando o áudio está ligado e o arquivo existe;
+  - `ReprodutorAudioIndexado`: toca `audio/<idioma>/<peça>/<id>.ogg` quando o áudio está ligado e o arquivo existe;
   - `FonteDeAudioNosAssets`: lê a lista de cada pasta uma vez, e arquivo ausente nunca é erro;
   - `TocadorAndroid`: `MediaPlayer` com `USAGE_GAME` e `CONTENT_TYPE_SPEECH`, foco de áudio passageiro (outro app só abaixa o som) e nada no silencioso ou no vibrar. O arquivo que não abre não derruba o app.
 - **Nos balões:** quando o áudio toca, o balão mostra o `textoAudio` (ADR-007) e o tempo de leitura conta sobre ele. A fala interrompida para o áudio.
-- **Configuração "Balões de fala"** (28/11/2026): ligada por padrão; desligada, nenhuma peça fala (`BaloesDaPartida.ligados`). O guia da primeira partida continua aparecendo, e a recusa e a dica seguem na faixa sob o tabuleiro.
+- **Configuração "Balões de fala"** (28/11/2026): ligada por padrão; desligada, nenhuma peça fala (`BaloesDaPartida.ligados`). O guia da primeira partida continua aparecendo, e a recusa e a dica seguem na faixa sob o tabuleiro. **Desde 03/12/2026 os balões e o áudio são independentes:** balão e voz, só o balão, só a voz (a fala com áudio da peça toca e a fila anda, mas nada aparece na tela; a fala sem áudio nem entra na fila) ou nada, conforme as duas opções.
 - **Configuração (passo 55):** "Áudio das falas", desligado por padrão, nas configurações do jogador. Os balões só pedem o áudio quando ela está ligada. A frequência das falas (pouca, normal ou muita) também fica nas configurações.
-- **Para ganhar voz:** basta pôr os `.ogg` em `core/dialogo/src/main/assets/audio/pt-BR/`, com o id da fala no nome. O `.ogg` não é comprimido no APK, por isso o `openFd` funciona.
+- **Para ganhar voz:** basta pôr os `.ogg` em `core/dialogo/src/main/assets/audio/pt-BR/<peça>/`, com o id da fala no nome. O `.ogg` não é comprimido no APK, por isso o `openFd` funciona.
+- **Vozes dos peões (pedidos do responsável):** o Peão de a2 em 02/12/2026 e os outros 7 em 03/12/2026. A vida deles no jogo vem só da fala (sem efeitos sonoros: os de mover e de captura foram tirados a pedido do responsável). As outras peças seguem só com o balão.
+  - **Voz:** todos com a **Microsoft Daniel** do Windows (pt-BR, sem os sotaques), com tom e ritmo do temperamento pelo `<prosody>` do SSML, para soarem diferentes:
+
+    | Peão | Sotaque | Temperamento | Tom | Ritmo |
+    |---|---|---|---|---|
+    | a2 | caipira | otimista | +0 % | +0 % |
+    | b2 | carioca | agitado | +8 % | +20 % |
+    | c2 | italiano | dramático | +12 % | +5 % |
+    | d2 | gaúcho | valente | −10 % | +0 % |
+    | e2 | mineiro | medroso | +15 % | +10 % |
+    | f2 | nordestino | esperto e piadista | +5 % | +10 % |
+    | g2 | inglês | formal | −5 % | −10 % |
+    | h2 | caipira | preguiçoso | −12 % | −20 % |
+
+  - **Arquivos:** cada peão tem as falas que pode dizer (as gerais do sotaque e as do temperamento dele, de 42 a 44), em Vorbis mono a 22 kHz: 344 arquivos, cerca de 5,5 MB (o AAB foi de 6,1 para 11,4 MB). Os trechos em inglês e italiano das falas saem com a pronúncia da voz brasileira.
+  - **Como gerar de novo** (ffmpeg: `winget install Gyan.FFmpeg`, só no computador, fora do app e do repositório):
+    ```powershell
+    .\ferramentas\voz\gerar-vozes-dos-peoes.ps1                       # os 8, pela tabela do roteiro
+    .\ferramentas\voz\gerar-voz.ps1 -Peca peao-b2 -Sotaque carioca -Temperamento agitado -Tom "+8%" -Ritmo "+20%"
+    ```
+  - **Pendente antes do passo 60:** conferir se a licença das vozes do Windows permite distribuir o áudio gerado num app publicado; se não, gravar as vozes ou trocar por outra com licença livre.
+  - **Conferido no emulador:** com o áudio ligado, o tocador do app abriu e pediu o foco de áudio (logcat); ouvir fica com o responsável.
 
 ### TTS (Android `TextToSpeech`) — depois da v1
 Entra como uma terceira implementação (`ReprodutorTts`), sem mudar quem chama.
