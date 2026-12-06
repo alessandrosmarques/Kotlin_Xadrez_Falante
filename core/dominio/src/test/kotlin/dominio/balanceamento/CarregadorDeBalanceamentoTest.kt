@@ -156,6 +156,23 @@ class CarregadorDeBalanceamentoTest {
     }
 
     @Test
+    fun `deve carregar a chance de comentar o lance e recusar fora de 0 a 1`() {
+        requireNotNull(CarregadorDeBalanceamento.doRecurso().valorOuNull()).falas.chanceDeComentarOLance shouldBe 0.35
+        val texto =
+            requireNotNull(
+                CarregadorDeBalanceamento::class.java.getResource(RECURSO_DO_BALANCEAMENTO),
+            ).readText()
+
+        val erro =
+            CarregadorDeBalanceamento
+                .ler(texto.replace("\"chance_de_comentar_o_lance\": 0.35", "\"chance_de_comentar_o_lance\": 1.5"))
+                .erroOuNull()
+
+        erro.shouldBeInstanceOf<ErroBalanceamento.ForaDaFaixa>()
+        erro.mensagem shouldContain "falas"
+    }
+
+    @Test
     fun `deve carregar os numeros da personalidade do doc 05`() {
         val personalidade = requireNotNull(CarregadorDeBalanceamento.doRecurso().valorOuNull()).personalidade
 
@@ -239,7 +256,10 @@ class CarregadorDeBalanceamentoTest {
         vararg niveis: String,
         cpl: String = CPL_VALIDO,
         personalidade: String = personalidadeValida(),
-    ) = """{ "niveis_ia": [${niveis.joinToString(",")}], "cpl": $cpl, "personalidade": $personalidade }"""
+        falas: String = """{ "chance_de_comentar_o_lance": 0.35 }""",
+    ) = """{ "niveis_ia": [${niveis.joinToString(
+        ",",
+    )}], "cpl": $cpl, "personalidade": $personalidade, "falas": $falas }"""
 
     /** A seção `personalidade` do arquivo do app, com [troca] aplicada ao texto. */
     private fun personalidadeValida(troca: Pair<String, String>? = null): String {

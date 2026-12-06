@@ -1,6 +1,7 @@
 package io.github.alessandrosmarques.xadrezbruxo.feature.partida.estado
 
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
 
 /** Tempo mínimo de um balão na tela, para qualquer fala ser lida. */
@@ -20,6 +21,7 @@ private const val MAXIMO_MS = 7_000L
  * @property numero muda a cada balão novo, para a tela saber que é outra fala.
  * @property textoDoAudio o que se grava; com o áudio tocando, é o que o balão mostra (ADR-007).
  * @property comAudio o áudio da fala está tocando (passo 50).
+ * @property quem a peça que fala: o áudio é procurado para ela (ADR-007, áudio por peça).
  */
 data class BalaoNaTela(
     val id: String,
@@ -29,6 +31,7 @@ data class BalaoNaTela(
     val numero: Long = 0,
     val textoDoAudio: String = texto,
     val comAudio: Boolean = false,
+    val quem: IdPersonagem? = null,
 ) {
     /** O texto do balão: com o áudio tocando, o mesmo que se ouve. */
     val textoNaTela: String

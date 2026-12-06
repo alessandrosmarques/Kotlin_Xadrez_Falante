@@ -143,7 +143,8 @@ class PartidaViewModelTest {
 
                 viewModel.processar(PartidaIntent.Desfazer)
 
-                awaitItem() shouldBe comLance
+                // O balão é passageiro: desfazer cala o que se falava (o comentário do lance, 02/12/2026)
+                awaitItem().copy(balao = null) shouldBe comLance.copy(balao = null)
             }
         }
 
@@ -195,8 +196,8 @@ class PartidaViewModelTest {
         // Quando: o ViewModel é recriado com o mesmo SavedStateHandle
         val restaurado = novoViewModel(salvo)
 
-        // Então
-        restaurado.uiState.value shouldBe original.uiState.value
+        // Então (o balão é passageiro e não volta com o processo)
+        restaurado.uiState.value.copy(balao = null) shouldBe original.uiState.value.copy(balao = null)
         restaurado.uiState.value.resultado shouldBe ResultadoPartida.Empate(MotivoEmpate.ACORDO)
     }
 

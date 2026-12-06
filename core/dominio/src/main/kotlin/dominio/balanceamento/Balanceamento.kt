@@ -11,13 +11,24 @@ import io.github.alessandrosmarques.xadrezbruxo.personalidade.balanceamento.Bala
  * @property niveisIa a escada da IA, do mais fraco ao mais forte.
  * @property cpl profundidade e tempo-alvo da análise dos lances do jogador.
  * @property personalidade confiança, moral, recusa, sabedoria e XP.
+ * @property falas quanto as peças comentam a partida (02/12/2026).
  */
 data class Balanceamento(
     val niveisIa: List<NivelIa>,
     val cpl: ConfiguracaoCpl,
     val personalidade: BalanceamentoDaPersonalidade,
+    val falas: BalanceamentoDasFalas,
 ) {
     /** O nível de número [numero]. */
     fun nivelIa(numero: Int): NivelIa =
         requireNotNull(niveisIa.find { it.numero == numero }) { "nível da IA inexistente: $numero" }
 }
+
+/**
+ * Os números das falas (02/12/2026).
+ *
+ * @property chanceDeComentarOLance a chance, de 0 a 1, de a peça comentar um lance calmo
+ *   ([io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala.LANCE]): comentar todo
+ *   lance enche a tela de balões.
+ */
+data class BalanceamentoDasFalas(val chanceDeComentarOLance: Double)

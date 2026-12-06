@@ -3,6 +3,7 @@ package io.github.alessandrosmarques.xadrezbruxo.dialogo.audio
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,35 +23,52 @@ private class TocadorDeTeste(private val consegue: Boolean = true) : Tocador {
     }
 }
 
+private fun peca(codigo: String): IdPersonagem = requireNotNull(IdPersonagem.doCodigo(codigo))
+
 /**
- * O reprodutor de áudio indexado (passo 50, ADR-007), com os assets de verdade (Robolectric). Os 2
- * áudios de exemplo ficam em `src/test/assets/audio/pt-BR/`. Critério do passo: passam os testes
- * presente/ausente × ligado/desligado, e não há crash sem os arquivos.
+ * O reprodutor de áudio indexado (passo 50, ADR-007; áudio por peça desde 02/12/2026), com os assets
+ * de verdade (Robolectric). Os exemplos ficam em `src/test/assets/`: a recusa gaúcha do Cavalo de g1
+ * e a dica mineira do Rei. Critério: presente/ausente, por peça, e nenhum crash sem os arquivos.
  */
 @RunWith(AndroidJUnit4::class)
 class ReprodutorAudioIndexadoTest {
     private val contexto = ApplicationProvider.getApplicationContext<Context>()
     private val fonte = FonteDeAudioNosAssets(contexto.assets)
+    private val cavalo = peca("cavalo-g1")
+    private val rei = peca("rei-e1")
 
-    // Os dois áudios de exemplo e uma fala sem áudio
-    private val presentes = listOf("gaucho.recusa.001", "mineiro.dica.001")
+    // Uma fala sem áudio
     private val ausente = "gaucho.recusa.002"
 
     @Test
-    fun `deve achar so os audios que existem pelo id`() {
-        presentes.forEach { fonte.existe(caminhoDoAudio("pt-BR", it)) shouldBe true }
-        fonte.existe(caminhoDoAudio("pt-BR", ausente)) shouldBe false
-        fonte.existe(caminhoDoAudio("en", "gaucho.recusa.001")) shouldBe false
+    fun `deve achar so os audios que existem pela peca e pelo id`() {
+        fonte.existe(caminhoDoAudio("pt-BR", "cavalo-g1", "gaucho.recusa.001")) shouldBe true
+        fonte.existe(caminhoDoAudio("pt-BR", "rei-e1", "mineiro.dica.001")) shouldBe true
+        fonte.existe(caminhoDoAudio("pt-BR", "cavalo-g1", ausente)) shouldBe false
+        fonte.existe(caminhoDoAudio("en", "cavalo-g1", "gaucho.recusa.001")) shouldBe false
     }
 
     @Test
-    fun `presente - toca o audio`() {
+    fun `presente - toca o audio da peca`() {
         val tocador = TocadorDeTeste()
         val reprodutor = ReprodutorAudioIndexado(fonte, tocador)
 
-        presentes.forEach { reprodutor.tocar(it) shouldBe true }
+        reprodutor.tocar("gaucho.recusa.001", cavalo) shouldBe true
+        reprodutor.tocar("mineiro.dica.001", rei) shouldBe true
 
-        tocador.tocados shouldBe listOf("audio/pt-BR/gaucho.recusa.001.ogg", "audio/pt-BR/mineiro.dica.001.ogg")
+        tocador.tocados shouldBe
+            listOf("audio/pt-BR/cavalo-g1/gaucho.recusa.001.ogg", "audio/pt-BR/rei-e1/mineiro.dica.001.ogg")
+    }
+
+    @Test
+    fun `a mesma fala em outra peca do sotaque fica so no balao`() {
+        val tocador = TocadorDeTeste()
+        val reprodutor = ReprodutorAudioIndexado(fonte, tocador)
+
+        // A Torre de a1 é caipira como os peões de a2 e h2, que têm voz nos assets do app; ela não tem
+        reprodutor.tocar("caipira.recusa.001", peca("torre-a1")) shouldBe false
+
+        tocador.tocados shouldBe emptyList()
     }
 
     @Test
@@ -58,7 +76,7 @@ class ReprodutorAudioIndexadoTest {
         val tocador = TocadorDeTeste()
         val reprodutor = ReprodutorAudioIndexado(fonte, tocador)
 
-        reprodutor.tocar(ausente) shouldBe false
+        reprodutor.tocar(ausente, cavalo) shouldBe false
 
         tocador.tocados shouldBe emptyList()
     }
@@ -68,7 +86,7 @@ class ReprodutorAudioIndexadoTest {
         val tocador = TocadorDeTeste(consegue = false)
         val reprodutor = ReprodutorAudioIndexado(fonte, tocador)
 
-        reprodutor.tocar("gaucho.recusa.001") shouldBe false
+        reprodutor.tocar("gaucho.recusa.001", cavalo) shouldBe false
         reprodutor.parar()
 
         // Cada fala nova para a anterior antes de tocar
@@ -80,10 +98,10 @@ class ReprodutorAudioIndexadoTest {
         val reprodutor = ReprodutorAudioIndexado(fonte, TocadorAndroid(contexto))
 
         // Sem arquivo: nem abre. Com o exemplo (só cabeçalho, sem som): o tocador desiste sem erro
-        reprodutor.tocar(ausente) shouldBe false
-        reprodutor.tocar("gaucho.recusa.001")
+        reprodutor.tocar(ausente, cavalo) shouldBe false
+        reprodutor.tocar("gaucho.recusa.001", cavalo)
         reprodutor.parar()
         ReprodutorAudioIndexado(FonteDeAudioNosAssets(contexto.assets), TocadorAndroid(contexto))
-            .tocar("qualquer.coisa.001") shouldBe false
+            .tocar("qualquer.coisa.001", rei) shouldBe false
     }
 }

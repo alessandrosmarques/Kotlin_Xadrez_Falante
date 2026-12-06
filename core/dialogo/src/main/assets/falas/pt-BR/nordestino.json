@@ -44,6 +44,9 @@
     { "id": "nordestino.derrota.003", "situacao": "derrota", "texto": "Perdemos, mas a gente se levanta, meu rei." },
     { "id": "nordestino.empate.001", "situacao": "empate", "texto": "Empatou, cabra. Ninguém ganha a rapadura." },
     { "id": "nordestino.empate.002", "situacao": "empate", "texto": "Oxe, ficou elas por elas." },
-    { "id": "nordestino.empate.003", "situacao": "empate", "texto": "Empate, visse? Divide o cuscuz." }
+    { "id": "nordestino.empate.003", "situacao": "empate", "texto": "Empate, visse? Divide o cuscuz." },
+    { "id": "nordestino.lance.001", "situacao": "lance", "texto": "Eita, lá vou eu, meu rei!" },
+    { "id": "nordestino.lance.002", "situacao": "lance", "texto": "Arreda, que eu tô passando!" },
+    { "id": "nordestino.lance.003", "situacao": "lance", "texto": "Bora, cabra, que o caminho é longo!" }
   ]
 }

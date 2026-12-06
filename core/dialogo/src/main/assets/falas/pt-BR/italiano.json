@@ -44,6 +44,9 @@
     { "id": "italiano.derrota.003", "situacao": "derrota", "texto": "Perdemos, ma la vita continua, amici." },
     { "id": "italiano.empate.001", "situacao": "empate", "texto": "Pareggio! Ninguém ganha o tiramisù." },
     { "id": "italiano.empate.002", "situacao": "empate", "texto": "Empate, amico. Divide a pizza." },
-    { "id": "italiano.empate.003", "situacao": "empate", "texto": "Né vitória, né derrota. Così così." }
+    { "id": "italiano.empate.003", "situacao": "empate", "texto": "Né vitória, né derrota. Così così." },
+    { "id": "italiano.lance.001", "situacao": "lance", "texto": "Andiamo! Lá vou eu!" },
+    { "id": "italiano.lance.002", "situacao": "lance", "texto": "Avanti, amico!" },
+    { "id": "italiano.lance.003", "situacao": "lance", "texto": "Que passo bonito, mamma mia!" }
   ]
 }

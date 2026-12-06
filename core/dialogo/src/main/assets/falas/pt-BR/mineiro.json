@@ -44,6 +44,9 @@
     { "id": "mineiro.derrota.003", "situacao": "derrota", "texto": "Perdemos, mas o pão de queijo continua bom." },
     { "id": "mineiro.empate.001", "situacao": "empate", "texto": "Empatou, uai. Cada um pro seu canto." },
     { "id": "mineiro.empate.002", "situacao": "empate", "texto": "Nem ganha, nem perde, sô. Tá bão." },
-    { "id": "mineiro.empate.003", "situacao": "empate", "texto": "Empate é igual café sem açúcar, uai." }
+    { "id": "mineiro.empate.003", "situacao": "empate", "texto": "Empate é igual café sem açúcar, uai." },
+    { "id": "mineiro.lance.001", "situacao": "lance", "texto": "Uai, tô indo, sô." },
+    { "id": "mineiro.lance.002", "situacao": "lance", "texto": "Devagarinho que eu chego lá, uai." },
+    { "id": "mineiro.lance.003", "situacao": "lance", "texto": "Vou ali e já volto, sô." }
   ]
 }

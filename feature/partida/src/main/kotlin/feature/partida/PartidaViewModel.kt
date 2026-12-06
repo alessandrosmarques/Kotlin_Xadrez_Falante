@@ -155,6 +155,7 @@ class PartidaViewModel
                 reprodutor,
                 viewModelScope,
                 comPersonalidade = { personalidade.atual.lado(it) != null },
+                chanceDeComentarOLance = balanceamento.falas.chanceDeComentarOLance,
             ) {
                 publicar()
             }

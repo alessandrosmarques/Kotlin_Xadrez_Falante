@@ -21,6 +21,7 @@ import io.github.alessandrosmarques.xadrezbruxo.personalidade.confianca.Confianc
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.partida.ExercitoSalvo
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.sabedoria.XpDoExercito
+import io.github.alessandrosmarques.xadrezbruxo.regras.geracao.GeradorLegal
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Cor
 import io.github.alessandrosmarques.xadrezbruxo.testes.ExtensaoDispatcherPrincipal
 import io.kotest.matchers.shouldBe
@@ -30,8 +31,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 
 /** Um reprodutor que sempre consegue tocar, para ver o "Áudio das falas" decidir. */
-private object ReprodutorQueToca : ReprodutorDeFala {
-    override fun tocar(id: String): Boolean = true
+private class ReprodutorQueToca : ReprodutorDeFala {
+    override fun tocar(
+        id: String,
+        quem: IdPersonagem,
+    ): Boolean = true
 
     override fun parar() = Unit
 }
@@ -52,7 +56,10 @@ class PartidaViewModelConfiguracoesTest {
                 ExercitoSalvo(ConfiancaDoExercito(IdPersonagem.TODOS.associateWith { 0 }), XpDoExercito.novo())
         }
 
-    private fun novoViewModel(config: Configuracoes): PartidaViewModel =
+    private fun novoViewModel(
+        config: Configuracoes,
+        reprodutor: ReprodutorDeFala = ReprodutorQueToca(),
+    ): PartidaViewModel =
         PartidaViewModel(
             SavedStateHandle(mapOf(ARGUMENTO_NIVEL_IA to 1, ARGUMENTO_COR_DO_JOGADOR to EscolhaDeCor.BRANCAS.codigo)),
             repositorio,
@@ -63,7 +70,7 @@ class PartidaViewModelConfiguracoesTest {
             pedirDicaDeTeste(),
             catalogos,
             FalasDeTeste(),
-            ReprodutorQueToca,
+            reprodutor,
             ConfiguracoesEmMemoria(config.copy(guiaVisto = true)),
             ExercitoEmMemoria(),
         ).also { it.processar(PartidaIntent.Retomar) }

@@ -72,6 +72,8 @@ class SeletorDeFalasTest {
                 SituacaoDaFala.TATICA,
                 SituacaoDaFala.DICA,
                 SituacaoDaFala.RECLAMACAO,
+                // O comentário do lance calmo sai já na frequência normal (02/12/2026)
+                SituacaoDaFala.LANCE,
             )
         pouca.toSet() shouldBe setOf(SituacaoDaFala.RECUSA, SituacaoDaFala.ALERTA_AMEACA, SituacaoDaFala.TATICA)
     }

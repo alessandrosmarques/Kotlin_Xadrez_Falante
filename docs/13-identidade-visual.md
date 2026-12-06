@@ -17,7 +17,7 @@ A imagem [`visual/wireframe-tabuleiro.jpg`](visual/wireframe-tabuleiro.jpg) é a
 | `wireframe-exercito.html` / `.jpg` | Wireframe da **tela do exército com carrossel** (celular 1080×2400), aprovado em 01/12/2026. Ver "Tela do exército". |
 | `renderizar.ps1` | Gera o JPG a partir do HTML com o Chrome headless e `System.Drawing` (sem dependências). Aceita `-Html`, `-Jpg`, `-Largura` e `-Altura`. |
 | `comparacao-fontes.jpg` | Comparação das fontes candidatas (Patrick Hand, Kalam, Shantell Sans, Caveat). |
-| `icone/` | Ícone do app (peão bruxo, aprovado em 28/11/2026): `gerar_icone.py` gera os VectorDrawables do ícone adaptável e o `icone-play.svg` da ficha da Play. Ver "Ícone do app". |
+| `icone/` | Ícone do app (tabuleiro com o peão, aprovado em 05/12/2026; antes, o peão bruxo): `gerar_icone.py` gera os VectorDrawables do ícone adaptável e o `icone-play.svg` da ficha da Play. Ver "Ícone do app". |
 | `capturas/` | Capturas do app no emulador, usadas como evidência dos passos (ex.: `passo05-menu.png`). |
 | `rascunho-v1-glifos.jpg` | Primeiro rascunho (glifos Unicode, visual genérico). Rejeitado; mantido só como histórico. |
 | `rascunho-v2-retangular.jpg` | Segunda versão: mesmo estilo, mas com o tabuleiro alongado (parecia retangular). Substituída em 02/11/2026; mantida como histórico. |
@@ -207,10 +207,10 @@ O desenho de `visual/pecas.js` foi portado para `core/ui/src/main/kotlin/ui/peca
 - **Exceção aceita:** as casas do tabuleiro têm uns 40 dp num celular de 411 dp, abaixo dos 48 dp do Accessibility Scanner. Oito casas de 48 dp mais as margens não cabem na largura de um celular. O tabuleiro também aceita arrastar.
 
 ### Ícone do app
-Aprovado pelo responsável em 28/11/2026 (opção A de três): o **peão bruxo**, peão branco sorridente com os braços para cima e o chapéu da skin Bruxaria, sobre um canto de tabuleiro 2×2 nas cores das casas. Um personagem só lê melhor no tamanho da tela inicial, e o chapéu diz "bruxo".
-- **Ícone adaptável** (`minSdk` 26, sem PNG por densidade): `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` com `drawable/ic_launcher_fundo.xml`, `ic_launcher_frente.xml` e `ic_launcher_monocromatico.xml` (ícones temáticos do Android 13+: só traço e pupilas).
-- **Fonte única:** `docs/visual/icone/gerar_icone.py` (Python, biblioteca padrão), com as formas do `pecas.js` e o chapéu do `DesenhoPeca`. Mudou o peão ou o chapéu? Rode `python docsisual\icone\gerar_icone.py` e confira no emulador. Não edite os XML à mão.
-- **Enquadramento:** o rosto no centro e o topo do chapéu com folga, porque o launcher recorta além do miolo de 72 de 108; a base some no recorte redondo.
+**Atual: o tabuleiro com o peão**, aprovado pelo responsável em 05/12/2026 (opção B de quatro propostas com tabuleiro): um canto de tabuleiro 4×4 visto de cima, com o contorno de nanquim e a borda da frente espessa, nas cores das casas, e um peão branco sorridente de pé numa casa, sobre o papel. Diz "xadrez" de cara e mantém a ideia das peças com personalidade. O anterior, de 28/11/2026, era o peão bruxo (peão com o chapéu da skin Bruxaria sobre um canto de tabuleiro 2×2).
+- **Ícone adaptável** (`minSdk` 26, sem PNG por densidade): `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` com `drawable/ic_launcher_fundo.xml` (o papel), `ic_launcher_frente.xml` (tabuleiro e peão) e `ic_launcher_monocromatico.xml` (ícones temáticos do Android 13+: só o tabuleiro, com as casas escuras cheias e o contorno; o peão em cima das casas de uma cor só viraria um borrão).
+- **Fonte única:** `docs/visual/icone/gerar_icone.py` (Python, biblioteca padrão), com as formas do peão do `pecas.js`. Mudou o desenho? Rode `python docs\visual\icone\gerar_icone.py` e confira no emulador. Não edite os XML à mão.
+- **Enquadramento:** o tabuleiro tem os cantos a menos de 30 unidades do centro do quadro de 108, porque o launcher do Pixel recorta além do miolo de 72 (visto com o ícone anterior). No emulador, o ícone aparece inteiro no recorte redondo.
 - **Sombreado sem gradiente:** a cor clara inteira e a sombra num grupo recortado a 60 % da largura. Com gradiente (`<aapt:attr>`), o launcher do emulador deixou de desenhar o contorno.
 - **Play:** `docs/visual/icone/icone-play.svg` (512 px, quadro inteiro); o PNG da ficha sai dele no passo 60. Captura no launcher: `capturas/icone-launcher.png`.
 
