@@ -25,6 +25,8 @@ Toque numa peça para escolhê-la; as casas para onde ela pode ir aparecem marca
 
 Na primeira partida, as próprias peças se apresentam e explicam o básico. Dá para pular a apresentação.
 
+Com o jogo aberto, a tela do celular fica sempre acesa, para não apagar enquanto você pensa no lance. Saindo do jogo, ela volta a apagar normalmente.
+
 ## Confiança: por que a peça não quis ir
 A confiança de cada peça sobe e desce com o que acontece no tabuleiro, e fica guardada de uma partida para outra:
 - **sobe** quando ela faz um lance bom, quando você segue a dica dela e quando o exército vence (um pouco no empate);
