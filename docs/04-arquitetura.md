@@ -10,7 +10,7 @@
 ## Módulos Gradle
 
 ```
-:app                     ← Activity única, navegação (Navigation Compose), tema, Hilt
+:app                     ← Activity única (mantém a tela acesa com o jogo aberto), navegação (Navigation Compose), tema, Hilt
 ├── :feature:menu        ← menu inicial, nova partida, configurações, créditos
 ├── :feature:partida     ← tela do tabuleiro, balões de fala, resumo da partida
 ├── :feature:exercito    ← personagens, skins, renomear, reiniciar
