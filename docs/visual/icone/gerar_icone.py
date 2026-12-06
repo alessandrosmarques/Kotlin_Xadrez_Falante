@@ -1,8 +1,10 @@
-"""Gera o ícone do XadrezBruxo (o peão bruxo, opção A aprovada em 28/11/2026).
+"""Gera o ícone do XadrezBruxo: o tabuleiro com o peão (opção B, aprovada em 05/12/2026).
 
-Um só desenho vira o ícone adaptável do Android (fundo, frente e monocromático, em VectorDrawable)
-e o SVG de 512 px da ficha da Play. As formas são as do peão de `docs/visual/pecas.js` e o chapéu
-é o da skin Bruxaria (`DesenhoPeca.chapeu`, `:core:ui`); mudou lá, mude aqui e rode de novo:
+Até 05/12/2026 o ícone era o peão bruxo (opção A de 28/11/2026). Agora é um canto de tabuleiro 4×4
+visto de cima, com a borda da frente, e um peão simpático numa casa. Um só desenho vira o ícone
+adaptável do Android (fundo, frente e monocromático, em VectorDrawable) e o SVG de 512 px da ficha
+da Play. As formas do peão são as de `docs/visual/pecas.js` e as cores, as do wireframe; mudou lá,
+mude aqui e rode de novo:
 
     python docs/visual/icone/gerar_icone.py
 
@@ -18,15 +20,19 @@ SAIDA_DOCS = Path(__file__).resolve().parent
 TINTA = "#2A2420"
 CLARO = "#FBF8F1"
 BRANCA = ("#E3D3B8", "#C8B391")  # cel shading 60/40 das peças brancas (doc 13)
-OURO = "#D4A63A"
+PAPEL = "#EEEAE0"
 CASA_CLARA = "#F5F2EB"
 CASA_ESCURA = "#A8A49E"
+BORDA_DA_FRENTE = "#8C877F"
 
 # O ícone adaptável tem 108 unidades; o launcher mostra só o miolo de 72 e recorta (círculo,
-# gota...). O rosto fica no centro e o chapéu dentro do círculo (topo em y = 28, com folga, porque alguns launchers recortam além do miolo); a base
-# sobra para baixo e some no recorte redondo, que é o que menos importa para reconhecer o peão.
-POSICAO = (56.0, 92.0)
-ESCALA = 0.44
+# gota...), e alguns cortam um pouco além (visto no Pixel com o ícone anterior). O tabuleiro fica
+# com os cantos a menos de 30 unidades do centro, dentro do recorte redondo.
+TABULEIRO = (35.0, 33.0, 38.0)  # x, y do canto de cima à esquerda e o lado
+CASAS = 4
+# O peão fica de pé na terceira casa da terceira fileira, com a base na linha de baixo dela
+POSICAO = (35.0 + 38.0 / CASAS * 2.5, 33.0 + 38.0 * 0.74)
+ESCALA = 0.2
 
 
 def oval(cx, cy, rx, ry):
@@ -34,8 +40,27 @@ def oval(cx, cy, rx, ry):
     return f"M{cx - rx},{cy} a{rx},{ry} 0 1,0 {2 * rx},0 a{rx},{ry} 0 1,0 {-2 * rx},0Z"
 
 
+def retangulo(x, y, w, h):
+    return f"M{num(x)},{num(y)}h{num(w)}v{num(h)}h{num(-w)}z"
+
+
+def formas_do_tabuleiro():
+    """O tabuleiro 4×4, em coordenadas do ícone: as casas, a borda da frente e o contorno."""
+    x0, y0, lado = TABULEIRO
+    c = lado / CASAS
+    claras = " ".join(retangulo(x0 + j * c, y0 + i * c, c, c) for i in range(CASAS) for j in range(CASAS) if (i + j) % 2 == 0)
+    escuras = " ".join(retangulo(x0 + j * c, y0 + i * c, c, c) for i in range(CASAS) for j in range(CASAS) if (i + j) % 2 == 1)
+    return [
+        (claras, CASA_CLARA, None, 0),
+        (escuras, CASA_ESCURA, None, 0),
+        # A borda da frente, espessa, como no wireframe do tabuleiro
+        (retangulo(x0, y0 + lado, lado, lado * 0.07), BORDA_DA_FRENTE, TINTA, 1.6),
+        (retangulo(x0, y0, lado, lado), None, TINTA, 2),
+    ]
+
+
 def formas():
-    """As formas do peão bruxo, de trás para a frente: (caminho, preenchimento, traço, espessura).
+    """As formas do peão, de trás para a frente: (caminho, preenchimento, traço, espessura).
 
     Preenchimento `("corpo", x0, x1)` é o sombreado 60/40 da peça na largura [x0, x1].
     """
@@ -46,32 +71,21 @@ def formas():
     f.append(("M-28,-9 Q0,-3 28,-9", None, TINTA, 2))
     # Corpo
     f.append(("M-20,-18 Q-14,-42 -11,-54 L11,-54 Q14,-42 20,-18Z", corpo(-20, 20), TINTA, 3))
-    # Braços para cima (pose "acima": comemorando)
+    # Braços para baixo (pose "baixo" do pecas.js)
     for sx in (-1, 1):
-        f.append((f"M{sx * 16},-40 Q{sx * 28},-38 {sx * 34},-56", None, TINTA, 2.6))
-        f.append((oval(sx * 34, -56, 5, 5), CLARO, TINTA, 2.2))
+        f.append((f"M{sx * 16},-40 Q{sx * 28},-38 {sx * 31},-20", None, TINTA, 2.6))
+        f.append((oval(sx * 31, -20, 5, 5), CLARO, TINTA, 2.2))
     # Gola e cabeça
     f.append((oval(0, -56, 17, 5), corpo(-17, 17), TINTA, 3))
     f.append((oval(0, -79, 24, 24), corpo(-24, 24), TINTA, 3))
-    # Rosto simpático, olhando para cima e para a direita (olhar 0.3, -0.2)
+    # Rosto simpático, olhando para o lado (olhar -0.3, 0)
     for sx in (-1, 1):
         ex, y, r = sx * 9, -82, 7.5
-        px, py = ex + 0.3 * r * 0.42, y - 0.2 * r * 0.42
+        px, py = ex - 0.3 * r * 0.42, y
         f.append((oval(ex, y, r, r), CLARO, TINTA, 2.2))
         f.append((oval(px, py, r * 0.43, r * 0.43), TINTA, None, 0))
         f.append((oval(px - r * 0.15, py - r * 0.17, r * 0.13, r * 0.13), "#FFFFFF", None, 0))
     f.append(("M-8,-69 Q0,-61 8,-69", None, TINTA, 2.6))
-    # Chapéu de bruxo da skin Bruxaria: aba, cone com a ponta caída e faixa dourada
-    f.append((oval(0, -103, 29, 5), corpo(-29, 29), TINTA, 2.6))
-    f.append(
-        (
-            "M-15,-105 Q-8,-122 2,-136 Q9,-145 19,-137 Q10,-132 10,-118 L15,-105 Q0,-101 -15,-105Z",
-            corpo(-15, 19),
-            TINTA,
-            2.6,
-        )
-    )
-    f.append(("M-14,-108 Q0,-104 14,-108 L13,-113 Q0,-110 -13,-113Z", OURO, TINTA, 1.8))
     return f
 
 
@@ -90,16 +104,7 @@ def vetor(corpo_xml):
     )
 
 
-def caminho_xml(d, preenchimento, traco, espessura, monocromatico=False):
-    attrs = [f'android:pathData="{d}"']
-    if monocromatico:
-        # Ícone temático (Android 13+): o sistema pinta tudo de uma cor. Só o traço e as pupilas,
-        # que é o que lê como "peão com rosto"; preencher as formas apagaria o rosto.
-        if traco:
-            return path_xml(d, traco="#FFFFFFFF", espessura=espessura)
-        if preenchimento == TINTA:
-            return path_xml(d, preenchimento="#FFFFFFFF")
-        return ""
+def caminho_xml(d, preenchimento, traco, espessura):
     if isinstance(preenchimento, tuple):
         _, x0, x1 = preenchimento
         corte = x0 + (x1 - x0) * 0.6
@@ -132,21 +137,32 @@ def path_xml(d, preenchimento=None, traco=None, espessura=0, recuo=8):
 
 
 def frente(monocromatico=False):
+    """O tabuleiro e o peão. No monocromático (ícones temáticos do Android 13+), só o tabuleiro: o
+    peão em cima das casas pintadas de uma cor só viraria um borrão."""
+    tabuleiro = "".join(monocromatico_do_tabuleiro(*f) if monocromatico else caminho_xml(*f) for f in formas_do_tabuleiro())
+    if monocromatico:
+        return vetor(tabuleiro)
     x, y = POSICAO
-    corpo = "".join(caminho_xml(*forma, monocromatico=monocromatico) for forma in formas())
+    corpo = "".join(caminho_xml(*forma) for forma in formas())
     grupo = (
         f'    <group android:translateX="{num(x)}" android:translateY="{num(y)}"'
         f' android:scaleX="{num(ESCALA)}" android:scaleY="{num(ESCALA)}">\n{corpo}    </group>\n'
     )
-    return vetor(grupo)
+    return vetor(tabuleiro + grupo)
+
+
+def monocromatico_do_tabuleiro(d, preenchimento, traco, espessura):
+    """No ícone temático: as casas escuras cheias e os contornos; as claras ficam vazias."""
+    if preenchimento == CASA_ESCURA:
+        return path_xml(d, preenchimento="#FFFFFFFF")
+    if traco:
+        return path_xml(d, traco="#FFFFFFFF", espessura=espessura)
+    return ""
 
 
 def fundo():
-    # Um canto de tabuleiro 2×2, com as casas do wireframe
-    return vetor(
-        f'    <path android:pathData="M0,0h108v108h-108z" android:fillColor="{CASA_CLARA}" />\n'
-        f'    <path android:pathData="M0,0h54v54h-54z M54,54h54v54h-54z" android:fillColor="{CASA_ESCURA}" />\n'
-    )
+    # O papel do jogo, liso
+    return vetor(f'    <path android:pathData="M0,0h108v108h-108z" android:fillColor="{PAPEL}" />\n')
 
 
 def svg_play():
@@ -170,13 +186,19 @@ def svg_play():
             else ""
         )
         corpo.append(f'<path d="{d}" fill="{fill}"{traco_attr}/>')
+    tabuleiro = "".join(
+        f'<path d="{d}" fill="{p or "none"}"'
+        + (f' stroke="{tr}" stroke-width="{w}" stroke-linejoin="round"' if tr else "")
+        + "/>"
+        for d, p, tr, w in formas_do_tabuleiro()
+    )
     x, y = POSICAO
     # Na Play o ícone aparece inteiro: o miolo de 72 do quadro de 108 vira o quadro todo
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">'
         f"<defs>{''.join(defs)}</defs>"
-        f'<rect width="108" height="108" fill="{CASA_CLARA}"/>'
-        f'<path d="M0,0h54v54h-54z M54,54h54v54h-54z" fill="{CASA_ESCURA}"/>'
+        f'<rect width="108" height="108" fill="{PAPEL}"/>'
+        f"{tabuleiro}"
         f'<g transform="translate({x},{y}) scale({ESCALA})">{"".join(corpo)}</g></svg>\n'
     )
 
