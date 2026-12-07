@@ -17,7 +17,7 @@ Arquivos deste kit:
    .\gradlew.bat :app:assembleBenchmarkRelease
    & "$env:ANDROID_HOME\platform-tools\adb.exe" install -r app\build\outputs\apk\benchmarkRelease\app-benchmarkRelease.apk
    ```
-2. **Estado do app:** comece cada pessoa com o app limpo, para que ela veja a primeira partida guiada. Num celular, basta *Configurações do Android → Apps → XadrezBruxo → Armazenamento → Limpar dados*. No emulador:
+2. **Estado do app:** comece cada pessoa com o app limpo, para que ela veja a primeira partida guiada. Num celular, basta *Configurações do Android → Apps → Xadrez → Armazenamento → Limpar dados*. No emulador:
    ```powershell
    & "$env:ANDROID_HOME\platform-tools\adb.exe" shell pm clear io.github.alessandrosmarques.xadrezbruxo
    ```

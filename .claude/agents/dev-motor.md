@@ -1,6 +1,6 @@
 ---
 name: dev-motor
-description: Desenvolvedor nativo do XadrezBruxo: compilação do Stockfish com o NDK para as ABIs Android, cliente UCI via ProcessBuilder, níveis por ELO e cálculo de CPL. Use para third_party/stockfish e :core:motor.
+description: Desenvolvedor nativo do Xadrez: compilação do Stockfish com o NDK para as ABIs Android, cliente UCI via ProcessBuilder, níveis por ELO e cálculo de CPL. Use para third_party/stockfish e :core:motor.
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills: android-build-teste, regras-xadrez-bruxo
 ---

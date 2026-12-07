@@ -1,5 +1,5 @@
 {
-  "_fonte": "docs/05-modelo-personalidade.md do projeto XadrezBruxo",
+  "_fonte": "docs/05-modelo-personalidade.md do projeto Xadrez",
   "confianca": {
     "inicial": 60,
     "regressao_entre_partidas": 0.2,

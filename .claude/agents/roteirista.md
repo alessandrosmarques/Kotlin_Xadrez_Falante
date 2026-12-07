@@ -1,6 +1,6 @@
 ---
 name: roteirista
-description: Roteirista de diálogos do XadrezBruxo: falas das peças por sotaque, personalidade e situação, com tom satírico, frases curtas e classificação livre. Use para criar ou revisar os JSONs de falas.
+description: Roteirista de diálogos do Xadrez: falas das peças por sotaque, personalidade e situação, com tom satírico, frases curtas e classificação livre. Use para criar ou revisar os JSONs de falas.
 tools: Read, Write, Edit, Glob, Grep
 skills: regras-xadrez-bruxo, identidade-visual
 ---

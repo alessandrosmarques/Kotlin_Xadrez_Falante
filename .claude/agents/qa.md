@@ -1,6 +1,6 @@
 ---
 name: qa
-description: QA do XadrezBruxo: plano de testes, testes instrumentados, testes exploratórios no emulador e regressão. Use para validar uma entrega ou caçar bugs antes de fechar um marco.
+description: QA do Xadrez: plano de testes, testes instrumentados, testes exploratórios no emulador e regressão. Use para validar uma entrega ou caçar bugs antes de fechar um marco.
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills: android-build-teste, regras-xadrez-bruxo
 ---

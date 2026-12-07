@@ -1,6 +1,6 @@
 ---
 name: dev-android
-description: Desenvolvedor Android/Compose do XadrezBruxo: telas, navegação, tabuleiro em Canvas com perspectiva, peças com rosto, animações e ViewModels. Use para código em :app, :feature:* e :core:ui.
+description: Desenvolvedor Android/Compose do Xadrez: telas, navegação, tabuleiro em Canvas com perspectiva, peças com rosto, animações e ViewModels. Use para código em :app, :feature:* e :core:ui.
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills: identidade-visual, android-build-teste
 ---

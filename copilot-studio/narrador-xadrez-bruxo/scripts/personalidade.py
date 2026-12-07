@@ -1,4 +1,4 @@
-"""Modelo de personalidade do XadrezBruxo (docs/05-modelo-personalidade.md).
+"""Modelo de personalidade do Xadrez (docs/05-modelo-personalidade.md).
 
 Confiança, moral, reclamação/recusa, sabedoria e XP. Os números vêm de
 assets/balanceamento.json para que o ajuste não exija mudar código.

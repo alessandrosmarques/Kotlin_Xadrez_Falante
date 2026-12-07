@@ -1,4 +1,4 @@
-# CLAUDE.md — XadrezBruxo
+# CLAUDE.md — Xadrez
 
 Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **Fase atual: marco M6 (qualidade e lançamento; Etapa 7, passos 57–60) — Etapas 0–6 concluídas (testes com pessoas dos passos 43 e 52 feitos em 28/11/2026; capturas das skins aprovadas em 21/11/2026); o passo 56 trouxe as skins Clássica e Bruxaria (por peça ou para o exército inteiro, banco v7), nas cores padrão do jogo, com a arte em GPLv3 (Q2); o tabuleiro fica só no tema Papel; o passo 57 está concluído: acessibilidade (leitor de tela no tabuleiro, contraste AA, fonte grande, checagens ATF no emulador) e playtest com 5 pessoas em 01/12/2026 (kit e relatório em `docs/playtest/`), cujo ajuste foi chamar as peças pelo tipo; o passo 58 está concluído (R8, Baseline Profile, StrictMode e LeakCanary no debug; metas do doc 03 medidas no emulador e no moto g54, doc 09); o passo 59 está concluído (revisão final sem bloqueantes, regressão no emulador e [manual do jogador](docs/manual-do-jogador.md)); falta o passo 60 (publicação) (ver Andamento no plano)** ([docs/11-roadmap.md](docs/11-roadmap.md)).
 
@@ -30,7 +30,7 @@ Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **F
 - Mudou comportamento, configuração ou comando? Atualize o doc correspondente, o README e este arquivo.
 
 ## Repositório
-`github.com/alessandrosmarques/xadrezbruxo`, **privado até a v1**, branch `main`. Commits com o e-mail noreply do GitHub (configurado só neste repositório). Use PRs com o modelo de `.github/pull_request_template.md`. `agentes-xadrez/` fica fora do Git.
+`github.com/alessandrosmarques/Kotlin_Xadrez`, **privado até a v1**, branch `main`. Nome do jogo: **Xadrez** (07/12/2026; o repositório se chamava `xadrezbruxo`). O nome antigo continua no código e não deve ser trocado: `applicationId` e pacotes `io.github.alessandrosmarques.xadrezbruxo` (mudar vira outro app e perde os dados), classes `XadrezBruxo*`, `rootProject.name` e ids das skills. Commits com o e-mail noreply do GitHub (configurado só neste repositório). Use PRs com o modelo de `.github/pull_request_template.md`. `agentes-xadrez/` fica fora do Git.
 
 ## Comandos
 Projeto Gradle multi-módulo criado no passo 4 (Gradle 9.8.2, AGP 9.5, Kotlin 2.4, versões em `gradle/libs.versions.toml`, convenções em `build-logic/`). Verificação completa:

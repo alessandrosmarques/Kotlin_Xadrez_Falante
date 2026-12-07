@@ -1,9 +1,9 @@
 ---
 name: regras-xadrez-bruxo
-description: Referência do domínio do XadrezBruxo — regras FIDE intocáveis, confiança, moral, recusa, sabedoria e XP das peças. Use antes de mexer em :core:regras, :core:personalidade, :core:motor (dicas/CPL), falas ou balanceamento, e ao revisar código dessas áreas.
+description: Referência do domínio do Xadrez — regras FIDE intocáveis, confiança, moral, recusa, sabedoria e XP das peças. Use antes de mexer em :core:regras, :core:personalidade, :core:motor (dicas/CPL), falas ou balanceamento, e ao revisar código dessas áreas.
 ---
 
-# Domínio do XadrezBruxo
+# Domínio do Xadrez
 
 Fonte da verdade: `docs/05-modelo-personalidade.md` (números) e ADRs 003, 004 e 006. Se este resumo divergir do doc, **o doc vence** — e corrija este arquivo.
 

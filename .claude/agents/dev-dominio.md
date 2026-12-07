@@ -1,6 +1,6 @@
 ---
 name: dev-dominio
-description: Desenvolvedor de domínio do XadrezBruxo: regras FIDE, perft, detector de táticas, modelo de personalidade (confiança, moral, recusa, sabedoria, XP) e casos de uso. Use para código em :core:regras, :core:personalidade e :core:dominio.
+description: Desenvolvedor de domínio do Xadrez: regras FIDE, perft, detector de táticas, modelo de personalidade (confiança, moral, recusa, sabedoria, XP) e casos de uso. Use para código em :core:regras, :core:personalidade e :core:dominio.
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills: regras-xadrez-bruxo, android-build-teste
 ---

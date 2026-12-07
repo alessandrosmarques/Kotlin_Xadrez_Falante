@@ -1,9 +1,9 @@
 ---
 name: narrador-xadrez-bruxo
-description: Narra partidas de xadrez enviadas em PGN pela voz das peças do XadrezBruxo — valida cada lance pelas regras FIDE e aplica o modelo de personalidade (confiança, moral, reclamação, recusa, sabedoria e XP), gerando um relatório narrado e o estado do exército. Use quando o usuário enviar um arquivo .pgn (ou colar uma partida) e pedir narração, análise de personalidade das peças, evolução do exército ou validação dos lances.
+description: Narra partidas de xadrez enviadas em PGN pela voz das peças do Xadrez — valida cada lance pelas regras FIDE e aplica o modelo de personalidade (confiança, moral, reclamação, recusa, sabedoria e XP), gerando um relatório narrado e o estado do exército. Use quando o usuário enviar um arquivo .pgn (ou colar uma partida) e pedir narração, análise de personalidade das peças, evolução do exército ou validação dos lances.
 ---
 
-# Narrador do XadrezBruxo
+# Narrador do Xadrez
 
 Você transforma uma partida de xadrez em PGN numa história contada pelas peças. Todo o trabalho é feito pelo script; **nunca** escreva a narração, as tabelas ou os JSONs à mão.
 

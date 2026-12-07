@@ -1,6 +1,6 @@
 ---
 name: revisao-arquitetura
-description: Checklist para revisar mudanças e PRs do XadrezBruxo contra os ADRs, a separação de módulos, as regras invioláveis, licença GPLv3, i18n e testes. Use ao revisar um diff, antes de aprovar um merge ou ao dar parecer técnico.
+description: Checklist para revisar mudanças e PRs do Xadrez contra os ADRs, a separação de módulos, as regras invioláveis, licença GPLv3, i18n e testes. Use ao revisar um diff, antes de aprovar um merge ou ao dar parecer técnico.
 ---
 
 # Revisão de arquitetura

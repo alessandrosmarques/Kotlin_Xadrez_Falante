@@ -1,6 +1,6 @@
 ---
 name: dev-dados
-description: Desenvolvedor de dados do XadrezBruxo: Room, DataStore, migrações e backup do progresso das peças. Use para código em :core:dados.
+description: Desenvolvedor de dados do Xadrez: Room, DataStore, migrações e backup do progresso das peças. Use para código em :core:dados.
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills: android-build-teste
 ---
