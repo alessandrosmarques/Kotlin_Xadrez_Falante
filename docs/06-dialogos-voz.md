@@ -82,7 +82,7 @@ Situações: `dica`, `recusa`, `reclamacao`, `captura_feita`, `capturado`, `aler
 - **Frequência:** tem a prioridade da reclamação: aparece em "Normal" e "Muito", não em "Pouco".
 
 ### Banco pt-BR (passo 47)
-- **Tamanho.** Um arquivo por sotaque do catálogo (`carioca`, `nordestino`, `gaucho`, `mineiro`, `caipira`, `italiano`, `ingles`), com 44 falas cada, 308 no total (eram 41 e 287 até 02/12/2026, quando entraram as 3 falas de `lance` por sotaque). São 3 por situação e mais 2 do temperamento de algum personagem daquele sotaque: uma dica e uma recusa. O teste do banco exige um arquivo por sotaque ativo.
+- **Tamanho.** Um arquivo por sotaque do catálogo (`carioca`, `nordestino`, `gaucho`, `mineiro`, `caipira`, `italiano`, `ingles`), com 44 falas cada, 308 no total (eram 41 e 287 até 02/12/2026, quando entraram as 3 falas de `lance` por sotaque). São 3 por situação e mais 2 do temperamento de algum personagem daquele sotaque: uma dica e uma recusa. O teste do banco exige um arquivo por sotaque ativo. **Desde 06/12/2026, o `arcaico.json`** (português culto e arcaico, sem gírias, de Rei, Dama, Torres, Bispos e Cavalos) tem 98 falas: 3 gerais por situação e, para cada um dos 8 temperamentos dos nobres, uma fala própria em dica, recusa, reclamação, captura, capturado (alerta, no Rei), xeque e lance. Banco total: 406. A promoção do arcaico existe só porque toda situação precisa de 3 falas: nobre não promove.
 - **Tom.** Satírico e carinhoso:
   - o sotaque aparece no vocabulário ("bah", "uai", "oxente", "mermão", "cumpadi", "mamma mia", "my dear");
   - não há palavrão, nem disfarçado;
@@ -150,26 +150,43 @@ A escolha segue a configuração "Áudio das falas" (DataStore, desligada por pa
 - **Configuração (passo 55):** "Áudio das falas", desligado por padrão, nas configurações do jogador. Os balões só pedem o áudio quando ela está ligada. A frequência das falas (pouca, normal ou muita) também fica nas configurações.
 - **Para ganhar voz:** basta pôr os `.ogg` em `core/dialogo/src/main/assets/audio/pt-BR/<peça>/`, com o id da fala no nome. O `.ogg` não é comprimido no APK, por isso o `openFd` funciona.
 - **Vozes dos peões (pedidos do responsável):** o Peão de a2 em 02/12/2026 e os outros 7 em 03/12/2026. A vida deles no jogo vem só da fala (sem efeitos sonoros: os de mover e de captura foram tirados a pedido do responsável). As outras peças seguem só com o balão.
-  - **Voz:** todos com a **Microsoft Daniel** do Windows (pt-BR, sem os sotaques), com tom e ritmo do temperamento pelo `<prosody>` do SSML, para soarem diferentes:
+  - **Voz (06/12/2026, escolha do responsável ouvindo amostras):** vozes neurais locais, mais naturais que a Microsoft Daniel do Windows, usada de 02 a 06/12/2026 e achada robótica. Cada peão tem a sua, no ritmo do temperamento (o tom não muda: as vozes já são diferentes, e mexer no tom as robotiza):
 
-    | Peão | Sotaque | Temperamento | Tom | Ritmo |
+    | Peão | Sotaque | Temperamento | Motor e voz | Ritmo |
     |---|---|---|---|---|
-    | a2 | caipira | otimista | +0 % | +0 % |
-    | b2 | carioca | agitado | +8 % | +20 % |
-    | c2 | italiano | dramático | +12 % | +5 % |
-    | d2 | gaúcho | valente | −10 % | +0 % |
-    | e2 | mineiro | medroso | +15 % | +10 % |
-    | f2 | nordestino | esperto e piadista | +5 % | +10 % |
-    | g2 | inglês | formal | −5 % | −10 % |
-    | h2 | caipira | preguiçoso | −12 % | −20 % |
+    | a2 | caipira | otimista | Kokoro `pm_alex` | +0 % |
+    | b2 | carioca | agitado | Kokoro `pm_alex` | +20 % |
+    | c2 | italiano | dramático | Kokoro `pf_dora` | +5 % |
+    | d2 | gaúcho | valente | Kokoro `pm_santa` | +0 % |
+    | e2 | mineiro | medroso | Kokoro `pm_santa` | +10 % |
+    | f2 | nordestino | esperto e piadista | Piper `cadu` | +10 % |
+    | g2 | inglês | formal | Piper `cadu` | −10 % |
+    | h2 | caipira | preguiçoso | Piper `faber` | −20 % |
 
-  - **Arquivos:** cada peão tem as falas que pode dizer (as gerais do sotaque e as do temperamento dele, de 42 a 44), em Vorbis mono a 22 kHz: 344 arquivos, cerca de 5,5 MB (o AAB foi de 6,1 para 11,4 MB). Os trechos em inglês e italiano das falas saem com a pronúncia da voz brasileira.
-  - **Como gerar de novo** (ffmpeg: `winget install Gyan.FFmpeg`, só no computador, fora do app e do repositório):
+  - **Vozes dos nobres (06/12/2026):** com o sotaque `arcaico`, as outras 8 peças também ganharam voz, escolhida pelo responsável ouvindo amostras das falas arcaicas:
+
+    | Peça | Temperamento | Motor e voz | Ritmo |
+    |---|---|---|---|
+    | Rei e1 | nervoso e cauteloso | Piper `cadu` | +5 % |
+    | Dama d1 | confiante e mandona | Kokoro `pf_dora` | +0 % |
+    | Torre a1 | tranquila e leal | Kokoro `pm_santa` | −10 % |
+    | Torre h1 | protetora e brincalhona | Kokoro `pm_santa` | +5 % |
+    | Bispo c1 | sábio e sonolento | Piper `cadu` | −15 % |
+    | Bispo f1 | educado e irônico | Piper `cadu` | −5 % |
+    | Cavalo b1 | aventureiro | Piper `cadu` | +15 % |
+    | Cavalo g1 | orgulhoso e desconfiado | Piper `cadu` | −5 % |
+
+    Cada nobre tem 46 falas com voz: as do arcaico que ele pode dizer, menos a promoção, que só peão faz.
+
+  - **Licenças:** Kokoro v1.0 (modelo e vozes, Apache 2.0); Piper (MIT) com as vozes `cadu` e `faber`, treinadas com dados CC0. O espeak-ng (GPLv3), que os dois usam para a pronúncia, só roda no computador. Só os `.ogg` gerados vão para o app; os créditos citam as vozes. Descartada nas amostras: a `edresson` do Piper, que perde a nasal ("não" sai sem o "ão").
+  - **Arquivos:** cada peão tem as falas que pode dizer (as gerais do sotaque e as do temperamento dele, de 42 a 44), em Vorbis mono a 22 kHz: 344 arquivos; com os 368 dos nobres, 712 arquivos, cerca de 14 MB. Os trechos em inglês e italiano das falas saem com a pronúncia brasileira.
+  - **Como gerar de novo** (Python 3.11 e ffmpeg, `winget install Gyan.FFmpeg`; o ambiente fica em `%LOCALAPPDATA%­rezbruxo-voz`, ~600 MB, fora do repositório, com versões fixas e os modelos conferidos por SHA-256):
     ```powershell
-    .\ferramentas\voz\gerar-vozes-dos-peoes.ps1                       # os 8, pela tabela do roteiro
-    .\ferramentas\voz\gerar-voz.ps1 -Peca peao-b2 -Sotaque carioca -Temperamento agitado -Tom "+8%" -Ritmo "+20%"
+    .\ferramentas\voz\preparar-vozes-neurais.ps1                     # uma vez: Python isolado, Piper, Kokoro e modelos
+    .\ferramentas\voz\gerar-vozes-dos-peoes.ps1                      # as 16, pela tabela de gerar_vozes_neurais.py
+    .\ferramentas\voz\gerar-vozes-dos-peoes.ps1 -Somente peao-b2,rei-e1   # só algumas
     ```
-  - **Pendente antes do passo 60:** conferir se a licença das vozes do Windows permite distribuir o áudio gerado num app publicado; se não, gravar as vozes ou trocar por outra com licença livre.
+    Trocar a voz de uma peça é mudar a linha dela em `PECAS` (`gerar_vozes_neurais.py`) e gerar de novo. A voz do Windows ainda pode ser usada peça a peça por `gerar-voz.ps1`.
   - **Conferido no emulador:** com o áudio ligado, o tocador do app abriu e pediu o foco de áudio (logcat); ouvir fica com o responsável.
 
 ### TTS (Android `TextToSpeech`) — depois da v1

@@ -64,7 +64,7 @@ class ExercitoViewModelTest {
             estado.historico.partidas shouldBe 6
             val galopante = estado.fichas.single { it.id == cavalo }
             galopante.nome shouldBe "Cavalo"
-            galopante.sotaque shouldBe "Gaúcho"
+            galopante.sotaque shouldBe "Arcaico"
             galopante.nivel shouldBe 3
             galopante.xpDoProximo shouldBe 700
             galopante.confianca shouldBe 80

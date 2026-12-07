@@ -257,7 +257,7 @@ class PartidaViewModelPersonalidadeTest {
                 .shouldNotBeNull()
         painel.nome shouldBe "Cavalo"
         painel.codigo shouldBe "cavalo-g1"
-        painel.sotaque shouldBe "Gaúcho"
+        painel.sotaque shouldBe "Arcaico"
         // ce = 0,8 × 20 + 0,2 × 75,5 = 31,1: desconfiado, nível 2 (140 XP), rumo aos 300
         painel.confianca shouldBe 31
         painel.humor shouldBe Humor.DESCONFIADO

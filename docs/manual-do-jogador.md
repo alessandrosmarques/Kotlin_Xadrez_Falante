@@ -61,7 +61,7 @@ O histórico de partidas, com o resultado. **Compartilhar PGN** envia uma partid
 ## Configurações
 - **Balões de fala:** desligado, as falas não aparecem na tela; com o **Áudio das falas** ligado, as peças com voz ainda falam. Recusas e dicas continuam aparecendo sob o tabuleiro.
 - **Quanto as peças falam:** Pouco (só recusas, alertas e táticas), Normal (também dicas, reclamações e comentários dos lances) ou Muito (também capturas, xeques, promoções e o fim da partida).
-- **Áudio das falas:** toca a voz das peças que têm áudio gravado (por enquanto, os 8 peões), com ou sem os balões de fala.
+- **Áudio das falas:** toca a voz das peças (todas têm voz), com ou sem os balões de fala.
 - **Peças podem recusar**, **Girar o tabuleiro a cada lance** e **Reduzir animações** (sem deslize, queda nem pulinho das peças).
 - **Créditos e licenças.**
 

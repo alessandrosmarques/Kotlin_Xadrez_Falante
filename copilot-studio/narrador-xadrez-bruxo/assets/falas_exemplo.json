@@ -1,5 +1,5 @@
 {
-  "_nota": "Banco de falas de exemplo no formato do docs/06-dialogos-voz.md. Variáveis: {peca} {destino} {alvo} {atacante} {tatica} {nova_peca} {nivel}.",
+  "_nota": "Banco de falas de exemplo no formato do docs/06-dialogos-voz.md. Variáveis: {peca} {destino} {alvo} {atacante} {tatica} {nova_peca} {nivel}. O arcaico é das peças que não são peões (desde 06/12/2026).",
   "carioca": {
     "reclamacao": ["Tá maluco? Vou, mas sob protesto, hein!", "Ih, lá vem... tá bom, partiu {destino}."],
     "recusa": ["Nem a pau! Da última vez tu me deixou na mão.", "Comigo não, parceiro. Escolhe outro aí."],
@@ -90,5 +90,18 @@
     "subiu_nivel": ["Agora sou {nivel}, splendid!", "Subi para {nivel}!"],
     "erro": ["Oh dear, que lance ruim.", "Rather unfortunate..."],
     "excelente": ["Brilliant!", "Splendid move!"]
+  },
+  "arcaico": {
+    "reclamacao": ["Obedeço, ainda que a contragosto.", "Seja feita a vossa vontade... embora me pese."],
+    "recusa": ["Perdoe-me, senhor, mas a tal empresa não me presto.", "Não irei. Tal ordem fere o bom juízo."],
+    "captura_feita": ["Eis que tomei {alvo}! Justiça seja feita.", "Mais um inimigo vencido em nome do reino."],
+    "capturado": ["Caio em combate, mas caio com honra.", "Ai de mim! Fui vencido por {atacante}."],
+    "alerta_ameaca": ["Acautelai-vos! {atacante} cobiça {alvo}.", "Alerta, senhor! O perigo se avizinha."],
+    "tatica": ["Atentai, senhor: eis {tatica}.", "Vejo ardil no tabuleiro: {tatica}."],
+    "xeque": ["Xeque! Rendei-vos, majestade inimiga.", "Xeque ao rei! Que trema o adversário."],
+    "promocao": ["Eis que ascendo a {nova_peca}! Glória ao reino!", "Fui elevado em dignidade. Servirei melhor."],
+    "subiu_nivel": ["Alcancei o grau {nivel}. O saber me engrandece.", "Muito aprendi nesta jornada."],
+    "erro": ["Que desatino de lance, senhor!", "Tal jogada não honra o reino."],
+    "excelente": ["Lance digno de um mestre!", "Admirável jogada, Vossa Mercê!"]
   }
 }

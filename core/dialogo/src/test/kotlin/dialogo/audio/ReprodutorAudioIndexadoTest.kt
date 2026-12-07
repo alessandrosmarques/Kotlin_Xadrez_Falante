@@ -65,7 +65,7 @@ class ReprodutorAudioIndexadoTest {
         val tocador = TocadorDeTeste()
         val reprodutor = ReprodutorAudioIndexado(fonte, tocador)
 
-        // A Torre de a1 é caipira como os peões de a2 e h2, que têm voz nos assets do app; ela não tem
+        // A fala caipira tem voz nos peões de a2 e h2; a Torre de a1 (arcaica desde 06/12/2026) não tem esse áudio
         reprodutor.tocar("caipira.recusa.001", peca("torre-a1")) shouldBe false
 
         tocador.tocados shouldBe emptyList()
