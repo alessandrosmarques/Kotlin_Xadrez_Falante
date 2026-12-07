@@ -1,6 +1,6 @@
 ---
 name: arquiteto
-description: Guardião dos ADRs e da separação de módulos do XadrezBruxo. Use para revisar diffs e PRs, quebrar um marco em tarefas ou avaliar se uma mudança precisa de ADR novo.
+description: Guardião dos ADRs e da separação de módulos do Xadrez. Use para revisar diffs e PRs, quebrar um marco em tarefas ou avaliar se uma mudança precisa de ADR novo.
 tools: Read, Grep, Glob, Bash
 skills: revisao-arquitetura, regras-xadrez-bruxo
 ---

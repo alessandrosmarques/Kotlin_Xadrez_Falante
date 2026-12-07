@@ -1,6 +1,6 @@
 ---
 name: android-build-teste
-description: Comandos PowerShell para compilar, testar, analisar e instalar o XadrezBruxo (Gradle, emulador, adb, Stockfish/NDK) e para diagnosticar o ambiente. Use ao rodar build, testes, lint, instalar no emulador ou quando o build falhar.
+description: Comandos PowerShell para compilar, testar, analisar e instalar o Xadrez (Gradle, emulador, adb, Stockfish/NDK) e para diagnosticar o ambiente. Use ao rodar build, testes, lint, instalar no emulador ou quando o build falhar.
 ---
 
 # Build e teste (Windows, PowerShell)

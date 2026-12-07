@@ -1,6 +1,6 @@
 ---
 name: devops
-description: DevOps do XadrezBruxo: workflows do GitHub Actions, cache Gradle, assinatura, versão e releases. Use para criar ou corrigir CI e preparar publicação.
+description: DevOps do Xadrez: workflows do GitHub Actions, cache Gradle, assinatura, versão e releases. Use para criar ou corrigir CI e preparar publicação.
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills: android-build-teste
 ---

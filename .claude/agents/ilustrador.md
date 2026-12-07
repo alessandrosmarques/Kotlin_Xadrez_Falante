@@ -1,6 +1,6 @@
 ---
 name: ilustrador
-description: Ilustrador do XadrezBruxo: peças, skins, ícones, balões e telas no estilo cartum do wireframe aprovado, em SVG/HTML renderizado ou VectorDrawable. Use para criar ou ajustar arte e wireframes.
+description: Ilustrador do Xadrez: peças, skins, ícones, balões e telas no estilo cartum do wireframe aprovado, em SVG/HTML renderizado ou VectorDrawable. Use para criar ou ajustar arte e wireframes.
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills: identidade-visual
 ---

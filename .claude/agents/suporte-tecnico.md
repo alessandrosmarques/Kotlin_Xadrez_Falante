@@ -1,6 +1,6 @@
 ---
 name: suporte-tecnico
-description: Suporte técnico do XadrezBruxo: diagnóstico de problemas de ambiente (JDK, SDK, NDK, CMake, emulador, Gradle). Use quando o build ou o emulador falhar por causa da máquina.
+description: Suporte técnico do Xadrez: diagnóstico de problemas de ambiente (JDK, SDK, NDK, CMake, emulador, Gradle). Use quando o build ou o emulador falhar por causa da máquina.
 tools: Read, Glob, Grep, Bash
 skills: android-build-teste
 ---

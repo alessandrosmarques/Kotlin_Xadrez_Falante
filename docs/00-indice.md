@@ -1,4 +1,4 @@
-# XadrezBruxo — Índice da documentação técnica
+# Xadrez — Índice da documentação técnica
 
 Versão 0.1 — 27/10/2026 — fase de levantamento de requisitos.
 

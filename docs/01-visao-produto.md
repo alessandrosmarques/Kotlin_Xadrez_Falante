@@ -1,7 +1,7 @@
 # 01 — Visão do produto
 
 ## Resumo
-**XadrezBruxo** é um jogo de xadrez para Android em que as peças são personagens vivos. As regras do tabuleiro são as oficiais da FIDE, sem nenhuma alteração; a novidade está nas peças: elas falam com o jogador, dão dicas, têm sotaques, confiam ou desconfiam de quem as comanda e ficam mais sábias a cada partida.
+**Xadrez** é um jogo de xadrez para Android em que as peças são personagens vivos. As regras do tabuleiro são as oficiais da FIDE, sem nenhuma alteração; a novidade está nas peças: elas falam com o jogador, dão dicas, têm sotaques, confiam ou desconfiam de quem as comanda e ficam mais sábias a cada partida.
 
 ## Proposta de valor
 - Xadrez de verdade (serve para aprender e treinar), com uma camada de personalidade que dá consequência emocional a cada lance.

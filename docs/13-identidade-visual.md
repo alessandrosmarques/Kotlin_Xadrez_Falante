@@ -107,7 +107,7 @@ Vídeo curto "A peça mais importante é a mais inútil" (YouTube Shorts, canal 
 ### O que o vídeo faz (visual)
 - Cartum desenhado à mão: contorno de nanquim escuro, levemente tremido.
 - Fundo de papel creme texturizado; paleta quase monocromática.
-- Tabuleiro cinza e off-white em perspectiva, sem moldura. No XadrezBruxo trocamos essa perspectiva pela vista de cima, por causa do modo de 2 jogadores.
+- Tabuleiro cinza e off-white em perspectiva, sem moldura. No Xadrez trocamos essa perspectiva pela vista de cima, por causa do modo de 2 jogadores.
 - Peças bege (as escuras, cinza-chumbo) com sombra chapada de um lado.
 - Rostos muito expressivos: olhos grandes e saltados, sobrancelhas fortes, bocas exageradas; mãos brancas tipo luva; rei com bigode e barba brancos.
 - Textos na tela curtos, em letras de forma azuis, acompanhando a fala.

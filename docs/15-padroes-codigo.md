@@ -1,6 +1,6 @@
 # 15 — Padrões de código
 
-Versão 0.1 — 04/11/2026. Vale para todo código Kotlin do XadrezBruxo. As ferramentas verificam o que for automatizável: ktlint (formatação), detekt (complexidade, nomes, KDoc) e Android Lint (i18n, segurança). O resto é checado na revisão (skill `revisao-arquitetura`).
+Versão 0.1 — 04/11/2026. Vale para todo código Kotlin do Xadrez. As ferramentas verificam o que for automatizável: ktlint (formatação), detekt (complexidade, nomes, KDoc) e Android Lint (i18n, segurança). O resto é checado na revisão (skill `revisao-arquitetura`).
 
 Arquivo de exemplo que segue todas as regras: [`docs/exemplos/ExemploPadrao.kt`](exemplos/ExemploPadrao.kt).
 

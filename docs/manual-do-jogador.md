@@ -1,6 +1,6 @@
 # Manual do jogador
 
-XadrezBruxo é xadrez de verdade, com as regras oficiais (FIDE), mas as suas peças têm opinião. Cada uma se chama pelo próprio tipo (Rei, Dama, Torre, Bispo, Cavalo, Peão), tem sotaque e temperamento, lembra como foi tratada e pode até se recusar a ir aonde você mandar. Este manual explica as telas e o que muda em relação ao xadrez comum.
+Xadrez é xadrez de verdade, com as regras oficiais (FIDE), mas as suas peças têm opinião. Cada uma se chama pelo próprio tipo (Rei, Dama, Torre, Bispo, Cavalo, Peão), tem sotaque e temperamento, lembra como foi tratada e pode até se recusar a ir aonde você mandar. Este manual explica as telas e o que muda em relação ao xadrez comum.
 
 O jogo funciona sem internet, não tem anúncios e não coleta dados.
 
@@ -71,4 +71,4 @@ O histórico de partidas, com o resultado. **Compartilhar PGN** envia uma partid
 - **Reduzir animações** tira os movimentos das peças.
 
 ## Licença
-XadrezBruxo é software livre, sob a GNU GPL versão 3. O motor de xadrez é o Stockfish 15.1, também GPLv3. Código-fonte: github.com/alessandrosmarques/xadrezbruxo.
+Xadrez é software livre, sob a GNU GPL versão 3. O motor de xadrez é o Stockfish 15.1, também GPLv3. Código-fonte: github.com/alessandrosmarques/Kotlin_Xadrez.

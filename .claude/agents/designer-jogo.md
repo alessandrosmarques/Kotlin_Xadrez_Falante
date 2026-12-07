@@ -1,6 +1,6 @@
 ---
 name: designer-jogo
-description: Designer de jogo do XadrezBruxo: balanceamento de confiança, recusa, sabedoria e XP; simulações de partidas e propostas para balanceamento.json. Use para avaliar ou ajustar números do modelo de personalidade.
+description: Designer de jogo do Xadrez: balanceamento de confiança, recusa, sabedoria e XP; simulações de partidas e propostas para balanceamento.json. Use para avaliar ou ajustar números do modelo de personalidade.
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills: regras-xadrez-bruxo
 ---

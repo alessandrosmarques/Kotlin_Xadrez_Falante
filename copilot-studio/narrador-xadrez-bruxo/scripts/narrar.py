@@ -1,4 +1,4 @@
-"""Narra partidas PGN pela voz das peças do XadrezBruxo.
+"""Narra partidas PGN pela voz das peças do Xadrez.
 
 Valida cada lance pelas regras FIDE (xadrez.py), aplica o modelo de
 personalidade (personalidade.py) e gera:
@@ -255,7 +255,7 @@ def resumo(estado, bal) -> list[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Narra partidas PGN com as peças do XadrezBruxo.")
+    ap = argparse.ArgumentParser(description="Narra partidas PGN com as peças do Xadrez.")
     ap.add_argument("pgn", type=Path)
     ap.add_argument("--saida", type=Path, default=Path("."))
     ap.add_argument("--exercito-brancas", type=Path)
@@ -274,7 +274,7 @@ def main() -> int:
         if arq:
             exercitos[lado] = json.loads(arq.read_text(encoding="utf-8"))
 
-    rel = ["# XadrezBruxo — relatório narrado", "",
+    rel = ["# Xadrez — relatório narrado", "",
            "_Qualidade dos lances estimada por material (sem motor); no app ela vem do Stockfish._"]
     for i, partida in enumerate(partidas, 1):
         cab = partida["cabecalhos"]

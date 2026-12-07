@@ -1,6 +1,6 @@
 ---
 name: identidade-visual
-description: Guia visual do XadrezBruxo — wireframe aprovado, paleta, traço de cartum à mão, perspectiva do tabuleiro quadrado e personalidade no rosto de cada peça. Use antes de desenhar telas, peças, ícones, balões ou animações (Compose/Canvas, VectorDrawable, SVG) e ao revisar se algo visual segue o wireframe.
+description: Guia visual do Xadrez — wireframe aprovado, paleta, traço de cartum à mão, perspectiva do tabuleiro quadrado e personalidade no rosto de cada peça. Use antes de desenhar telas, peças, ícones, balões ou animações (Compose/Canvas, VectorDrawable, SVG) e ao revisar se algo visual segue o wireframe.
 ---
 
 # Identidade visual

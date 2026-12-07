@@ -2,7 +2,7 @@
 
 ## Licença: GPLv3
 O Stockfish é GPLv3; distribuí-lo dentro do app faz do app inteiro uma obra derivada. Obrigações:
-- Todo o código do XadrezBruxo sob GPLv3 (`LICENSE` na raiz, cabeçalho SPDX `GPL-3.0-or-later` nos fontes).
+- Todo o código do Xadrez sob GPLv3 (`LICENSE` na raiz, cabeçalho SPDX `GPL-3.0-or-later` nos fontes).
 - Repositório público no GitHub com o código-fonte correspondente a **cada** versão publicada (tag + release com o código).
 - Tela de créditos (RF-46) com: aviso de licença, link do código-fonte, créditos e licença do Stockfish e das demais dependências.
 - Dependências precisam ser compatíveis com GPLv3 (Apache-2.0, MIT, BSD servem). A Play Store aceita apps GPLv3.
@@ -21,4 +21,4 @@ O Stockfish é GPLv3; distribuí-lo dentro do app faz do app inteiro uma obra de
 - Faixas: teste interno → teste fechado (exigido para contas pessoais novas: grupo de testadores por um período mínimo) → produção.
 
 ## Nome e marca
-Verificar disponibilidade de “XadrezBruxo” na Play e registro no INPI antes do lançamento. *Application ID* proposto: `br.xadrezbruxo.app` (confirmar domínio/identificador do responsável — **imutável depois da publicação**).
+Verificar disponibilidade de “Xadrez” na Play e registro no INPI antes do lançamento. *Application ID* proposto: `br.xadrezbruxo.app` (confirmar domínio/identificador do responsável — **imutável depois da publicação**).

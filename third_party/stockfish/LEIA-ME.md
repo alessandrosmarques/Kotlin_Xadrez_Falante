@@ -1,10 +1,10 @@
-# Stockfish no XadrezBruxo
+# Stockfish no Xadrez
 
 Motor de xadrez da IA, das dicas e do CPL (doc 07). É um programa à parte, executado como processo e controlado por UCI (ADR-002).
 
 - **Versão:** Stockfish 15.1, fixada em [`VERSION`](VERSION) (tag, URL e SHA-256 do pacote de fonte).
 - **Sem rede NNUE:** compilado com a avaliação clássica, para caber no limite de download (ADR-010).
-- **Licença:** GPLv3, a mesma do XadrezBruxo. O texto e os autores do Stockfish estão em [`licenca/`](licenca/): `Copying.txt` e `AUTHORS`, copiados da tag.
+- **Licença:** GPLv3, a mesma do Xadrez. O texto e os autores do Stockfish estão em [`licenca/`](licenca/): `Copying.txt` e `AUTHORS`, copiados da tag.
 - **Fonte original:** <https://github.com/official-stockfish/Stockfish/tree/sf_15.1>
 
 ## Mudança na fonte (GPLv3 §5a)
