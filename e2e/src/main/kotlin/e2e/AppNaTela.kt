@@ -13,7 +13,7 @@ import org.junit.Assert.assertNotNull
 import java.util.regex.Pattern
 
 /** Pacote do app controlado pelos testes. */
-const val PACOTE = "io.github.alessandrosmarques.xadrezbruxo"
+const val PACOTE = "br.app.asmsg.xadrez"
 
 /** Tempo máximo de espera por um elemento da tela. */
 const val ESPERA_MS = 10_000L

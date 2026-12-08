@@ -7,7 +7,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 
 /** O app medido. */
-internal const val PACOTE = "io.github.alessandrosmarques.xadrezbruxo"
+internal const val PACOTE = "br.app.asmsg.xadrez"
 internal const val TAG_TABULEIRO = "tabuleiro"
 internal const val ESPERA_MS = 5_000L
 

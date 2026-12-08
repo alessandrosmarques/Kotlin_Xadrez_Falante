@@ -12,8 +12,9 @@ plugins {
 android {
     namespace = "io.github.alessandrosmarques.xadrezbruxo"
     defaultConfig {
-        // Provisório até a publicação (Q6): depois de publicado na Play não pode mudar
-        applicationId = "io.github.alessandrosmarques.xadrezbruxo"
+        // Definitivo (Q6, escolhido pelo responsável em 08/12/2026): depois de publicado na Play não pode mudar.
+        // Independe do namespace, que segue io.github.alessandrosmarques.xadrezbruxo nos pacotes do código
+        applicationId = "br.app.asmsg.xadrez"
         versionCode = 1
         versionName = "0.1.0"
     }

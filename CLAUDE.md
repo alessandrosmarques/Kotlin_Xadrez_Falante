@@ -30,7 +30,7 @@ Jogo de xadrez Android (Kotlin + Compose) com peças que têm personalidade. **F
 - Mudou comportamento, configuração ou comando? Atualize o doc correspondente, o README e este arquivo.
 
 ## Repositório
-`github.com/alessandrosmarques/Kotlin_Xadrez`, **privado até a v1**, branch `main`. Nome do jogo: **Xadrez** (07/12/2026; o repositório se chamava `xadrezbruxo`). O nome antigo continua no código e não deve ser trocado: `applicationId` e pacotes `io.github.alessandrosmarques.xadrezbruxo` (mudar vira outro app e perde os dados), classes `XadrezBruxo*`, `rootProject.name` e ids das skills. Commits com o e-mail noreply do GitHub (configurado só neste repositório). Use PRs com o modelo de `.github/pull_request_template.md`. `agentes-xadrez/` fica fora do Git.
+`github.com/alessandrosmarques/Kotlin_Xadrez`, **privado até a v1**, branch `main`. Nome do jogo: **Xadrez** (07/12/2026; o repositório se chamava `xadrezbruxo`). O nome antigo continua no código e não deve ser trocado: pacotes `io.github.alessandrosmarques.xadrezbruxo` (o `namespace`; o `applicationId` é `br.app.asmsg.xadrez` desde 08/12/2026 e, depois de publicado, não muda mais), classes `XadrezBruxo*`, `rootProject.name` e ids das skills. Commits com o e-mail noreply do GitHub (configurado só neste repositório). Use PRs com o modelo de `.github/pull_request_template.md`. `agentes-xadrez/` fica fora do Git.
 
 ## Comandos
 Projeto Gradle multi-módulo criado no passo 4 (Gradle 9.8.2, AGP 9.5, Kotlin 2.4, versões em `gradle/libs.versions.toml`, convenções em `build-logic/`). Verificação completa:

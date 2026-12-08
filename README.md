@@ -2,7 +2,7 @@
 
 Jogo de xadrez para Android em que as peças são personagens: falam com o jogador (com sotaques), dão dicas, confiam ou desconfiam de quem as comanda — podendo até se recusar a mover — e ficam mais sábias a cada partida. As regras do tabuleiro seguem 100% a FIDE.
 
-**Repositório:** [github.com/alessandrosmarques/Kotlin_Xadrez](https://github.com/alessandrosmarques/Kotlin_Xadrez), privado até a v1. O jogo se chama **Xadrez** desde 07/12/2026 (antes, XadrezBruxo); o nome antigo ficou só no código (pacote `io.github.alessandrosmarques.xadrezbruxo`, classes, projeto Gradle e pasta), para o app atualizar por cima do instalado sem perder dados.
+**Repositório:** [github.com/alessandrosmarques/Kotlin_Xadrez](https://github.com/alessandrosmarques/Kotlin_Xadrez), privado até a v1. O jogo se chama **Xadrez** desde 07/12/2026 (antes, XadrezBruxo); o nome antigo ficou só no código (pacotes `io.github.alessandrosmarques.xadrezbruxo`, classes, projeto Gradle e pasta). O *application ID* é `br.app.asmsg.xadrez` (08/12/2026).
 
 **Status:** marcos M0 a M5 prontos e M6 (qualidade e lançamento) em andamento: passos 1 a 59 concluídos (o playtest com 5 pessoas foi em 01/12/2026, [relatório](docs/playtest/relatorio-2026-12-01.md)); falta o passo 60, a publicação da v1.0.0. O que o jogo faz está no [manual do jogador](docs/manual-do-jogador.md); o histórico de cada passo, com as evidências, fica no [Andamento do plano](docs/14-plano-v1.md#andamento).
 

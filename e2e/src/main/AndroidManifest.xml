@@ -3,6 +3,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Desde o Android 11 um app só enxerga outro que declare aqui: o teste abre o jogo pelo ícone -->
     <queries>
-        <package android:name="io.github.alessandrosmarques.xadrezbruxo" />
+        <package android:name="br.app.asmsg.xadrez" />
     </queries>
 </manifest>
