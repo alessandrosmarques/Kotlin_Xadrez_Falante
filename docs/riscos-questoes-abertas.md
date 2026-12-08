@@ -20,7 +20,7 @@
 | Q2 | **Arte desenhada em código pelo projeto, em GPLv3** como o resto do jogo (arte de terceiros no futuro precisa ser compatível). Skins iniciais: **Clássica** (a do wireframe) e **Bruxaria**, **nas cores padrão do jogo** (peças brancas e pretas); o tabuleiro fica **só no tema padrão** (Papel), sem escolha de tema na v1. | 21/11/2026 | passo 56, doc 13, créditos |
 | Q5 | **Visual e número no painel:** no tabuleiro, só o rosto e a expressão; no painel da peça e no resumo, barras com números (confiança, XP) e estrelas (sabedoria). | 04/11/2026 | passos 43, 44 e 54, doc 13 |
 | Q9 | **Relógio opcional na v1:** sem relógio por padrão; 5, 10 ou 15 min, com incremento. A recusa não consome tempo além do gasto. RF-06 passa a obrigatório. | 04/11/2026 | passo 25 |
-| — | *Application ID* provisório: `io.github.alessandrosmarques.xadrezbruxo` (aprovado; definitivo só na publicação, Q6). | 04/11/2026 | passo 4 |
+| — | *Application ID* definitivo: `br.app.asmsg.xadrez` (escolhido pelo responsável em 08/12/2026, Q6; antes, o provisório `io.github.alessandrosmarques.xadrezbruxo`). Os pacotes do código (`namespace`) não mudaram. | 04/11/2026 | passo 4 |
 | — | Repositório `github.com/alessandrosmarques/Kotlin_Xadrez`, **privado até a v1** (tornar público antes de publicar o app, pela GPLv3/ADR-002). Commits com o e-mail noreply do GitHub. `agentes-xadrez/` fora do versionamento. | 04/11/2026 | passo 3, passo 60 |
 | — | Fontes: Kalam (títulos e falas) + Shantell Sans (interface), ambas SIL OFL 1.1, embutidas no app. | 05/11/2026 | passo 5, créditos (passo 55) |
 
@@ -30,6 +30,6 @@
 ====
 
 | Q4 | Confiança e XP devem poder ser reiniciados por peça ou só o exército inteiro? | M5 |
-| Q6 | Domínio/identificador para o *application ID* e conta da Play | M6 |
+| Q6 | Domínio/identificador para o *application ID* (decidido em 08/12/2026: `br.app.asmsg.xadrez`) e conta da Play | M6 |
 | Q7 | Nome final do app e verificação de marca | M6 |
 | Q8 | Público-alvo inclui menores de 13 anos (programa Families)? | M6 |

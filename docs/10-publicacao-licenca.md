@@ -21,4 +21,4 @@ O Stockfish é GPLv3; distribuí-lo dentro do app faz do app inteiro uma obra de
 - Faixas: teste interno → teste fechado (exigido para contas pessoais novas: grupo de testadores por um período mínimo) → produção.
 
 ## Nome e marca
-Verificar disponibilidade de “Xadrez” na Play e registro no INPI antes do lançamento. *Application ID* proposto: `br.xadrezbruxo.app` (confirmar domínio/identificador do responsável — **imutável depois da publicação**).
+Verificar disponibilidade de “Xadrez” na Play e registro no INPI antes do lançamento. *Application ID*: `br.app.asmsg.xadrez` (decidido em 08/12/2026, passo 60; **imutável depois da publicação**). Os pacotes do código seguem `io.github.alessandrosmarques.xadrezbruxo`: o `namespace` e o `applicationId` são independentes.

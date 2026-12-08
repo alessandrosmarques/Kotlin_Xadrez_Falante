@@ -19,7 +19,7 @@ Arquivos deste kit:
    ```
 2. **Estado do app:** comece cada pessoa com o app limpo, para que ela veja a primeira partida guiada. Num celular, basta *Configurações do Android → Apps → Xadrez → Armazenamento → Limpar dados*. No emulador:
    ```powershell
-   & "$env:ANDROID_HOME\platform-tools\adb.exe" shell pm clear io.github.alessandrosmarques.xadrezbruxo
+   & "$env:ANDROID_HOME\platform-tools\adb.exe" shell pm clear br.app.asmsg.xadrez
    ```
 3. **Sons:** volume baixo; as falas ainda não têm áudio na v1.
 4. **Perfis:** crie no menu um perfil com o nome de cada pessoa ("Jogando: …"). Assim o exército de uma pessoa não passa para a outra.
