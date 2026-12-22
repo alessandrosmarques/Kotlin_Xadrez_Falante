@@ -5,6 +5,8 @@
     servidor nosso.
     disableIfNoEncryptionKeySet: sem bloqueio de tela, não há criptografia de ponta a ponta, e
     então nada vai para a nuvem.
+    A voz do jogador (filesDir/vozes, ADR-012) fica de fora: a lista só inclui o banco e o DataStore,
+    e a gravação, dado pessoal, nunca sai do aparelho.
 -->
 <data-extraction-rules>
     <cloud-backup disableIfNoEncryptionKeySet="true">

@@ -58,7 +58,8 @@
     }
   },
   "falas": {
-    "_sobre": "Quanto as peças comentam a partida (02/12/2026). chance_de_comentar_o_lance: de 0 a 1, a chance de a peça comentar um lance calmo; comentar todo lance enche a tela de balões.",
-    "chance_de_comentar_o_lance": 0.35
+    "_sobre": "Quanto as peças comentam a partida (02/12/2026). chance_de_comentar_o_lance: de 0 a 1, a chance de a peça comentar um lance calmo; comentar todo lance enche a tela de balões. limite_da_voz_do_jogador_ms (08/12/2026): quanto dura, no máximo, cada fala gravada pelo jogador com a própria voz, de 1000 a 30000; as falas têm até 80 caracteres, uns 5 s falando.",
+    "chance_de_comentar_o_lance": 0.35,
+    "limite_da_voz_do_jogador_ms": 8000
   }
 }

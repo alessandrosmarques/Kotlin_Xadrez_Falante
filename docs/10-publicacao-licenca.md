@@ -13,8 +13,8 @@ O Stockfish é GPLv3; distribuí-lo dentro do app faz do app inteiro uma obra de
 - Conta de desenvolvedor (taxa única) — responsabilidade do dono do produto.
 - Formato **AAB**, *Play App Signing* ativado; chave de upload guardada fora do repositório (segredos do GitHub para o `release.yml`).
 - `targetSdk` conforme a exigência anual da Play.
-- **Política de privacidade** obrigatória mesmo sem coleta: página simples (GitHub Pages do repositório) dizendo que nada é coletado.
-- **Data Safety**: “nenhum dado coletado nem compartilhado”.
+- **Política de privacidade** obrigatória mesmo sem coleta: página simples (GitHub Pages do repositório) dizendo que nada é coletado. Desde 08/12/2026 ela precisa citar o microfone ([ADR-012](adr/ADR-012-voz-do-jogador.md)): usado só quando o jogador grava a própria voz para as falas das peças; a gravação fica no aparelho, fora do backup, e nunca é enviada.
+- **Data Safety**: “nenhum dado coletado nem compartilhado”. Pela definição da Play, dado que não sai do aparelho não é coletado; a permissão `RECORD_AUDIO` aparece na ficha e a política explica o uso.
 - **Classificação indicativa** (questionário IARC): sem violência gráfica, sem compras, sem interação online — esperado “Livre”. Atenção ao tom das falas (gírias/ofensas leves podem mudar a classificação).
 - Público-alvo: se incluir menores de 13 anos, aplicam-se as regras do programa *Families* — revisar no M6.
 - Ficha da loja: nome, descrição curta/longa em pt-BR, ícone 512 px, imagem de destaque 1024×500, ≥ 2 capturas de tela.

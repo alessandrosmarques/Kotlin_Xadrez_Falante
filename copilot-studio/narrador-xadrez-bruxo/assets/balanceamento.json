@@ -41,7 +41,8 @@
     "promocao": 25
   },
   "falas": {
-    "_sobre": "Quanto as peças comentam a partida (02/12/2026). chance_de_comentar_o_lance: de 0 a 1, a chance de a peça comentar um lance calmo; comentar todo lance enche a tela de balões.",
-    "chance_de_comentar_o_lance": 0.35
+    "_sobre": "Quanto as peças comentam a partida (02/12/2026). chance_de_comentar_o_lance: de 0 a 1, a chance de a peça comentar um lance calmo; comentar todo lance enche a tela de balões. limite_da_voz_do_jogador_ms (08/12/2026): quanto dura, no máximo, cada fala gravada pelo jogador com a própria voz no app; o narrador não usa.",
+    "chance_de_comentar_o_lance": 0.35,
+    "limite_da_voz_do_jogador_ms": 8000
   }
 }

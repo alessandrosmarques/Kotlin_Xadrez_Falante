@@ -51,13 +51,18 @@ class TocadorAndroid(contexto: Context) : Tocador {
             .build()
     private var tocando: MediaPlayer? = null
 
-    override fun tocar(caminho: String): Boolean {
+    override fun tocar(origem: OrigemDoAudio): Boolean {
         parar()
         val silencioso = audio == null || audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
         if (silencioso || audio.requestAudioFocus(foco) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false
         val player = MediaPlayer()
         return try {
-            assets.openFd(caminho).use { arquivo -> player.setDataSource(arquivo) }
+            when (origem) {
+                is OrigemDoAudio.NoApk -> assets.openFd(origem.caminho).use { arquivo -> player.setDataSource(arquivo) }
+
+                // A voz do jogador fica em filesDir, do próprio app: o MediaPlayer abre pelo caminho
+                is OrigemDoAudio.NoArquivo -> player.setDataSource(origem.caminho)
+            }
             player.setAudioAttributes(atributos)
             player.setOnCompletionListener { parar() }
             player.prepare()

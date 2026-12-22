@@ -77,6 +77,9 @@ const val TAG_APELIDO = "apelido"
 /** Identificador da escolha da skin do exército inteiro. */
 const val TAG_SKIN_DO_EXERCITO = "skin-do-exercito"
 
+/** Identificador do botão que abre a voz do jogador da peça escolhida. */
+const val TAG_GRAVAR_VOZ = "gravar-voz"
+
 /** Estrelas da sabedoria: símbolos, não texto de idioma (o nível por extenso vai ao lado). */
 private const val ESTRELA_CHEIA = "★"
 private const val ESTRELA_VAZIA = "☆"
@@ -89,10 +92,19 @@ private const val CEM = 100f
 fun TelaExercito(
     onVoltar: () -> Unit,
     modifier: Modifier = Modifier,
+    onGravarVoz: (IdPersonagem) -> Unit = {},
     viewModel: ExercitoViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    ConteudoDoExercito(estado, viewModel::renomear, viewModel::reiniciar, onVoltar, modifier, viewModel::vestir)
+    ConteudoDoExercito(
+        estado,
+        viewModel::renomear,
+        viewModel::reiniciar,
+        onVoltar,
+        modifier,
+        viewModel::vestir,
+        onGravarVoz,
+    )
 }
 
 /**
@@ -101,6 +113,7 @@ fun TelaExercito(
  * renomear, e o reinício com confirmação (RF-45).
  *
  * @param aoVestir veste os personagens com a skin: um só, ou os 16 de uma vez.
+ * @param aoGravarVoz abre a tela da voz do jogador para o personagem (ADR-012).
  */
 @Composable
 fun ConteudoDoExercito(
@@ -110,6 +123,7 @@ fun ConteudoDoExercito(
     onVoltar: () -> Unit,
     modifier: Modifier = Modifier,
     aoVestir: (List<IdPersonagem>, SkinDaPeca) -> Unit = { _, _ -> },
+    aoGravarVoz: (IdPersonagem) -> Unit = {},
 ) {
     var renomeando by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmando by rememberSaveable { mutableStateOf(false) }
@@ -129,7 +143,13 @@ fun ConteudoDoExercito(
             style = MaterialTheme.typography.headlineLarge,
         )
         if (estado != null) {
-            Exercito(estado, aoVestir, aoRenomear = { renomeando = it.codigo }, aoReiniciar = { confirmando = true })
+            Exercito(
+                estado,
+                aoVestir,
+                aoRenomear = { renomeando = it.codigo },
+                aoReiniciar = { confirmando = true },
+                aoGravarVoz,
+            )
         }
         BotaoXadrezBruxo(stringResource(R.string.exercito_voltar), onVoltar, Modifier.fillMaxWidth())
     }
@@ -151,6 +171,7 @@ private fun Exercito(
     aoVestir: (List<IdPersonagem>, SkinDaPeca) -> Unit,
     aoRenomear: (IdPersonagem) -> Unit,
     aoReiniciar: () -> Unit,
+    aoGravarVoz: (IdPersonagem) -> Unit,
 ) {
     Resumo(estado)
     // Uma peça por vez (proposta aprovada em 01/12/2026): o carrossel escolhe, a ficha embaixo mostra
@@ -158,7 +179,7 @@ private fun Exercito(
     val indice = escolhida.coerceIn(0, estado.fichas.lastIndex)
     CarrosselDoExercito(estado.fichas, indice) { escolhida = it }
     val ficha = estado.fichas[indice]
-    FichaDoPersonagem(ficha, { aoRenomear(ficha.id) }) { aoVestir(listOf(ficha.id), it) }
+    FichaDoPersonagem(ficha, { aoRenomear(ficha.id) }, { aoGravarVoz(ficha.id) }) { aoVestir(listOf(ficha.id), it) }
     SkinDoExercito(estado.fichas, aoVestir)
     BotaoXadrezBruxo(
         stringResource(R.string.exercito_reiniciar),
@@ -259,11 +280,15 @@ private fun EscolhaDaSkin(
     }
 }
 
-/** A ficha de um personagem: retrato, nome, sotaque e temperamento, confiança, sabedoria, XP e skin. */
+/**
+ * A ficha de um personagem: retrato, nome, sotaque e temperamento, confiança, sabedoria, XP e skin,
+ * e a entrada da voz do jogador (ADR-012).
+ */
 @Composable
 private fun FichaDoPersonagem(
     ficha: FichaNaTela,
     aoRenomear: () -> Unit,
+    aoGravarVoz: () -> Unit,
     aoVestir: (SkinDaPeca) -> Unit,
 ) {
     CartaoXadrezBruxo(Modifier.fillMaxWidth()) {
@@ -283,6 +308,12 @@ private fun FichaDoPersonagem(
             stringResource(R.string.exercito_renomear, ficha.nome),
             aoRenomear,
             Modifier.fillMaxWidth(),
+        )
+        // A voz do jogador (ADR-012): a peça passa a falar com a voz de quem joga
+        BotaoXadrezBruxo(
+            stringResource(R.string.exercito_gravar_voz, ficha.nome),
+            aoGravarVoz,
+            Modifier.fillMaxWidth().testTag(TAG_GRAVAR_VOZ),
         )
         DicaDoCarrossel()
     }

@@ -201,6 +201,18 @@ class TelaExercitoTest {
     }
 
     @Test
+    fun `gravar minha voz abre a voz da peca escolhida`() {
+        val abertas = mutableListOf<IdPersonagem>()
+        compose.setContent {
+            XadrezBruxoTheme { ConteudoDoExercito(estado, { _, _ -> }, {}, {}, aoGravarVoz = { abertas += it }) }
+        }
+
+        compose.onNodeWithTag(TAG_GRAVAR_VOZ).performScrollTo().performClick()
+
+        abertas shouldBe listOf(estado.fichas.first().id)
+    }
+
+    @Test
     fun `captura da tela do exercito`() {
         captureRoboImage("src/test/screenshots/tela-do-exercito.png", opcoes) {
             XadrezBruxoTheme {

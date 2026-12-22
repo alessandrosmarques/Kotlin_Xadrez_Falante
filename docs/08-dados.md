@@ -98,11 +98,15 @@ Também ficam no DataStore `guiaVisto` e `perfilAtivo`.
 - Como subir de versão: mude a entidade, suba `VERSAO_DO_BANCO`, rode o build (gera `schemas/.../N.json`, versionado), crie a `Migration` (ou `AutoMigration`), inclua em `MIGRACOES` e escreva o teste no `MigracoesTest`. O teste `deve haver migracao da versao 1 ate a atual` falha se faltar um elo da cadeia.
 - `MigracoesTest` (Robolectric, no CI): `MigrationTestHelper` com os esquemas como assets só dos testes. Usa o `AndroidSQLiteDriver`, porque o driver de compatibilidade do Room recusa o caminho do Windows (compara com `/`); por isso as migrações implementam as duas APIs do Room (`MigracaoSql`), com o mesmo SQL.
 
+## Voz do jogador (08/12/2026)
+As falas gravadas pelo jogador ficam em arquivos, não no Room: `filesDir/vozes/<perfil>/<peça>/<id>.wav` (WAV mono a 16 kHz, `VozesEmArquivos` no `:core:dialogo`, [ADR-012](adr/ADR-012-voz-do-jogador.md)). Cada perfil tem as suas; "Reiniciar exército" não as apaga. O esquema do banco não mudou.
+
 ## Backup
 - `android:allowBackup="true"` com `dataExtractionRules` incluindo o banco e o DataStore (backup na conta Google do próprio usuário, sem servidor nosso).
 - Implementado (passo 29.1), decisão do responsável de manter o backup para o histórico sobreviver à troca de aparelho:
   - Android 12+: `app/src/main/res/xml/regras_de_extracao.xml`. O domínio `database` (o banco: partidas, exército e perfis) e a pasta `datastore/` do domínio `file` (as configurações, desde o passo 52) vão para a nuvem e para a transferência entre aparelhos. A nuvem tem `disableIfNoEncryptionKeySet="true"`: sem bloqueio de tela não há criptografia de ponta a ponta, e nada é enviado.
   - Android 8 a 11: `regras_de_backup.xml` (`fullBackupContent`), o mesmo banco e o DataStore com `requireFlags="clientSideEncryption"` (Android 9+).
   - Cache (PGN exportado) e os outros arquivos ficam fora.
+  - A voz do jogador (`filesDir/vozes/<perfil>/<peça>/<id>.wav`, [ADR-012](adr/ADR-012-voz-do-jogador.md)) fica fora de propósito: é dado pessoal e nunca sai do aparelho. Trocar de celular perde as gravações.
   - Um backup antigo restaurado num app novo passa pelas migrações acima.
 - Futuro: exportar/importar exército em arquivo JSON.

@@ -66,13 +66,8 @@ object CarregadorDeBalanceamento {
                 personalidade
             }
 
-            arquivo.falas.chanceDeComentarOLance !in 0.0..1.0 -> {
-                Resultado.Falha(
-                    ErroBalanceamento.ForaDaFaixa(
-                        "falas",
-                        "chance_de_comentar_o_lance fora de 0..1: ${arquivo.falas.chanceDeComentarOLance}",
-                    ),
-                )
+            erroDasFalas(arquivo.falas) != null -> {
+                Resultado.Falha(ErroBalanceamento.ForaDaFaixa("falas", requireNotNull(erroDasFalas(arquivo.falas))))
             }
 
             else -> {
@@ -81,12 +76,31 @@ object CarregadorDeBalanceamento {
                         (niveis as Resultado.Sucesso).valor,
                         (cpl as Resultado.Sucesso).valor,
                         (personalidade as Resultado.Sucesso).valor,
-                        BalanceamentoDasFalas(arquivo.falas.chanceDeComentarOLance),
+                        BalanceamentoDasFalas(
+                            arquivo.falas.chanceDeComentarOLance,
+                            arquivo.falas.limiteDaVozDoJogadorMs,
+                        ),
                     ),
                 )
             }
         }
     }
+
+    /** O que está fora da faixa na seção `falas`, ou `null` se está tudo certo. */
+    private fun erroDasFalas(falas: FalasJson): String? =
+        when {
+            falas.chanceDeComentarOLance !in 0.0..1.0 -> {
+                "chance_de_comentar_o_lance fora de 0..1: ${falas.chanceDeComentarOLance}"
+            }
+
+            falas.limiteDaVozDoJogadorMs !in LIMITES_DA_VOZ_MS -> {
+                "limite_da_voz_do_jogador_ms fora de 1000..30000: ${falas.limiteDaVozDoJogadorMs}"
+            }
+
+            else -> {
+                null
+            }
+        }
 
     private fun niveisDa(arquivo: ArquivoJson): Resultado<List<NivelIa>, ErroBalanceamento> {
         val niveis = arquivo.niveisIa.map { converter(it).ouSenao { falha -> return falha } }
@@ -230,11 +244,15 @@ private data class ArquivoJson(
     val falas: FalasJson,
 )
 
+/** De 1 s a 30 s: menos que isso não cabe uma fala; mais, a gravação vira discurso. */
+private val LIMITES_DA_VOZ_MS = 1_000L..30_000L
+
 /** A seção `falas` como está no disco (02/12/2026). */
 @Serializable
 private data class FalasJson(
     @SerialName("_sobre") val sobre: String = "",
     @SerialName("chance_de_comentar_o_lance") val chanceDeComentarOLance: Double,
+    @SerialName("limite_da_voz_do_jogador_ms") val limiteDaVozDoJogadorMs: Long,
 )
 
 /** A seção `cpl` como está no disco. */

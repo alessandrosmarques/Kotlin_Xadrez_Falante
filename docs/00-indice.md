@@ -23,6 +23,8 @@ Versão 0.1 — 27/10/2026 — fase de levantamento de requisitos.
 | 15 | [Padrões de código](15-padroes-codigo.md) — nomes, KDoc, erros, coroutines, Compose, testes, jogabilidade | Devs, revisores |
 | — | [Decisões de arquitetura (ADRs)](adr/) | Todos |
 | — | [Manual do jogador](manual-do-jogador.md) — telas, confiança, recusa, sabedoria, exército e configurações (passo 59) | Jogadores, ficha da loja |
+| — | [Tutorial de desenvolvimento (ABNT, PDF)](tutorial/README.md) — o desenvolvimento passo a passo no VS Code com o Claude Code, para reproduzir o projeto; gerado de `tutorial/conteudo/` | Estudantes, novos devs |
+| — | [Livro: Construindo o Xadrez](livro/README.md) — curso do zero, em passos e etapas, com um PDF por etapa e o livro completo | Iniciantes, professores |
 | — | [Riscos e questões abertas](riscos-questoes-abertas.md) | Todos |
 | — | [Kit do playtest](playtest/README.md) — roteiro, ficha por pessoa e modelo do relatório (passo 57) | Responsável, `designer-jogo`, `qa` |
 

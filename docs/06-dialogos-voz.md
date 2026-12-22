@@ -189,6 +189,22 @@ A escolha segue a configuração "Áudio das falas" (DataStore, desligada por pa
     Trocar a voz de uma peça é mudar a linha dela em `PECAS` (`gerar_vozes_neurais.py`) e gerar de novo. A voz do Windows ainda pode ser usada peça a peça por `gerar-voz.ps1`.
   - **Conferido no emulador:** com o áudio ligado, o tocador do app abriu e pediu o foco de áudio (logcat); ouvir fica com o responsável.
 
+### Voz do jogador (08/12/2026, [ADR-012](adr/ADR-012-voz-do-jogador.md))
+O jogador grava as falas de cada peça com a própria voz, como no Waze. Na partida, a gravação do perfil que joga vem antes da voz padrão; a fala sem gravação segue com a voz padrão, e a configuração "Áudio das falas" vale para as duas.
+
+- **Onde:** na tela do exército, o botão "Gravar minha voz para…" na ficha da peça abre a tela da voz (`TelaVozDaPeca`, `VozDaPecaViewModel`, rota `RotaVozDaPeca`).
+- **O que se grava:** a lista completa da peça (`Falas.falasDaPeca`): as gerais do sotaque e as do temperamento, e a promoção só nos peões. São as mesmas falas que têm voz padrão, de 42 a 46 por peça. O texto lido é o `textoAudio`. A lista vem agrupada por situação, com o progresso ("12 de 46 gravadas").
+- **Cada fala:**
+  - antes de gravar: ouvir a original (`ReprodutorDeFala.tocarOriginal`) e gravar;
+  - gravando: tocar de novo para parar, com o limite de 8 s (`falas.limite_da_voz_do_jogador_ms` no `balanceamento.json`, de 1 a 30 s);
+  - com o rascunho: ouvir, salvar, regravar ou cancelar;
+  - já salva: gravar de novo, ouvir a minha e apagar.
+  - "Apagar todas", com confirmação, volta a peça inteira à voz padrão.
+- **Ajuste automático** (`AjusteDeAudio`, Kotlin puro): corta o silêncio do começo e do fim e leva o pico a −1 dBFS, sem efeito na voz. Só silêncio não vira gravação, e a tela pede para falar mais perto.
+- **Arquivos:** WAV PCM 16 bit mono a 16 kHz (`EscritorWav`) em `filesDir/vozes/<perfil>/<peça>/<id>.wav` (`VozesEmArquivos`), cerca de 100 KB por fala. O rascunho fica em `cacheDir` até salvar. Tudo fica fora do backup e não sai do aparelho (doc 08).
+- **Microfone:** `RECORD_AUDIO` (manifesto do `:core:dialogo`), pedido só ao gravar, com a explicação antes do pedido do Android; negado, a tela oferece abrir os ajustes do app. O `GravadorAndroid` usa o `AudioRecord` e para quando a tela sai de vista.
+- **Testes:** `AjusteDeAudioTest`, `VozesEmArquivosTest`, `ReprodutorAudioIndexadoTest` (a voz do jogador vem antes; a estragada cai na padrão; a original ignora a gravação), `SeletorDeFalasTest` (as falas para gravar batem com os `.ogg` de cada peça), `VozDaPecaViewModelTest`, `TelaVozDaPecaTest` (com a captura `tela-da-voz.png`) e `AcessibilidadeDaVozTest` (ATF, no aparelho).
+
 ### TTS (Android `TextToSpeech`) — depois da v1
 Entra como uma terceira implementação (`ReprodutorTts`), sem mudar quem chama.
 - Inicializar uma vez no `Application` (lazy), com `OnInitListener`; checar `isLanguageAvailable(Locale)`.
