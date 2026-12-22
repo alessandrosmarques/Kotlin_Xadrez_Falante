@@ -217,4 +217,28 @@ class SeletorDeFalasTest {
             leitura,
         ).selecionar(pedido(SituacaoDaFala.XEQUE), FrequenciaDeFalas.MUITA).shouldBeNull()
     }
+
+    @Test
+    fun `as falas para gravar sao as mesmas que tem a voz padrao, peca por peca`() {
+        // A voz padrão é gerada pela mesma regra (gerar_vozes_neurais.py): os ids batem com os .ogg
+        IdPersonagem.TODOS.forEach { quem ->
+            val comVoz =
+                File("src/main/assets/audio/pt-BR/${quem.codigo}")
+                    .listFiles()
+                    .orEmpty()
+                    .map { it.name.removeSuffix(".ogg") }
+                    .toSet()
+            seletor.falasDaPeca(quem).map { it.id }.toSet() shouldBe comVoz
+        }
+        seletor.falasDaPeca(id("peao-a2")).size shouldBe 42
+        seletor.falasDaPeca(tiburcio).size shouldBe 46
+    }
+
+    @Test
+    fun `a fala para gravar e lida sem variavel e a promocao fica so com os peoes`() {
+        val doRei = seletor.falasDaPeca(tiburcio)
+        doRei.none { it.situacao == SituacaoDaFala.PROMOCAO } shouldBe true
+        doRei.none { '{' in it.texto } shouldBe true
+        seletor.falasDaPeca(zezinho).any { it.situacao == SituacaoDaFala.PROMOCAO } shouldBe true
+    }
 }

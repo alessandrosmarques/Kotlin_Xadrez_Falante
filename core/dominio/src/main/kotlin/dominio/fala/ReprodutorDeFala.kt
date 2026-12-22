@@ -33,6 +33,17 @@ interface ReprodutorDeFala {
         id: String,
         quem: IdPersonagem,
     ): Boolean = false
+
+    /**
+     * Toca a voz padrão da fala [id] para [quem], mesmo que o jogador tenha gravado a dele: é a
+     * referência de entonação na tela de gravação (ADR-012).
+     *
+     * @return `true` se o áudio está tocando.
+     */
+    fun tocarOriginal(
+        id: String,
+        quem: IdPersonagem,
+    ): Boolean = false
 }
 
 /** Só o balão, nunca áudio (ADR-007): o padrão, e o que vale com o áudio desligado. */

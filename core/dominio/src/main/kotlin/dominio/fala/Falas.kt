@@ -154,4 +154,11 @@ interface Falas {
         frequencia: FrequenciaDeFalas,
         memoria: MemoriaDeFalas = MemoriaDeFalas(),
     ): FalaEscolhida?
+
+    /**
+     * Todas as falas que [quem] pode dizer, para o jogador gravar com a própria voz (ADR-012): as
+     * gerais do sotaque e as do temperamento da peça, na ordem do banco. A promoção só entra para os
+     * peões, os únicos que promovem.
+     */
+    fun falasDaPeca(quem: IdPersonagem): List<FalaParaGravar> = emptyList()
 }

@@ -53,7 +53,8 @@ Peças pouco sábias às vezes dão dicas ruins: aprender em quem confiar faz pa
 Mostra o histórico de partidas, a moral e as 16 peças do perfil num carrossel: deslize, toque numa vizinha ou use as setas ‹ › para escolher a peça, e a ficha embaixo mostra os dados dela.
 - **Renomear:** dê outro nome a uma peça; com o nome vazio, volta o original.
 - **Visual:** cada peça (ou o exército inteiro, em **Visual de todo o exército**) pode usar a skin Clássica ou a Bruxaria.
-- **Reiniciar exército:** todas as peças voltam à confiança inicial e perdem XP e níveis; os nomes ficam. Não dá para desfazer.
+- **Gravar minha voz:** grave as falas da peça com a sua voz. A lista mostra todas as falas que ela diz, por situação, e quantas você já gravou; grave as que quiser, na ordem que quiser. Em cada fala: **Ouvir a original** para pegar o jeito, **Gravar** e toque em **Parar** (para sozinho em 8 segundos), depois **Ouvir**, **Salvar**, **Regravar** ou **Cancelar**. A fala salva pode ser ouvida (**Ouvir a minha**), gravada de novo ou apagada; **Apagar todas** volta a peça inteira à voz original. Na partida, com o **Áudio das falas** ligado, a peça fala com a sua voz nas falas gravadas e com a voz dela nas outras. O jogo pede o microfone só na primeira gravação. As gravações valem para o perfil, ficam só neste celular (não vão para o backup nem para a internet) e continuam depois de reiniciar o exército. Com o celular no silencioso, nada toca.
+- **Reiniciar exército:** todas as peças voltam à confiança inicial e perdem XP e níveis; os nomes e as vozes gravadas ficam. Não dá para desfazer.
 
 ## Partidas jogadas
 O histórico de partidas, com o resultado. **Compartilhar PGN** envia uma partida (ou todas) no formato PGN, que abre em qualquer programa de xadrez.
@@ -61,7 +62,7 @@ O histórico de partidas, com o resultado. **Compartilhar PGN** envia uma partid
 ## Configurações
 - **Balões de fala:** desligado, as falas não aparecem na tela; com o **Áudio das falas** ligado, as peças com voz ainda falam. Recusas e dicas continuam aparecendo sob o tabuleiro.
 - **Quanto as peças falam:** Pouco (só recusas, alertas e táticas), Normal (também dicas, reclamações e comentários dos lances) ou Muito (também capturas, xeques, promoções e o fim da partida).
-- **Áudio das falas:** toca a voz das peças (todas têm voz), com ou sem os balões de fala.
+- **Áudio das falas:** toca a voz das peças (todas têm voz; a sua, nas falas que você gravou), com ou sem os balões de fala.
 - **Peças podem recusar**, **Girar o tabuleiro a cada lance** e **Reduzir animações** (sem deslize, queda nem pulinho das peças).
 - **Créditos e licenças.**
 

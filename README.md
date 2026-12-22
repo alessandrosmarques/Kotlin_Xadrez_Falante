@@ -17,7 +17,7 @@ Jogo de xadrez para Android em que as peças são personagens: falam com o jogad
 - Kotlin + Jetpack Compose, Android 8.0+ (API 26)
 - IA offline com Stockfish (níveis por ELO)
 - Modos do MVP: contra a IA e 2 jogadores no mesmo aparelho
-- Falas em balões a partir de um banco JSON. Cada fala tem um id e pode ter áudio por peça (liga/desliga no jogo). As 16 peças têm voz: vozes neurais geradas no computador com Kokoro e Piper, de licença livre, escolhidas peça a peça e no ritmo do temperamento (como gerar no [doc 06](docs/06-dialogos-voz.md)).
+- Falas em balões a partir de um banco JSON. Cada fala tem um id e pode ter áudio por peça (liga/desliga no jogo). As 16 peças têm voz: vozes neurais geradas no computador com Kokoro e Piper, de licença livre, escolhidas peça a peça e no ritmo do temperamento (como gerar no [doc 06](docs/06-dialogos-voz.md)). O jogador também pode gravar as falas de cada peça com a própria voz, como no Waze ([ADR-012](docs/adr/ADR-012-voz-do-jogador.md)).
 - Gratuito, sem anúncios, código aberto sob **GPLv3**
 
 ## Documentação
@@ -28,6 +28,8 @@ Comece por [docs/00-indice.md](docs/00-indice.md). Destaques:
 - [Roadmap](docs/11-roadmap.md), [plano da v1 em 60 passos](docs/14-plano-v1.md) e [equipe](docs/12-equipe.md)
 - [Padrões de código](docs/15-padroes-codigo.md)
 - [Manual do jogador](docs/manual-do-jogador.md)
+- [Livro: Construindo o Xadrez](docs/livro/README.md) — curso do zero, um PDF por etapa (`gerar_livro.py` e `exportar_pdf.ps1`)
+- [Tutorial de desenvolvimento](docs/tutorial/README.md) — PDF no padrão ABNT com o passo a passo para reproduzir o projeto no VS Code (`gerar_tutorial.py` e `exportar_pdf.ps1` o regeneram)
 - [Identidade visual](docs/13-identidade-visual.md) — wireframe aprovado em `docs/visual/wireframe-tabuleiro.jpg` (regerar com `.\docs\visual\renderizar.ps1`)
 - [ADRs](docs/adr/) e [riscos](docs/riscos-questoes-abertas.md)
 
@@ -100,7 +102,7 @@ LICENSE               GPLv3
 ```
 
 ## Dados e privacidade
-O app não pede `INTERNET` e não coleta dados. As partidas, o exército e os perfis ficam num banco Room no aparelho, e as configurações no DataStore; o backup do Android leva só esses dois para a conta Google do próprio jogador, e só com criptografia de ponta a ponta (doc 08). Mudanças no esquema do banco passam por migração testada (`core/dados/.../Migracoes.kt`, `MigracoesTest`).
+O app não pede `INTERNET` e não coleta dados. O microfone (`RECORD_AUDIO`) só é pedido quando o jogador grava a própria voz para as falas, e a gravação fica no aparelho, em `filesDir/vozes`, fora do backup (ADR-012). As partidas, o exército e os perfis ficam num banco Room no aparelho, e as configurações no DataStore; o backup do Android leva só esses dois para a conta Google do próprio jogador, e só com criptografia de ponta a ponta (doc 08). Mudanças no esquema do banco passam por migração testada (`core/dados/.../Migracoes.kt`, `MigracoesTest`).
 
 ## Habilidade para o Copilot Studio
 `copilot-studio/narrador-xadrez-bruxo/` é uma Agent Skill que faz, num agente do Copilot Studio, o trabalho central do jogo sobre um arquivo enviado: recebe uma partida em **PGN**, valida cada lance pelas regras FIDE e aplica o modelo de personalidade (confiança, moral, sabedoria e XP do [doc 05](docs/05-modelo-personalidade.md)), gerando um relatório narrado pelas peças. Sem o Stockfish, a qualidade do lance é estimada por material (heurística documentada no `SKILL.md`).

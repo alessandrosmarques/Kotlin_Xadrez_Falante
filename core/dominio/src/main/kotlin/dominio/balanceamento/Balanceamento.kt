@@ -30,5 +30,13 @@ data class Balanceamento(
  * @property chanceDeComentarOLance a chance, de 0 a 1, de a peça comentar um lance calmo
  *   ([io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala.LANCE]): comentar todo
  *   lance enche a tela de balões.
+ * @property limiteDaVozDoJogadorMs quanto dura, no máximo, cada fala gravada pelo jogador (08/12/2026):
+ *   as falas têm até 80 caracteres, uns 5 s falando, e o limite para a gravação sozinho.
  */
-data class BalanceamentoDasFalas(val chanceDeComentarOLance: Double)
+data class BalanceamentoDasFalas(
+    val chanceDeComentarOLance: Double,
+    val limiteDaVozDoJogadorMs: Long = LIMITE_PADRAO_DA_VOZ_MS,
+)
+
+/** O limite da gravação do jogador quando o teste não diz outro (o do `balanceamento.json`). */
+const val LIMITE_PADRAO_DA_VOZ_MS = 8_000L

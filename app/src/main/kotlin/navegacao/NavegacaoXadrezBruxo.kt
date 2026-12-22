@@ -2,12 +2,16 @@ package io.github.alessandrosmarques.xadrezbruxo.navegacao
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.ControleDeTempo
 import io.github.alessandrosmarques.xadrezbruxo.dominio.partida.EscolhaDeCor
 import io.github.alessandrosmarques.xadrezbruxo.feature.exercito.TelaExercito
+import io.github.alessandrosmarques.xadrezbruxo.feature.exercito.voz.ARGUMENTO_PECA
+import io.github.alessandrosmarques.xadrezbruxo.feature.exercito.voz.TelaVozDaPeca
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.TelaMenu
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.configuracoes.TelaConfiguracoes
 import io.github.alessandrosmarques.xadrezbruxo.feature.menu.historico.TelaHistorico
@@ -30,6 +34,15 @@ data object RotaConfiguracoes
 /** Destino: o exército do perfil que joga (passo 54). */
 @Serializable
 data object RotaExercito
+
+/**
+ * Destino: a voz do jogador numa peça (ADR-012).
+ *
+ * @property peca o código do personagem ("rei-e1"); o nome é a chave que o `VozDaPecaViewModel` lê
+ *   no `SavedStateHandle` ([ARGUMENTO_PECA]): mudar um exige mudar o outro.
+ */
+@Serializable
+data class RotaVozDaPeca(val peca: String)
 
 /** Destino: partidas jogadas e exportação PGN (passo 28). */
 @Serializable
@@ -83,14 +96,25 @@ fun NavegacaoXadrezBruxo(modifier: Modifier = Modifier) {
         composable<RotaConfiguracoes> {
             TelaConfiguracoes(onVoltar = { navegador.popBackStack() })
         }
-        composable<RotaExercito> {
-            TelaExercito(onVoltar = { navegador.popBackStack() })
-        }
+        rotasDoExercito(navegador)
         composable<RotaHistorico> {
             TelaHistorico(onVoltar = { navegador.popBackStack() })
         }
         composable<RotaPartida> {
             TelaPartida(onVoltar = { navegador.popBackStack() })
         }
+    }
+}
+
+/** O exército e, dele, a voz do jogador em cada peça (ADR-012). */
+private fun NavGraphBuilder.rotasDoExercito(navegador: NavHostController) {
+    composable<RotaExercito> {
+        TelaExercito(
+            onVoltar = { navegador.popBackStack() },
+            onGravarVoz = { navegador.navigate(RotaVozDaPeca(it.codigo)) },
+        )
+    }
+    composable<RotaVozDaPeca> {
+        TelaVozDaPeca(onVoltar = { navegador.popBackStack() })
     }
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O microfone grava a voz do jogador para as falas das peças (ADR-012). A gravação fica só no
+     aparelho: o app continua sem INTERNET (CLAUDE.md, regra 5). A permissão é pedida na tela de
+     gravação, nunca na abertura do app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+</manifest>

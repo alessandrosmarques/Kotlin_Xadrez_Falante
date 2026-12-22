@@ -173,6 +173,23 @@ class CarregadorDeBalanceamentoTest {
     }
 
     @Test
+    fun `deve carregar o limite da voz do jogador e recusar fora de 1 a 30 segundos`() {
+        requireNotNull(CarregadorDeBalanceamento.doRecurso().valorOuNull()).falas.limiteDaVozDoJogadorMs shouldBe 8_000L
+        val texto =
+            requireNotNull(
+                CarregadorDeBalanceamento::class.java.getResource(RECURSO_DO_BALANCEAMENTO),
+            ).readText()
+
+        val erro =
+            CarregadorDeBalanceamento
+                .ler(texto.replace("\"limite_da_voz_do_jogador_ms\": 8000", "\"limite_da_voz_do_jogador_ms\": 500"))
+                .erroOuNull()
+
+        erro.shouldBeInstanceOf<ErroBalanceamento.ForaDaFaixa>()
+        erro.mensagem shouldContain "limite_da_voz_do_jogador_ms"
+    }
+
+    @Test
     fun `deve carregar os numeros da personalidade do doc 05`() {
         val personalidade = requireNotNull(CarregadorDeBalanceamento.doRecurso().valorOuNull()).personalidade
 
@@ -256,7 +273,7 @@ class CarregadorDeBalanceamentoTest {
         vararg niveis: String,
         cpl: String = CPL_VALIDO,
         personalidade: String = personalidadeValida(),
-        falas: String = """{ "chance_de_comentar_o_lance": 0.35 }""",
+        falas: String = """{ "chance_de_comentar_o_lance": 0.35, "limite_da_voz_do_jogador_ms": 8000 }""",
     ) = """{ "niveis_ia": [${niveis.joinToString(
         ",",
     )}], "cpl": $cpl, "personalidade": $personalidade, "falas": $falas }"""

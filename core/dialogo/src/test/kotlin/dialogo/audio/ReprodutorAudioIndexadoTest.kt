@@ -13,8 +13,12 @@ private class TocadorDeTeste(private val consegue: Boolean = true) : Tocador {
     val tocados = mutableListOf<String>()
     var paradas = 0
 
-    override fun tocar(caminho: String): Boolean {
-        tocados += caminho
+    override fun tocar(origem: OrigemDoAudio): Boolean {
+        tocados +=
+            when (origem) {
+                is OrigemDoAudio.NoApk -> origem.caminho
+                is OrigemDoAudio.NoArquivo -> "arquivo:" + origem.caminho
+            }
         return consegue
     }
 
@@ -103,5 +107,70 @@ class ReprodutorAudioIndexadoTest {
         reprodutor.parar()
         ReprodutorAudioIndexado(FonteDeAudioNosAssets(contexto.assets), TocadorAndroid(contexto))
             .tocar("qualquer.coisa.001", rei) shouldBe false
+    }
+
+    // A voz do jogador (ADR-012): a Torre de a1 gravou no perfil 7 uma fala que não tem voz padrão
+    private val vozDoJogador =
+        FonteDaVozDoJogador { perfil, codigo, id ->
+            if (perfil == 7L && codigo == "torre-a1" &&
+                id == "arcaico.sem-voz.001"
+            ) {
+                "vozes/7/torre-a1/arcaico.sem-voz.001.wav"
+            } else {
+                null
+            }
+        }
+
+    @Test
+    fun `a voz do jogador vem antes da voz padrao, so no perfil que gravou`() {
+        val tocador = TocadorDeTeste()
+        var perfil = 7L
+        val reprodutor = ReprodutorAudioIndexado(fonte, tocador, vozDoJogador = vozDoJogador, perfilAtivo = { perfil })
+        val torre = peca("torre-a1")
+
+        reprodutor.temAudio("arcaico.sem-voz.001", torre) shouldBe true
+        reprodutor.tocar("arcaico.sem-voz.001", torre) shouldBe true
+        perfil = 8L
+        reprodutor.temAudio("arcaico.sem-voz.001", torre) shouldBe false
+        reprodutor.tocar("arcaico.sem-voz.001", torre) shouldBe false
+
+        tocador.tocados shouldBe listOf("arquivo:vozes/7/torre-a1/arcaico.sem-voz.001.wav")
+    }
+
+    @Test
+    fun `sem a gravacao, ou com ela estragada, toca a voz padrao`() {
+        val consegue = mutableListOf(false, true)
+        val tocados = mutableListOf<OrigemDoAudio>()
+        val tocador =
+            object : Tocador {
+                override fun tocar(origem: OrigemDoAudio): Boolean {
+                    tocados += origem
+                    return consegue.removeFirst()
+                }
+
+                override fun parar() = Unit
+            }
+        val gravouTudo = FonteDaVozDoJogador { _, _, id -> "vozes/$id.wav" }
+        val reprodutor = ReprodutorAudioIndexado(fonte, tocador, vozDoJogador = gravouTudo)
+
+        reprodutor.tocar("gaucho.recusa.001", cavalo) shouldBe true
+
+        tocados shouldBe
+            listOf(
+                OrigemDoAudio.NoArquivo("vozes/gaucho.recusa.001.wav"),
+                OrigemDoAudio.NoApk("audio/pt-BR/cavalo-g1/gaucho.recusa.001.ogg"),
+            )
+    }
+
+    @Test
+    fun `ouvir a original toca a voz padrao mesmo com a gravacao do jogador`() {
+        val tocador = TocadorDeTeste()
+        val gravouTudo = FonteDaVozDoJogador { _, _, id -> "vozes/$id.wav" }
+        val reprodutor = ReprodutorAudioIndexado(fonte, tocador, vozDoJogador = gravouTudo)
+
+        reprodutor.tocarOriginal("gaucho.recusa.001", cavalo) shouldBe true
+        reprodutor.tocarOriginal(ausente, cavalo) shouldBe false
+
+        tocador.tocados shouldBe listOf("audio/pt-BR/cavalo-g1/gaucho.recusa.001.ogg")
     }
 }

@@ -39,3 +39,6 @@ Decisão do responsável: dar voz **só ao Peão de a2**. Como as falas são por
 Em 03/12/2026 os outros 7 peões ganharam voz, a mesma Daniel com tom e ritmo do temperamento de cada um (doc 06).
 
 Em 06/12/2026 a Daniel, achada robótica, foi trocada por vozes neurais locais com licença livre, escolhidas pelo responsável ouvindo amostras: Kokoro (Apache 2.0) e Piper (MIT, vozes com dados CC0). Resolve a pendência da licença da voz do Windows (doc 06).
+
+## Atualização (08/12/2026): voz do jogador
+O jogador pode gravar as falas de cada peça com a própria voz ([ADR-012](ADR-012-voz-do-jogador.md)). A gravação do perfil que joga vem antes da voz padrão; sem ela, vale a regra acima. O `Tocador` passou a receber a origem do áudio (`OrigemDoAudio.NoApk` ou `NoArquivo`), e o `ReprodutorDeFala` ganhou `tocarOriginal`, que toca só a voz padrão.

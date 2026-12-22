@@ -24,6 +24,8 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    // O pedido da permissão do microfone na tela da voz do jogador (ADR-012); a mesma do :app
+    implementation(libs.androidx.activity.compose)
 
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)

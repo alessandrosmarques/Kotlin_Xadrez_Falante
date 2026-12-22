@@ -4,13 +4,17 @@ import io.github.alessandrosmarques.xadrezbruxo.dialogo.banco.Fala
 import io.github.alessandrosmarques.xadrezbruxo.dialogo.banco.FalasDoSotaque
 import io.github.alessandrosmarques.xadrezbruxo.dialogo.banco.VariaveisDaFala
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalaEscolhida
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FalaParaGravar
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.Falas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.FrequenciaDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.MemoriaDeFalas
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.PedidoDeFala
+import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.SituacaoDaFala
 import io.github.alessandrosmarques.xadrezbruxo.dominio.fala.ValorDaVariavel
 import io.github.alessandrosmarques.xadrezbruxo.personalidade.catalogo.Catalogos
+import io.github.alessandrosmarques.xadrezbruxo.personalidade.identidade.IdPersonagem
 import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.Casa
+import io.github.alessandrosmarques.xadrezbruxo.regras.modelo.TipoPeca
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
@@ -97,6 +101,22 @@ class SeletorDeFalas(
                 .ifEmpty { daSituacao }
         val fala = sortear(candidatas, temperamento, pedido)
         return preencher(fala, pedido.variaveis)
+    }
+
+    /**
+     * As falas que [quem] pode dizer, para gravar com a voz do jogador (ADR-012): as mesmas que o
+     * sorteio considera (gerais do sotaque e as do temperamento), e a promoção só para o peão. É a
+     * regra de `falas_da_peca` em `ferramentas/voz/gerar_vozes_neurais.py`, que gera a voz padrão.
+     */
+    override fun falasDaPeca(quem: IdPersonagem): List<FalaParaGravar> {
+        val personagem = catalogos.personagem(quem)
+        val temperamento = personagem.temperamentoId
+        return porSotaque[personagem.sotaqueId]
+            ?.falas
+            .orEmpty()
+            .filter { it.temperamentos.isEmpty() || temperamento in it.temperamentos }
+            .filter { it.situacao != SituacaoDaFala.PROMOCAO || quem.tipo == TipoPeca.PEAO }
+            .map { FalaParaGravar(it.id, it.situacao, it.textoAudio ?: it.texto) }
     }
 
     private fun sortear(

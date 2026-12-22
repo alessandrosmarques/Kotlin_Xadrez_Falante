@@ -2,6 +2,7 @@
 <!--
     Backup no Android 8 a 11 (passo 29.1, doc 08): as mesmas regras de regras_de_extracao.xml.
     clientSideEncryption (Android 9+): só faz backup na nuvem com criptografia no aparelho.
+    A voz do jogador (filesDir/vozes, ADR-012) fica de fora: a lista só inclui o banco e o DataStore.
 -->
 <full-backup-content>
     <include domain="database" path="." requireFlags="clientSideEncryption" />
