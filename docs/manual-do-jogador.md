@@ -72,4 +72,4 @@ O histórico de partidas, com o resultado. **Compartilhar PGN** envia uma partid
 - **Reduzir animações** tira os movimentos das peças.
 
 ## Licença
-Xadrez é software livre, sob a GNU GPL versão 3. O motor de xadrez é o Stockfish 15.1, também GPLv3. Código-fonte: github.com/alessandrosmarques/Kotlin_Xadrez.
+Xadrez é software livre, sob a GNU GPL versão 3. O motor de xadrez é o Stockfish 15.1, também GPLv3. Código-fonte: github.com/alessandrosmarques/Kotlin_Xadrez_Falante.

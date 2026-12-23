@@ -78,7 +78,7 @@ class TelaConfiguracoesTest {
             "GNU GPL versão 3",
             "SIL Open Font License",
             "Arte das peças",
-            "github.com/alessandrosmarques/Kotlin_Xadrez",
+            "github.com/alessandrosmarques/Kotlin_Xadrez_Falante",
         ).forEach {
             compose.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed()
         }
